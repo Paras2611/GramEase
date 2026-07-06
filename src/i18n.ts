@@ -4,7 +4,7 @@ import { initReactI18next } from 'react-i18next';
 const resources = {
   en: {
     translation: {
-      "appTitle": "GramEase",
+      "appTitle": "Gramease",
       "portalTitle": "Gram Panchayat Digital Portal",
       "login": "Login",
       "mobile": "Mobile Number",
