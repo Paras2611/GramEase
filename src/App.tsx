@@ -22,9 +22,11 @@ import CitizenLogin from './components/CitizenLogin';
 import AdminLogin from './components/AdminLogin';
 import LoginSelector from './components/LoginSelector';
 import { formatDate } from './utils/date';
+import { useToast } from './components/ToastContext';
 
 export default function App() {
   const { t, i18n } = useTranslation();
+  const { showToast } = useToast();
   const [isLoggedIn, setIsLoggedIn] = useState(() => localStorage.getItem('isLoggedIn') === 'true');
   const [isLoading, setIsLoading] = useState(true);
   const [isComplaintModalOpen, setIsComplaintModalOpen] = useState(false);
@@ -178,7 +180,9 @@ export default function App() {
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.3, delay: 0.2 }}
                             whileHover={{ scale: 1.05 }}
-                            className="bg-white p-6 rounded-[2rem] border-4 border-transparent hover:border-blue-400 shadow-md transition-all flex flex-col items-center text-center group">
+                            className="bg-white p-6 rounded-[2rem] border-4 border-transparent hover:border-blue-400 shadow-md transition-all flex flex-col items-center text-center group"
+                            onClick={() => showToast('Tax bill payment initiated', 'info')}
+                          >
                             <div className="bg-blue-100 text-blue-600 p-6 rounded-3xl mb-4 group-hover:scale-110 transition-transform">
                               <Wallet className="w-12 h-12" />
                             </div>
@@ -212,7 +216,7 @@ export default function App() {
                           </>
                         ) : (
                           <>
-                            <button className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 flex items-center gap-4 hover:border-indigo-400 transition-all">
+                            <button className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 flex items-center gap-4 hover:border-indigo-400 transition-all" onClick={() => showToast('Tax bill downloaded', 'info')}>
                               <div className="bg-indigo-100 text-indigo-600 p-3 rounded-2xl">
                                 <Download className="w-8 h-8" />
                               </div>
@@ -230,7 +234,7 @@ export default function App() {
                                 <p className="text-xs text-slate-500 uppercase">{t('gramSabhaAgendaDesc')}</p>
                               </div>
                             </button>
-                            <button className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 flex items-center gap-4 hover:border-indigo-400 transition-all">
+                            <button className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 flex items-center gap-4 hover:border-indigo-400 transition-all" onClick={() => showToast('Document uploaded successfully', 'success')}>
                               <div className="bg-indigo-100 text-indigo-600 p-3 rounded-2xl">
                                 <UploadCloud className="w-8 h-8" />
                               </div>

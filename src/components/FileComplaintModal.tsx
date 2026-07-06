@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 import { X, Upload } from 'lucide-react';
+import { useToast } from './ToastContext';
 
 const complaintSchema = z.object({
   title: z.string().min(1, 'Required'),
@@ -16,14 +17,18 @@ type ComplaintFormValues = z.infer<typeof complaintSchema>;
 
 export default function FileComplaintModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const { t } = useTranslation();
-  const { register, handleSubmit, formState: { errors } } = useForm<ComplaintFormValues>({
+  const { showToast } = useToast();
+  const { register, handleSubmit, formState: { errors }, reset } = useForm<ComplaintFormValues>({
     resolver: zodResolver(complaintSchema),
   });
 
   const onSubmit = (data: ComplaintFormValues) => {
     console.log(data);
+    showToast('Complaint submitted successfully', 'success');
+    reset();
     onClose();
   };
+
 
   if (!isOpen) return null;
 
