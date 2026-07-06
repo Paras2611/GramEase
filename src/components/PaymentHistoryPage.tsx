@@ -15,8 +15,8 @@ export default function PaymentHistoryPage() {
     <div className="space-y-6">
       <h2 className="text-2xl font-bold">{t('paymentHistory')}</h2>
       
-      <div className="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
-        <table className="w-full text-left">
+      <div className="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-x-auto">
+        <table className="w-full text-left min-w-[600px]">
           <thead className="bg-slate-50 text-slate-500 text-sm">
             <tr>
               <th className="p-4">{t('date')}</th>

@@ -5,8 +5,8 @@ import LanguageSwitcher from './LanguageSwitcher';
 export default function AdminLogin({ onLogin }: { onLogin: () => void }) {
   const { t } = useTranslation();
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-900 text-white p-6">
-      <div className="bg-white text-slate-900 p-10 rounded-[2rem] shadow-2xl max-w-md w-full">
+    <div className="min-h-screen flex items-center justify-center bg-slate-900 text-white p-4 sm:p-6">
+      <div className="bg-white text-slate-900 p-6 sm:p-10 rounded-[2rem] shadow-2xl max-w-md w-full">
         <div className="flex justify-between items-start mb-8">
             <div className="bg-purple-600 p-4 rounded-3xl text-white">
                 <Shield className="w-12 h-12" />

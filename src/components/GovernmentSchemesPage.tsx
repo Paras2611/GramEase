@@ -22,7 +22,7 @@ export default function GovernmentSchemesPage() {
     <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
       <h2 className="text-2xl font-bold mb-8">{t('governmentSchemes')}</h2>
       
-      <div className="flex gap-4 mb-8">
+      <div className="flex flex-col sm:flex-row gap-4 mb-8">
         <div className="relative flex-1">
             <Search className="absolute left-3 top-3.5 text-slate-400" />
             <input 
@@ -36,7 +36,7 @@ export default function GovernmentSchemesPage() {
         <select 
           value={selectedCategory}
           onChange={(e) => setSelectedCategory(e.target.value)}
-          className="p-3 rounded-xl border border-slate-200"
+          className="p-3 rounded-xl border border-slate-200 w-full sm:w-auto"
         >
           <option value="All">{t('allCategories')}</option>
           <option value="Agriculture">{t('agriculture')}</option>

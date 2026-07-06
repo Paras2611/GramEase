@@ -52,18 +52,19 @@ export default function App() {
       ) : (
         <div className="bg-slate-50 min-h-screen font-sans flex flex-col text-slate-900">
           {/* Top Navigation Bar */}
-          <nav className="bg-indigo-900 text-white h-20 px-8 flex items-center justify-between shadow-lg">
+          <nav className="bg-indigo-900 text-white p-4 md:h-20 md:px-8 flex flex-wrap items-center justify-between shadow-lg gap-4">
             <div className="flex items-center gap-3">
               <div className="bg-orange-500 p-2 rounded-lg">
                 <Building2 className="w-8 h-8" />
               </div>
               <div>
                 <h1 className="text-2xl font-bold leading-none tracking-tight text-orange-400">{t('appTitle')}</h1>
-                <p className="text-xs uppercase tracking-widest text-indigo-200">{t('portalTitle')}</p>
+                <p className="text-xs uppercase tracking-widest text-indigo-200 hidden sm:block">{t('portalTitle')}</p>
               </div>
             </div>
-            <div className="flex-1 max-w-lg mx-6">
-              <div className="relative">
+            
+            <div className="flex items-center gap-4 order-3 w-full md:w-auto md:order-2 md:flex-1 md:max-w-lg md:mx-6">
+              <div className="relative w-full">
                 <input 
                   type="text" 
                   placeholder={t('searchPlaceholder')}
@@ -73,10 +74,10 @@ export default function App() {
               </div>
             </div>
             
-            <div className="flex items-center gap-6">
+            <div className="flex items-center gap-3 sm:gap-6 order-2 md:order-3">
               <ThemeToggle />
               <LanguageSwitcher />
-              <div className="h-10 w-10 rounded-full bg-indigo-500 border-2 border-white flex items-center justify-center font-bold">
+              <div className="h-8 w-8 sm:h-10 sm:w-10 text-sm sm:text-base rounded-full bg-indigo-500 border-2 border-white flex items-center justify-center font-bold">
                 RG
               </div>
             </div>
@@ -287,8 +288,8 @@ export default function App() {
           </main>
 
           {/* Footer Bar */}
-          <footer className="bg-white border-t border-slate-200 h-16 px-8 flex items-center justify-between text-slate-500">
-            <div className="flex gap-8">
+          <footer className="bg-white border-t border-slate-200 p-4 md:h-16 md:px-8 flex flex-col md:flex-row items-center justify-between text-slate-500 gap-4">
+            <div className="flex flex-wrap justify-center gap-4 md:gap-8">
               <a href="#" className="flex items-center gap-2 hover:text-indigo-600">
                 <HelpCircle className="w-5 h-5" />
                 {t('helpSupport')}

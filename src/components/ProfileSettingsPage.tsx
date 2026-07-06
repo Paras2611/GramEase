@@ -17,7 +17,7 @@ export default function ProfileSettingsPage() {
             </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div className="space-y-2">
             <label className="font-bold text-slate-700">{t('fullName')}</label>
             <div className="relative">

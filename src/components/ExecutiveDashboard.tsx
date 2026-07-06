@@ -23,9 +23,9 @@ export default function ExecutiveDashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <h2 className="text-2xl font-bold">{t('adminDashboard')}</h2>
-        <button className="bg-red-600 text-white p-3 rounded-xl font-bold">Trigger Emergency Alert</button>
+        <button className="bg-red-600 text-white px-4 py-2 rounded-xl font-bold w-full sm:w-auto">Trigger Emergency Alert</button>
       </div>
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
