@@ -1,0 +1,45 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap');
+
+@theme {
+  --font-sans: "Inter", "Noto Sans Devanagari", system-ui, sans-serif;
+}
+
+body.dark {
+  background-color: #0f172a !important;
+  color: #f1f5f9 !important;
+}
+
+body.dark * {
+  border-color: #334155 !important;
+}
+
+body.dark .bg-white {
+  background-color: #1e293b !important;
+  color: #f1f5f9 !important;
+}
+
+body.dark .bg-slate-50 {
+  background-color: #0f172a !important;
+}
+
+body.dark .text-slate-900,
+body.dark .text-slate-800 {
+  color: #f8fafc !important;
+}
+
+body.dark .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+body.dark .border-slate-200 {
+  border-color: #334155 !important;
+}
+
+body.dark .hover\:border-indigo-400:hover {
+  border-color: #6366f1 !important;
+}
+
+body.dark .bg-indigo-900 {
+  background-color: #1e3a8a !important;
+}
