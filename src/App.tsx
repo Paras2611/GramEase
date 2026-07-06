@@ -12,6 +12,7 @@ import LanguageSwitcher from './components/LanguageSwitcher';
 import ThemeToggle from './components/ThemeToggle';
 import Skeleton from './components/Skeleton';
 import ProfileSettingsPage from './components/ProfileSettingsPage';
+import ProfileDropdown from './components/ProfileDropdown';
 import GovernmentSchemesPage from './components/GovernmentSchemesPage';
 import ExecutiveDashboard from './components/ExecutiveDashboard';
 import FileComplaintModal from './components/FileComplaintModal';
@@ -49,6 +50,13 @@ export default function App() {
     window.location.href = '/';
   };
 
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return t('goodMorning', 'Good Morning');
+    if (hour < 17) return t('goodAfternoon', 'Good Afternoon');
+    return t('goodEvening', 'Good Evening');
+  };
+
   return (
     <BrowserRouter>
       {!isLoggedIn ? (
@@ -61,7 +69,7 @@ export default function App() {
         <div className="bg-slate-50 min-h-screen font-sans flex flex-col text-slate-900">
           {/* Top Navigation Bar */}
           <nav className="bg-indigo-900 text-white p-4 md:h-20 md:px-8 flex flex-wrap items-center justify-between shadow-lg gap-4">
-            <a href="/" className="flex items-center gap-3">
+            <button onClick={() => window.location.reload()} className="flex items-center gap-3 text-left">
               <div className="bg-orange-500 p-2 rounded-lg">
                 <Building2 className="w-8 h-8" />
               </div>
@@ -69,7 +77,7 @@ export default function App() {
                 <h1 className="text-2xl font-bold leading-none tracking-tight text-orange-400">{t('appTitle')}</h1>
                 <p className="text-xs uppercase tracking-widest text-indigo-200 hidden sm:block">{t('portalTitle')}</p>
               </div>
-            </a>
+            </button>
             
             <div className="flex items-center gap-4 order-3 w-full md:w-auto md:order-2 md:flex-1 md:max-w-lg md:mx-6">
               <div className="relative w-full">
@@ -85,12 +93,7 @@ export default function App() {
             <div className="flex items-center gap-3 sm:gap-6 order-2 md:order-3">
               <ThemeToggle />
               <LanguageSwitcher />
-              <Link to="/profile" className="h-8 w-8 sm:h-10 sm:w-10 text-sm sm:text-base rounded-full bg-indigo-500 border-2 border-white flex items-center justify-center font-bold">
-                RG
-              </Link>
-              <button onClick={handleLogout} className="text-indigo-200 hover:text-white transition-colors" title="Logout">
-                <LogOut className="w-6 h-6" />
-              </button>
+              <ProfileDropdown onLogout={handleLogout} />
             </div>
           </nav>
 
@@ -103,7 +106,7 @@ export default function App() {
                     <User className="w-6 h-6" />
                   </div>
                   <div>
-                    <p className="text-sm text-slate-500">{t('welcomeMsg')}</p>
+                    <p className="text-sm text-slate-500">{getGreeting()}</p>
                     <h2 className="text-lg font-bold">Rahul Gaikwad</h2>
                   </div>
                 </div>
