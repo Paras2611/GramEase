@@ -1,8 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import { User, Mail, Phone, MapPin, CheckCircle } from 'lucide-react';
+import { useToast } from './ToastContext';
 
 export default function ProfileSettingsPage() {
   const { t } = useTranslation();
+  const { showToast } = useToast();
+
+  const handleSave = () => {
+    showToast('Profile settings saved successfully', 'success');
+  };
 
   return (
     <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
@@ -48,7 +54,7 @@ export default function ProfileSettingsPage() {
           </div>
         </div>
         
-        <button className="bg-indigo-900 text-white px-8 py-3 rounded-xl font-bold hover:bg-indigo-800 transition-all">
+        <button onClick={handleSave} className="bg-indigo-900 text-white px-8 py-3 rounded-xl font-bold hover:bg-indigo-800 transition-all">
           {t('saveChanges')}
         </button>
       </div>
