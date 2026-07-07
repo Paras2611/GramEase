@@ -13,6 +13,7 @@ import ThemeToggle from './components/ThemeToggle';
 import Skeleton from './components/Skeleton';
 import ProfileSettingsPage from './components/ProfileSettingsPage';
 import ProfileDropdown from './components/ProfileDropdown';
+import NotificationDropdown from './components/NotificationDropdown';
 import GovernmentSchemesPage from './components/GovernmentSchemesPage';
 import AdminDashboard from './components/AdminDashboard';
 import FileComplaintModal from './components/FileComplaintModal';
@@ -96,6 +97,7 @@ export default function App() {
             </div>
             
             <div className="flex items-center gap-3 sm:gap-6 order-2 md:order-3">
+              <NotificationDropdown />
               <ThemeToggle />
               <LanguageSwitcher />
               <ProfileDropdown onLogout={handleLogout} />
