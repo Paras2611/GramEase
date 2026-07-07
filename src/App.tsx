@@ -14,7 +14,7 @@ import Skeleton from './components/Skeleton';
 import ProfileSettingsPage from './components/ProfileSettingsPage';
 import ProfileDropdown from './components/ProfileDropdown';
 import GovernmentSchemesPage from './components/GovernmentSchemesPage';
-import ExecutiveDashboard from './components/ExecutiveDashboard';
+import AdminDashboard from './components/AdminDashboard';
 import FileComplaintModal from './components/FileComplaintModal';
 import EmergencyAlertModal from './components/EmergencyAlertModal';
 import PaymentHistoryPage from './components/PaymentHistoryPage';
@@ -29,6 +29,7 @@ export default function App() {
   const { t, i18n } = useTranslation();
   const { showToast } = useToast();
   const [isLoggedIn, setIsLoggedIn] = useState(() => localStorage.getItem('isLoggedIn') === 'true');
+  const [userRole, setUserRole] = useState(() => localStorage.getItem('userRole') || 'citizen');
   const [isLoading, setIsLoading] = useState(true);
   const [isComplaintModalOpen, setIsComplaintModalOpen] = useState(false);
   const [isEmergencyModalOpen, setIsEmergencyModalOpen] = useState(false);
@@ -38,15 +39,19 @@ export default function App() {
     return () => clearTimeout(timer);
   }, []);
 
-  const handleLogin = () => {
+  const handleLogin = (role: string = 'citizen') => {
     setIsLoggedIn(true);
+    setUserRole(role);
     localStorage.setItem('isLoggedIn', 'true');
-    window.location.href = '/';
+    localStorage.setItem('userRole', role);
+    window.location.href = role === 'admin' ? '/admin-dashboard' : '/';
   };
 
   const handleLogout = () => {
     setIsLoggedIn(false);
+    setUserRole('citizen');
     localStorage.removeItem('isLoggedIn');
+    localStorage.removeItem('userRole');
     window.location.href = '/';
   };
 
@@ -297,7 +302,7 @@ export default function App() {
                 } />
                 <Route path="/profile" element={<ProfileSettingsPage />} />
                 <Route path="/schemes" element={<GovernmentSchemesPage />} />
-                <Route path="/admin-dashboard" element={<ExecutiveDashboard />} />
+                <Route path="/admin-dashboard" element={<AdminDashboard />} />
                 <Route path="/payment-history" element={<PaymentHistoryPage />} />
               </Routes>
             </section>
