@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, X, FileText, ChevronDown, ChevronUp, Download } from 'lucide-react';
 import { useToast } from './ToastContext';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line } from 'recharts';
 
 interface CertificateRequest {
   id: string;
@@ -56,6 +57,24 @@ const initialRequests: CertificateRequest[] = [
   },
 ];
 
+const certificateTrends = [
+  { month: 'Jan', birth: 45, death: 12, income: 78, caste: 34 },
+  { month: 'Feb', birth: 52, death: 15, income: 85, caste: 42 },
+  { month: 'Mar', birth: 48, death: 10, income: 90, caste: 38 },
+  { month: 'Apr', birth: 61, death: 18, income: 105, caste: 45 },
+  { month: 'May', birth: 55, death: 14, income: 95, caste: 50 },
+  { month: 'Jun', birth: 67, death: 11, income: 110, caste: 55 },
+];
+
+const taxCollection = [
+  { month: 'Jan', collected: 450000, target: 500000 },
+  { month: 'Feb', collected: 520000, target: 500000 },
+  { month: 'Mar', collected: 680000, target: 500000 },
+  { month: 'Apr', collected: 410000, target: 500000 },
+  { month: 'May', collected: 490000, target: 500000 },
+  { month: 'Jun', collected: 550000, target: 500000 },
+];
+
 export default function AdminDashboard() {
   const { t } = useTranslation();
   const { showToast } = useToast();
@@ -83,6 +102,48 @@ export default function AdminDashboard() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <h2 className="text-2xl font-bold">{t('adminDashboardTitle')}</h2>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+          <h3 className="font-bold mb-6 text-lg text-slate-800">{t('certificateRequestsTrend')}</h3>
+          <div className="h-[300px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={certificateTrends}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill: '#64748b'}} />
+                <YAxis axisLine={false} tickLine={false} tick={{fill: '#64748b'}} />
+                <Tooltip cursor={{fill: '#f1f5f9'}} contentStyle={{borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'}} />
+                <Legend iconType="circle" />
+                <Bar dataKey="income" name={t('incomeCertificate')} stackId="a" fill="#3b82f6" radius={[0, 0, 4, 4]} />
+                <Bar dataKey="birth" name={t('birthCertificate')} stackId="a" fill="#10b981" />
+                <Bar dataKey="caste" name={t('casteCertificate')} stackId="a" fill="#f59e0b" />
+                <Bar dataKey="death" name={t('deathCertificate')} stackId="a" fill="#ef4444" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+          <h3 className="font-bold mb-6 text-lg text-slate-800">{t('taxCollectionPerformance')}</h3>
+          <div className="h-[300px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={taxCollection}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill: '#64748b'}} />
+                <YAxis axisLine={false} tickLine={false} tick={{fill: '#64748b'}} tickFormatter={(value) => `₹${value / 1000}k`} />
+                <Tooltip 
+                  cursor={{stroke: '#cbd5e1', strokeWidth: 2, strokeDasharray: '4 4'}}
+                  contentStyle={{borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'}}
+                  formatter={(value: number, name: string) => [`₹${value.toLocaleString()}`, name]}
+                />
+                <Legend iconType="circle" />
+                <Line type="monotone" dataKey="collected" name={t('collected')} stroke="#6366f1" strokeWidth={3} dot={{r: 4, strokeWidth: 2}} activeDot={{r: 6, strokeWidth: 0}} />
+                <Line type="monotone" dataKey="target" name={t('target')} stroke="#94a3b8" strokeWidth={2} strokeDasharray="5 5" dot={false} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
       </div>
       
       <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">

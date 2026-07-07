@@ -4,6 +4,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 import { X, Upload } from 'lucide-react';
 import { useToast } from './ToastContext';
+import { addToQueue } from '../lib/offlineQueue';
+import { generateComplaintCopy } from '../utils/pdf';
 
 const complaintSchema = z.object({
   title: z.string().min(1, 'Required'),
@@ -22,9 +24,17 @@ export default function FileComplaintModal({ isOpen, onClose }: { isOpen: boolea
     resolver: zodResolver(complaintSchema),
   });
 
-  const onSubmit = (data: ComplaintFormValues) => {
-    console.log(data);
-    showToast('Complaint submitted successfully', 'success');
+  const onSubmit = async (data: ComplaintFormValues) => {
+    if (navigator.onLine) {
+      console.log('Submitted online:', data);
+      showToast('Complaint submitted successfully', 'success');
+      generateComplaintCopy(data);
+    } else {
+      console.log('Queued offline:', data);
+      await addToQueue({ type: 'SUBMIT_COMPLAINT', payload: data });
+      showToast('Saved offline. Will sync when connection is restored.', 'info');
+      generateComplaintCopy(data);
+    }
     reset();
     onClose();
   };

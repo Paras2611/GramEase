@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Bell, FileText, CheckCircle, Clock, XCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { triggerHaptic } from '../utils/haptics';
 
 interface Notification {
   id: string;
@@ -37,7 +38,7 @@ function formatTimeRelative(dateString: string) {
   const date = new Date(dateString);
   const now = new Date();
   const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
-
+  
   if (diffInSeconds < 60) return 'Just now';
   if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)}m ago`;
   if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)}h ago`;
@@ -62,8 +63,26 @@ export default function NotificationDropdown() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  const toggleDropdown = () => {
+    const nextState = !isOpen;
+    if (nextState) triggerHaptic('light');
+    setIsOpen(nextState);
+  };
+
   const markAllAsRead = () => {
+    triggerHaptic('success');
     setNotifications(notifications.map(n => ({ ...n, read: true })));
+  };
+
+  const markAsRead = (id: string) => {
+    const notification = notifications.find(n => n.id === id);
+    if (notification && !notification.read) {
+      triggerHaptic('light');
+    }
+    setNotifications(notifications.map(n => 
+      n.id === id ? { ...n, read: true } : n
+    ));
+    setIsOpen(false);
   };
 
   const getStatusIcon = (status: string) => {
@@ -78,8 +97,16 @@ export default function NotificationDropdown() {
   return (
     <div className="relative" ref={dropdownRef}>
       <button 
-        onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2 text-indigo-200 hover:text-white hover:bg-indigo-800 rounded-full transition-colors"
+        id="notifications-button"
+        onClick={toggleDropdown}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') setIsOpen(false);
+        }}
+        className="relative p-2 text-indigo-200 hover:text-white hover:bg-indigo-800 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-white"
+        aria-label={unreadCount > 0 ? `${unreadCount} unread notifications` : 'Notifications'}
+        aria-expanded={isOpen}
+        aria-haspopup="true"
+        aria-controls="notifications-menu"
       >
         <Bell className="w-6 h-6" />
         {unreadCount > 0 && (
@@ -88,13 +115,19 @@ export default function NotificationDropdown() {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-xl border border-slate-200 z-50 overflow-hidden text-slate-900 origin-top-right animate-in fade-in slide-in-from-top-2">
+        <div 
+          id="notifications-menu"
+          role="menu"
+          aria-labelledby="notifications-button"
+          className="fixed left-4 right-4 top-[72px] sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-white rounded-2xl shadow-xl border border-slate-200 z-50 overflow-hidden text-slate-900 origin-top sm:origin-top-right animate-in fade-in slide-in-from-top-2"
+        >
           <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
             <h3 className="font-bold text-slate-800">Notifications</h3>
             {unreadCount > 0 && (
               <button 
                 onClick={markAllAsRead}
-                className="text-xs font-semibold text-indigo-600 hover:text-indigo-800"
+                className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded px-1"
+                aria-label="Mark all notifications as read"
               >
                 Mark all as read
               </button>
@@ -103,18 +136,20 @@ export default function NotificationDropdown() {
           
           <div className="max-h-[400px] overflow-y-auto">
             {notifications.length === 0 ? (
-              <div className="p-8 text-center text-slate-500">
+              <div className="p-8 text-center text-slate-500" role="menuitem">
                 <Bell className="w-8 h-8 mx-auto mb-3 text-slate-300" />
                 <p>No new notifications</p>
               </div>
             ) : (
               <div className="divide-y divide-slate-100">
                 {notifications.map(notification => (
-                  <div 
+                  <button 
                     key={notification.id} 
-                    className={`p-4 flex gap-4 hover:bg-slate-50 transition-colors ${!notification.read ? 'bg-indigo-50/50' : ''}`}
+                    role="menuitem"
+                    className={`w-full text-left p-4 flex gap-4 hover:bg-slate-50 transition-colors focus:outline-none focus:bg-slate-50 focus:ring-2 focus:ring-inset focus:ring-indigo-500 ${!notification.read ? 'bg-indigo-50/50' : ''}`}
+                    onClick={() => markAsRead(notification.id)}
                   >
-                    <div className="shrink-0 mt-1">
+                    <div className="shrink-0 mt-1" aria-hidden="true">
                       {getStatusIcon(notification.status)}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -125,21 +160,24 @@ export default function NotificationDropdown() {
                         {notification.message}
                       </p>
                       <p className="text-xs text-slate-400 mt-2 font-medium flex items-center gap-1">
-                        <Clock className="w-3 h-3" />
+                        <Clock className="w-3 h-3" aria-hidden="true" />
                         {formatTimeRelative(notification.timestamp)}
                       </p>
                     </div>
                     {!notification.read && (
-                      <div className="shrink-0 w-2 h-2 bg-indigo-500 rounded-full mt-2"></div>
+                      <div className="shrink-0 w-2 h-2 bg-indigo-500 rounded-full mt-2" aria-label="Unread"></div>
                     )}
-                  </div>
+                  </button>
                 ))}
               </div>
             )}
           </div>
           
           <div className="p-3 border-t border-slate-100 bg-slate-50 text-center">
-            <button className="text-sm font-semibold text-slate-600 hover:text-slate-900">
+            <button 
+              className="text-sm font-semibold text-slate-600 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded px-2 py-1"
+              role="menuitem"
+            >
               View All History
             </button>
           </div>

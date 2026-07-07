@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Search, Filter, ScrollText } from 'lucide-react';
+import { Search, ScrollText } from 'lucide-react';
+import SchemeApplicationModal from './SchemeApplicationModal';
 
 const schemesData = [
   { id: 1, title: 'Agriculture Subsidy', category: 'Agriculture', description: 'Subsidy for seeds and fertilizers.' },
@@ -12,6 +13,8 @@ export default function GovernmentSchemesPage() {
   const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
+  
+  const [selectedScheme, setSelectedScheme] = useState<string | null>(null);
 
   const filteredSchemes = schemesData.filter(scheme => 
     (selectedCategory === 'All' || scheme.category === selectedCategory) &&
@@ -55,11 +58,22 @@ export default function GovernmentSchemesPage() {
             <p className="text-slate-600 text-sm">{scheme.description}</p>
             <div className="flex gap-2 pt-4">
               <button className="flex-1 bg-slate-100 text-slate-800 p-2 rounded-xl text-sm font-bold">{t('checkEligibility')}</button>
-              <button className="flex-1 bg-indigo-900 text-white p-2 rounded-xl text-sm font-bold">{t('applyNow')}</button>
+              <button 
+                onClick={() => setSelectedScheme(scheme.title)}
+                className="flex-1 bg-indigo-900 text-white p-2 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              >
+                {t('applyNow')}
+              </button>
             </div>
           </div>
         ))}
       </div>
+      
+      <SchemeApplicationModal 
+        isOpen={selectedScheme !== null} 
+        onClose={() => setSelectedScheme(null)} 
+        schemeTitle={selectedScheme || ''} 
+      />
     </div>
   );
 }

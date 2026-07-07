@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, CheckCircle, AlertTriangle, Info } from 'lucide-react';
+import { triggerHaptic } from '../utils/haptics';
 
 export type ToastType = 'success' | 'error' | 'info';
 
@@ -21,6 +22,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const showToast = useCallback((message: string, type: ToastType = 'info') => {
     const id = Math.random().toString(36).substring(2, 9);
+    
+    // Trigger haptic feedback based on toast type
+    triggerHaptic(type);
+    
     setToasts((prev) => [...prev, { id, message, type }]);
 
     setTimeout(() => {
@@ -52,7 +57,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               {toast.type === 'error' && <AlertTriangle className="w-5 h-5 shrink-0" />}
               {toast.type === 'info' && <Info className="w-5 h-5 shrink-0" />}
               <p className="text-sm font-medium">{toast.message}</p>
-              <button onClick={() => removeToast(toast.id)} className="ml-auto opacity-70 hover:opacity-100">
+              <button onClick={() => removeToast(toast.id)} className="ml-auto opacity-70 hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-white rounded">
                 <X className="w-4 h-4" />
               </button>
             </motion.div>

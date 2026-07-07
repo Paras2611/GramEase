@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Download, FileText } from 'lucide-react';
 import { formatDate } from '../utils/date';
+import { generatePaymentReceipt } from '../utils/pdf';
 
 const paymentData = [
   { id: 1, date: new Date(2026, 5, 10), amount: 500, status: 'Paid' },
@@ -10,7 +11,6 @@ const paymentData = [
 
 export default function PaymentHistoryPage() {
   const { t, i18n } = useTranslation();
-
   return (
     <div className="space-y-6">
       <h2 className="text-2xl font-bold">{t('paymentHistory')}</h2>
@@ -32,7 +32,10 @@ export default function PaymentHistoryPage() {
                 <td className="p-4">₹{payment.amount}</td>
                 <td className="p-4 text-green-600 font-bold">{payment.status}</td>
                 <td className="p-4 text-right">
-                  <button className="flex items-center gap-2 text-indigo-900 font-bold hover:text-indigo-700">
+                  <button 
+                    onClick={() => generatePaymentReceipt(payment)}
+                    className="flex items-center gap-2 text-indigo-900 font-bold hover:text-indigo-700 ml-auto"
+                  >
                     <Download className="w-4 h-4" />
                     {t('downloadReceipt')}
                   </button>

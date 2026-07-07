@@ -3,16 +3,19 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import { useState, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+import { Routes, Route, Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Building2, User, AlertTriangle, FileText, Wallet, Bell, HelpCircle, Phone, Download, Calendar, UploadCloud, Lock, Search, Shield, LogOut } from 'lucide-react';
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
+import PageTransition from './components/PageTransition';
 import './i18n';
 import LanguageSwitcher from './components/LanguageSwitcher';
 import ThemeToggle from './components/ThemeToggle';
 import Skeleton from './components/Skeleton';
+import CitizenDashboard from './components/CitizenDashboard';
 import ProfileSettingsPage from './components/ProfileSettingsPage';
 import ProfileDropdown from './components/ProfileDropdown';
+import NetworkStatus from './components/NetworkStatus';
 import NotificationDropdown from './components/NotificationDropdown';
 import GovernmentSchemesPage from './components/GovernmentSchemesPage';
 import AdminDashboard from './components/AdminDashboard';
@@ -25,15 +28,16 @@ import AdminLogin from './components/AdminLogin';
 import LoginSelector from './components/LoginSelector';
 import { formatDate } from './utils/date';
 import { useToast } from './components/ToastContext';
+import { useOfflineSync } from './hooks/useOfflineSync';
 
 export default function App() {
   const { t, i18n } = useTranslation();
   const { showToast } = useToast();
+  const location = useLocation();
+  const isOnline = useOfflineSync();
   const [isLoggedIn, setIsLoggedIn] = useState(() => localStorage.getItem('isLoggedIn') === 'true');
   const [userRole, setUserRole] = useState(() => localStorage.getItem('userRole') || 'citizen');
   const [isLoading, setIsLoading] = useState(true);
-  const [isComplaintModalOpen, setIsComplaintModalOpen] = useState(false);
-  const [isEmergencyModalOpen, setIsEmergencyModalOpen] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => setIsLoading(false), 2000);
@@ -64,19 +68,22 @@ export default function App() {
   };
 
   return (
-    <BrowserRouter>
+    <>
       {!isLoggedIn ? (
-        <Routes>
-          <Route path="/login/citizen" element={<CitizenLogin onLogin={handleLogin} />} />
-          <Route path="/login/admin" element={<AdminLogin onLogin={handleLogin} />} />
-          <Route path="*" element={<LoginSelector />} />
-        </Routes>
+        <AnimatePresence mode="wait">
+          {/* @ts-expect-error React Router types don't include key but AnimatePresence needs it */}
+          <Routes location={location} key={location.pathname}>
+            <Route path="/login/citizen" element={<PageTransition><CitizenLogin onLogin={handleLogin} /></PageTransition>} />
+            <Route path="/login/admin" element={<PageTransition><AdminLogin onLogin={handleLogin} /></PageTransition>} />
+            <Route path="*" element={<PageTransition><LoginSelector /></PageTransition>} />
+          </Routes>
+        </AnimatePresence>
       ) : (
         <div className="bg-slate-50 min-h-screen font-sans flex flex-col text-slate-900">
           {/* Top Navigation Bar */}
-          <nav className="bg-indigo-900 text-white p-4 md:h-20 md:px-8 flex flex-wrap items-center justify-between shadow-lg gap-4">
-            <button onClick={() => window.location.reload()} className="flex items-center gap-3 text-left">
-              <div className="bg-orange-500 p-2 rounded-lg">
+          <nav aria-label="Main Navigation" className="bg-indigo-900 text-white p-4 md:h-20 md:px-8 flex flex-wrap items-center justify-between shadow-lg gap-4">
+            <button onClick={() => window.location.reload()} aria-label="Reload Application" className="flex items-center gap-3 text-left focus:outline-none focus:ring-2 focus:ring-white rounded-lg px-2 py-1 -ml-2">
+              <div className="bg-orange-500 p-2 rounded-lg" aria-hidden="true">
                 <Building2 className="w-8 h-8" />
               </div>
               <div>
@@ -86,17 +93,19 @@ export default function App() {
             </button>
             
             <div className="flex items-center gap-4 order-3 w-full md:w-auto md:order-2 md:flex-1 md:max-w-lg md:mx-6">
-              <div className="relative w-full">
+              <div className="relative w-full" role="search">
                 <input 
-                  type="text" 
+                  type="search" 
+                  aria-label={t('searchPlaceholder')}
                   placeholder={t('searchPlaceholder')}
                   className="w-full bg-indigo-800 text-white placeholder-indigo-300 rounded-full py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-orange-400"
                 />
-                <Search className="absolute left-3 top-2.5 w-5 h-5 text-indigo-300" />
+                <Search className="absolute left-3 top-2.5 w-5 h-5 text-indigo-300" aria-hidden="true" />
               </div>
             </div>
             
             <div className="flex items-center gap-3 sm:gap-6 order-2 md:order-3">
+              <NetworkStatus />
               <NotificationDropdown />
               <ThemeToggle />
               <LanguageSwitcher />
@@ -170,143 +179,20 @@ export default function App() {
             {/* Main Content Area */}
             <section className="flex-1 flex flex-col gap-6">
               <Breadcrumbs />
-              <Routes>
-                <Route path="/" element={
-                  <div>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                      {isLoading ? (
-                        <>
-                          <Skeleton className="h-40 w-full" />
-                          <Skeleton className="h-40 w-full" />
-                          <Skeleton className="h-40 w-full" />
-                        </>
-                      ) : (
-                        <>
-                          <motion.button
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.3, delay: 0.1 }}
-                            whileHover={{ scale: 1.05 }}
-                            className="bg-white p-6 rounded-[2rem] border-4 border-transparent hover:border-orange-400 shadow-md transition-all flex flex-col items-center text-center group">
-                            <div className="bg-orange-100 text-orange-600 p-6 rounded-3xl mb-4 group-hover:scale-110 transition-transform">
-                              <FileText className="w-12 h-12" />
-                            </div>
-                            <span className="text-2xl font-black text-slate-800">{t('certificates')}</span>
-                          </motion.button>
-
-                          <motion.button
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.3, delay: 0.2 }}
-                            whileHover={{ scale: 1.05 }}
-                            className="bg-white p-6 rounded-[2rem] border-4 border-transparent hover:border-blue-400 shadow-md transition-all flex flex-col items-center text-center group"
-                            onClick={() => showToast('Tax bill payment initiated', 'info')}
-                          >
-                            <div className="bg-blue-100 text-blue-600 p-6 rounded-3xl mb-4 group-hover:scale-110 transition-transform">
-                              <Wallet className="w-12 h-12" />
-                            </div>
-                            <span className="text-2xl font-black text-slate-800">{t('payTaxes')}</span>
-                          </motion.button>
-
-                          <motion.button
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.3, delay: 0.3 }}
-                            whileHover={{ scale: 1.05 }}
-                            className="bg-white p-6 rounded-[2rem] border-4 border-transparent hover:border-red-400 shadow-md transition-all flex flex-col items-center text-center group" onClick={() => setIsComplaintModalOpen(true)}>
-                            <div className="bg-red-100 text-red-600 p-6 rounded-3xl mb-4 group-hover:scale-110 transition-transform">
-                              <AlertTriangle className="w-12 h-12" />
-                            </div>
-                            <span className="text-2xl font-black text-slate-800">{t('complaints')}</span>
-                          </motion.button>
-                        </>
-                      )}
-                    </div>
-                    
-                    {/* Quick Actions */}
-                    <div className="mt-10">
-                      <h2 className="text-xl font-bold mb-6 text-slate-800">{t('quickActions')}</h2>
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {isLoading ? (
-                          <>
-                            <Skeleton className="h-20 w-full" />
-                            <Skeleton className="h-20 w-full" />
-                            <Skeleton className="h-20 w-full" />
-                          </>
-                        ) : (
-                          <>
-                            <button className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 flex items-center gap-4 hover:border-indigo-400 transition-all" onClick={() => showToast('Tax bill downloaded', 'info')}>
-                              <div className="bg-indigo-100 text-indigo-600 p-3 rounded-2xl">
-                                <Download className="w-8 h-8" />
-                              </div>
-                              <div>
-                                <p className="font-bold">{t('downloadTaxBill')}</p>
-                                <p className="text-xs text-slate-500 uppercase">{t('taxBillDesc')}</p>
-                              </div>
-                            </button>
-                            <button className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 flex items-center gap-4 hover:border-indigo-400 transition-all">
-                              <div className="bg-indigo-100 text-indigo-600 p-3 rounded-2xl">
-                                <Calendar className="w-8 h-8" />
-                              </div>
-                              <div>
-                                <p className="font-bold">{t('gramSabhaAgenda')}</p>
-                                <p className="text-xs text-slate-500 uppercase">{t('gramSabhaAgendaDesc')}</p>
-                              </div>
-                            </button>
-                            <button className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 flex items-center gap-4 hover:border-indigo-400 transition-all" onClick={() => showToast('Document uploaded successfully', 'success')}>
-                              <div className="bg-indigo-100 text-indigo-600 p-3 rounded-2xl">
-                                <UploadCloud className="w-8 h-8" />
-                              </div>
-                              <div>
-                                <p className="font-bold">{t('uploadDocs')}</p>
-                                <p className="text-xs text-slate-500 uppercase">{t('uploadDocsDesc')}</p>
-                              </div>
-                            </button>
-                          </>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Application Tracker */}
-                    <div className="mt-10 bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
-                      <h2 className="text-xl font-bold mb-6 text-slate-800">{t('appTracker')}</h2>
-                      {isLoading ? (
-                        <div className="space-y-6">
-                          <Skeleton className="h-20 w-full" />
-                          <Skeleton className="h-20 w-full" />
-                        </div>
-                      ) : (
-                        <div className="space-y-6">
-                          <div>
-                            <div className="flex justify-between mb-2">
-                              <span className="font-bold">{t('incomeCert')}</span>
-                              <span className="text-orange-500 font-bold">{t('pendingReview')}</span>
-                            </div>
-                            <div className="w-full bg-slate-100 rounded-full h-3">
-                              <div className="bg-orange-500 h-3 rounded-full" style={{ width: '60%' }}></div>
-                            </div>
-                          </div>
-                          <div>
-                            <div className="flex justify-between mb-2">
-                              <span className="font-bold">{t('waterScheme')}</span>
-                              <span className="text-green-600 font-bold">{t('approved')}</span>
-                            </div>
-                            <div className="w-full bg-slate-100 rounded-full h-3">
-                              <div className="bg-green-500 h-3 rounded-full" style={{ width: '100%' }}></div>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                    <FileComplaintModal isOpen={isComplaintModalOpen} onClose={() => setIsComplaintModalOpen(false)} />
-                    <EmergencyAlertModal isOpen={isEmergencyModalOpen} onClose={() => setIsEmergencyModalOpen(false)} />
-                  </div>
-                } />
-                <Route path="/profile" element={<ProfileSettingsPage />} />
-                <Route path="/schemes" element={<GovernmentSchemesPage />} />
-                <Route path="/admin-dashboard" element={<AdminDashboard />} />
-                <Route path="/payment-history" element={<PaymentHistoryPage />} />
+              <AnimatePresence mode="wait">
+                {/* @ts-expect-error React Router types don't include key but AnimatePresence needs it */}
+                <Routes location={location} key={location.pathname}>
+                  <Route path="/" element={
+                    <PageTransition>
+                      <CitizenDashboard isLoading={isLoading} />
+                    </PageTransition>
+                  } />
+                  <Route path="/profile" element={<PageTransition><ProfileSettingsPage /></PageTransition>} />
+                <Route path="/schemes" element={<PageTransition><GovernmentSchemesPage /></PageTransition>} />
+                <Route path="/admin-dashboard" element={<PageTransition><AdminDashboard /></PageTransition>} />
+                <Route path="/payment-history" element={<PageTransition><PaymentHistoryPage /></PageTransition>} />
               </Routes>
+              </AnimatePresence>
             </section>
           </main>
 
@@ -325,7 +211,7 @@ export default function App() {
           </footer>
         </div>
       )}
-    </BrowserRouter>
+    </>
   );
 }
 
