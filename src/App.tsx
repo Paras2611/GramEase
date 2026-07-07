@@ -16,6 +16,7 @@ import CitizenDashboard from './components/CitizenDashboard';
 import ProfileSettingsPage from './components/ProfileSettingsPage';
 import ProfileDropdown from './components/ProfileDropdown';
 import NetworkStatus from './components/NetworkStatus';
+import OfflineBanner from './components/OfflineBanner';
 import NotificationDropdown from './components/NotificationDropdown';
 import GovernmentSchemesPage from './components/GovernmentSchemesPage';
 import AdminDashboard from './components/AdminDashboard';
@@ -112,6 +113,8 @@ export default function App() {
               <ProfileDropdown onLogout={handleLogout} />
             </div>
           </nav>
+
+          <OfflineBanner />
 
           <main className="flex-1 flex flex-col lg:flex-row p-6 gap-6 overflow-hidden">
             {/* Sidebar / Stats Area */}
