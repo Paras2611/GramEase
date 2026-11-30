@@ -1,0 +1,375 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Landmark, Lock, Mail, Phone, MapPin, ArrowLeft, CheckCircle2, AlertCircle, Building, PlusCircle } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import LanguageSwitcher from './LanguageSwitcher';
+import { api, setToken, setStoredUser } from '../utils/api';
+import { useToast } from './ToastContext';
+
+export default function PanchayatLogin({ onLogin }: { onLogin: (role: string) => void }) {
+  const { t } = useTranslation();
+  const { showToast } = useToast();
+  const [isRegister, setIsRegister] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [notice, setNotice] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+
+  // Login form state
+  const [identifier, setIdentifier] = useState('');
+  const [password, setPassword] = useState('');
+
+  // Register form state
+  const [name, setName] = useState('');
+  const [code, setCode] = useState('');
+  const [district, setDistrict] = useState('');
+  const [taluka, setTaluka] = useState('');
+  const [state, setState] = useState('Maharashtra');
+  const [pincode, setPincode] = useState('');
+  const [sarpanchName, setSarpanchName] = useState('');
+  const [gramSevakName, setGramSevakName] = useState('');
+  const [contactPhone, setContactPhone] = useState('');
+  const [contactEmail, setContactEmail] = useState('');
+  const [regPassword, setRegPassword] = useState('');
+  const [officeAddress, setOfficeAddress] = useState('');
+
+  const handleDemoFill = () => {
+    setIdentifier('panchayat1@gramease.gov.in');
+    setPassword('panchayat123');
+    showToast('Demo credentials filled for Shivaji Nagar Gram Panchayat', 'info');
+  };
+
+  const handleLoginSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setNotice(null);
+    if (!identifier || !password) {
+      setNotice({ type: 'error', message: 'Please enter official email/username and password.' });
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const res = await api.auth.login(identifier, password, 'panchayat');
+      if (res.success && res.token) {
+        setToken(res.token);
+        setStoredUser(res.user);
+        showToast('Login successful! Welcome to Gram Panchayat Portal', 'success');
+        onLogin('panchayat');
+      }
+    } catch (err: any) {
+      setNotice({ type: 'error', message: err.message || 'Panchayat login failed.' });
+      showToast(err.message || 'Login failed', 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRegisterSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setNotice(null);
+
+    if (!name || !district || !contactEmail || !sarpanchName || !gramSevakName || !regPassword) {
+      setNotice({ type: 'error', message: 'Please complete all required fields for Panchayat registration.' });
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const res = await api.auth.registerPanchayat({
+        name,
+        code,
+        district,
+        taluka,
+        state,
+        pincode,
+        sarpanchName,
+        gramSevakName,
+        contactPhone,
+        contactEmail,
+        password: regPassword,
+        officeAddress
+      });
+
+      if (res.success) {
+        setNotice({
+          type: 'success',
+          message: res.message || 'Panchayat registration submitted! Your request has been sent to the Chief Administrator for approval.'
+        });
+        showToast('Panchayat registration sent to Admin for approval', 'success');
+        setIsRegister(false);
+      }
+    } catch (err: any) {
+      setNotice({ type: 'error', message: err.message || 'Panchayat registration failed.' });
+      showToast(err.message || 'Registration failed', 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-amber-950 via-slate-900 to-amber-900 text-white p-4 sm:p-6">
+      <div className="bg-white text-slate-900 p-6 sm:p-10 rounded-[2.5rem] shadow-2xl max-w-xl w-full border border-slate-100">
+        
+        {/* Top Header */}
+        <div className="flex justify-between items-start mb-6">
+          <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-amber-600 transition-colors">
+            <ArrowLeft className="w-4 h-4" /> Back to Portals
+          </Link>
+          <LanguageSwitcher />
+        </div>
+
+        <div className="flex items-center gap-4 mb-6">
+          <div className="bg-orange-600 p-4 rounded-2xl text-white shadow-lg shadow-orange-600/30">
+            <Landmark className="w-8 h-8" />
+          </div>
+          <div>
+            <h2 className="text-2xl font-black text-slate-900">Gram Panchayat Portal</h2>
+            <p className="text-xs font-bold uppercase tracking-wider text-orange-600">
+              {isRegister ? 'Register New Gram Panchayat' : 'Official Panchayat Sign In'}
+            </p>
+          </div>
+        </div>
+
+        {/* Notice Alert */}
+        {notice && (
+          <div className={`p-4 rounded-2xl mb-6 text-sm flex items-start gap-3 border ${
+            notice.type === 'success' 
+              ? 'bg-emerald-50 text-emerald-800 border-emerald-200' 
+              : 'bg-rose-50 text-rose-800 border-rose-200'
+          }`}>
+            {notice.type === 'success' ? (
+              <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600 mt-0.5" />
+            ) : (
+              <AlertCircle className="w-5 h-5 shrink-0 text-rose-600 mt-0.5" />
+            )}
+            <p className="leading-relaxed">{notice.message}</p>
+          </div>
+        )}
+
+        {/* Switcher Tab */}
+        <div className="flex p-1 bg-slate-100 rounded-xl mb-6 text-sm font-bold">
+          <button
+            type="button"
+            onClick={() => { setIsRegister(false); setNotice(null); }}
+            className={`flex-1 py-2.5 rounded-lg transition-all ${
+              !isRegister ? 'bg-white text-orange-700 shadow-sm' : 'text-slate-500 hover:text-slate-900'
+            }`}
+          >
+            Panchayat Sign In
+          </button>
+          <button
+            type="button"
+            onClick={() => { setIsRegister(true); setNotice(null); }}
+            className={`flex-1 py-2.5 rounded-lg transition-all ${
+              isRegister ? 'bg-white text-orange-700 shadow-sm' : 'text-slate-500 hover:text-slate-900'
+            }`}
+          >
+            Register New Panchayat
+          </button>
+        </div>
+
+        {!isRegister ? (
+          /* LOGIN FORM */
+          <form onSubmit={handleLoginSubmit} className="space-y-4">
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Official Email / Username
+              </label>
+              <div className="relative">
+                <input
+                  type="text"
+                  value={identifier}
+                  onChange={e => setIdentifier(e.target.value)}
+                  placeholder="e.g. panchayat1@gramease.gov.in"
+                  className="w-full p-3.5 pl-11 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500 text-slate-800 text-sm font-medium"
+                />
+                <Mail className="w-5 h-5 text-slate-400 absolute left-3.5 top-3.5" />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Official Password
+              </label>
+              <div className="relative">
+                <input
+                  type="password"
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  placeholder="Enter secure password"
+                  className="w-full p-3.5 pl-11 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500 text-slate-800 text-sm font-medium"
+                />
+                <Lock className="w-5 h-5 text-slate-400 absolute left-3.5 top-3.5" />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-orange-600 hover:bg-orange-700 text-white p-3.5 rounded-xl font-bold transition-all shadow-md shadow-orange-600/30 flex items-center justify-center gap-2 mt-2 disabled:opacity-50"
+            >
+              <Lock className="w-4 h-4" />
+              {loading ? 'Authenticating...' : 'Sign In to Panchayat Portal'}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleDemoFill}
+              className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 p-2.5 rounded-xl text-xs font-bold transition-all"
+            >
+              ⚡ Fill Demo Panchayat (Shivaji Nagar Gram Panchayat)
+            </button>
+          </form>
+        ) : (
+          /* REGISTRATION FORM */
+          <form onSubmit={handleRegisterSubmit} className="space-y-3.5 max-h-[460px] overflow-y-auto pr-1">
+            <div className="bg-amber-50 p-3 rounded-xl border border-amber-200 text-xs text-amber-900 leading-relaxed font-medium">
+              ℹ️ <strong>Approval Requirement:</strong> Newly registered Gram Panchayats are submitted to the Chief Administrator for verification and approval before they can issue certificates or manage citizens.
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                Gram Panchayat Name *
+              </label>
+              <input
+                type="text"
+                value={name}
+                onChange={e => setName(e.target.value)}
+                placeholder="e.g. Rampur Gram Panchayat"
+                className="w-full p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500 text-slate-800 text-sm font-medium"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                  District *
+                </label>
+                <input
+                  type="text"
+                  value={district}
+                  onChange={e => setDistrict(e.target.value)}
+                  placeholder="e.g. Pune / Satara"
+                  className="w-full p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500 text-slate-800 text-sm font-medium"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                  Taluka / Block
+                </label>
+                <input
+                  type="text"
+                  value={taluka}
+                  onChange={e => setTaluka(e.target.value)}
+                  placeholder="e.g. Haveli"
+                  className="w-full p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500 text-slate-800 text-sm font-medium"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                  Sarpanch Name *
+                </label>
+                <input
+                  type="text"
+                  value={sarpanchName}
+                  onChange={e => setSarpanchName(e.target.value)}
+                  placeholder="Sarpanch Full Name"
+                  className="w-full p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500 text-slate-800 text-sm font-medium"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                  Gram Sevak / Secretary *
+                </label>
+                <input
+                  type="text"
+                  value={gramSevakName}
+                  onChange={e => setGramSevakName(e.target.value)}
+                  placeholder="Gram Sevak Full Name"
+                  className="w-full p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500 text-slate-800 text-sm font-medium"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                  Official Email *
+                </label>
+                <input
+                  type="email"
+                  value={contactEmail}
+                  onChange={e => setContactEmail(e.target.value)}
+                  placeholder="panchayat@gramease.gov.in"
+                  className="w-full p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500 text-slate-800 text-sm font-medium"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                  Office Phone *
+                </label>
+                <input
+                  type="tel"
+                  value={contactPhone}
+                  onChange={e => setContactPhone(e.target.value)}
+                  placeholder="+91 98230 XXXXX"
+                  className="w-full p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500 text-slate-800 text-sm font-medium"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                  Custom Code (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={code}
+                  onChange={e => setCode(e.target.value)}
+                  placeholder="Auto-generated if empty"
+                  className="w-full p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500 text-slate-800 text-sm font-medium"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                  Create Admin Password *
+                </label>
+                <input
+                  type="password"
+                  value={regPassword}
+                  onChange={e => setRegPassword(e.target.value)}
+                  placeholder="Min 6 characters"
+                  className="w-full p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500 text-slate-800 text-sm font-medium"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                Gram Panchayat Office Address
+              </label>
+              <textarea
+                value={officeAddress}
+                onChange={e => setOfficeAddress(e.target.value)}
+                rows={2}
+                placeholder="Gram Panchayat Bhavan, Village Center, Pincode"
+                className="w-full p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500 text-slate-800 text-sm font-medium resize-none"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-orange-600 hover:bg-orange-700 text-white p-3.5 rounded-xl font-bold transition-all shadow-md shadow-orange-600/30 flex items-center justify-center gap-2 disabled:opacity-50"
+            >
+              <PlusCircle className="w-4 h-4" />
+              {loading ? 'Submitting to Administrator...' : 'Submit Panchayat for Admin Approval'}
+            </button>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}

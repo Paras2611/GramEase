@@ -1,292 +1,1004 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, X, FileText, ChevronDown, ChevronUp, Download } from 'lucide-react';
+import { 
+  Building2, Users, FileText, CheckCircle2, XCircle, Clock, 
+  BarChart3, Activity, PlusCircle, Search, Shield, ChevronRight,
+  Filter, AlertTriangle, RefreshCw
+} from 'lucide-react';
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from 'recharts';
+import { api } from '../utils/api';
 import { useToast } from './ToastContext';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line } from 'recharts';
-
-interface CertificateRequest {
-  id: string;
-  type: string;
-  applicantName: string;
-  date: string;
-  status: 'pending' | 'approved' | 'rejected';
-  applicantDetails: {
-    email: string;
-    phone: string;
-    address: string;
-  };
-  documents: { name: string; url: string }[];
-}
-
-const initialRequests: CertificateRequest[] = [
-  { 
-    id: 'REQ-001', 
-    type: 'birthCertificate', 
-    applicantName: 'Rahul Gaikwad', 
-    date: '2023-10-24', 
-    status: 'pending',
-    applicantDetails: { email: 'rahul.g@example.com', phone: '+91 98765 43210', address: '12 Shivaji Nagar, Pune' },
-    documents: [{ name: 'Hospital Proof.pdf', url: '#' }, { name: 'ID_Card.jpg', url: '#' }]
-  },
-  { 
-    id: 'REQ-002', 
-    type: 'deathCertificate', 
-    applicantName: 'Amit Sharma', 
-    date: '2023-10-23', 
-    status: 'pending',
-    applicantDetails: { email: 'amit.s@example.com', phone: '+91 87654 32109', address: '45 MG Road, Mumbai' },
-    documents: [{ name: 'Medical_Report.pdf', url: '#' }]
-  },
-  { 
-    id: 'REQ-003', 
-    type: 'incomeCertificate', 
-    applicantName: 'Priya Patel', 
-    date: '2023-10-22', 
-    status: 'pending',
-    applicantDetails: { email: 'priya.p@example.com', phone: '+91 76543 21098', address: 'Flat 302, Green Park, Ahmedabad' },
-    documents: [{ name: 'Salary_Slips.pdf', url: '#' }, { name: 'Aadhar_Card.pdf', url: '#' }]
-  },
-  { 
-    id: 'REQ-004', 
-    type: 'casteCertificate', 
-    applicantName: 'Suresh Kumar', 
-    date: '2023-10-21', 
-    status: 'pending',
-    applicantDetails: { email: 'suresh.k@example.com', phone: '+91 65432 10987', address: 'Lane 5, Banjara Hills, Hyderabad' },
-    documents: [{ name: 'Old_Caste_Proof.pdf', url: '#' }, { name: 'Affidavit.pdf', url: '#' }]
-  },
-];
-
-const certificateTrends = [
-  { month: 'Jan', birth: 45, death: 12, income: 78, caste: 34 },
-  { month: 'Feb', birth: 52, death: 15, income: 85, caste: 42 },
-  { month: 'Mar', birth: 48, death: 10, income: 90, caste: 38 },
-  { month: 'Apr', birth: 61, death: 18, income: 105, caste: 45 },
-  { month: 'May', birth: 55, death: 14, income: 95, caste: 50 },
-  { month: 'Jun', birth: 67, death: 11, income: 110, caste: 55 },
-];
-
-const taxCollection = [
-  { month: 'Jan', collected: 450000, target: 500000 },
-  { month: 'Feb', collected: 520000, target: 500000 },
-  { month: 'Mar', collected: 680000, target: 500000 },
-  { month: 'Apr', collected: 410000, target: 500000 },
-  { month: 'May', collected: 490000, target: 500000 },
-  { month: 'Jun', collected: 550000, target: 500000 },
-];
 
 export default function AdminDashboard() {
   const { t } = useTranslation();
   const { showToast } = useToast();
-  const [requests, setRequests] = useState<CertificateRequest[]>(initialRequests);
-  const [expandedId, setExpandedId] = useState<string | null>(null);
 
-  const toggleExpand = (id: string) => {
-    setExpandedId(prev => prev === id ? null : id);
+  const [activeTab, setActiveTab] = useState<'analysis' | 'panchayats' | 'citizens' | 'applications'>('analysis');
+  const [loading, setLoading] = useState(true);
+
+  // Data states
+  const [analysisData, setAnalysisData] = useState<any>(null);
+  const [panchayats, setPanchayats] = useState<any[]>([]);
+  const [citizens, setCitizens] = useState<any[]>([]);
+  const [applications, setApplications] = useState<any[]>([]);
+  const [activities, setActivities] = useState<any[]>([]);
+
+  // Modals & Forms
+  const [isAddPanchayatOpen, setIsAddPanchayatOpen] = useState(false);
+  const [isAddCitizenOpen, setIsAddCitizenOpen] = useState(false);
+  const [actionLoading, setActionLoading] = useState(false);
+
+  // New Panchayat Form state
+  const [newPName, setNewPName] = useState('');
+  const [newPDistrict, setNewPDistrict] = useState('');
+  const [newPTaluka, setNewPTaluka] = useState('');
+  const [newPSarpanch, setNewPSarpanch] = useState('');
+  const [newPGramSevak, setNewPGramSevak] = useState('');
+  const [newPEmail, setNewPEmail] = useState('');
+  const [newPPhone, setNewPPhone] = useState('');
+  const [newPPassword, setNewPPassword] = useState('panchayat123');
+
+  // New Citizen Form state
+  const [newCName, setNewCName] = useState('');
+  const [newCEmail, setNewCEmail] = useState('');
+  const [newCPhone, setNewCPhone] = useState('');
+  const [newCPanchayatId, setNewCPanchayatId] = useState('');
+  const [newCAadhaar, setNewCAadhaar] = useState('');
+  const [newCAddress, setNewCAddress] = useState('');
+
+  // Filters
+  const [panchayatSearch, setPanchayatSearch] = useState('');
+  const [citizenFilterStatus, setCitizenFilterStatus] = useState<string>('all');
+  const [citizenSearch, setCitizenSearch] = useState('');
+
+  const loadAllData = async () => {
+    try {
+      setLoading(true);
+      const [anlRes, panRes, citRes, appRes, actRes] = await Promise.all([
+        api.admin.getAnalysis(),
+        api.admin.getPanchayats(),
+        api.admin.getCitizens(),
+        api.admin.getApplications(),
+        api.admin.getActivities()
+      ]);
+
+      if (anlRes.success) setAnalysisData(anlRes.data);
+      if (panRes.success) {
+        setPanchayats(panRes.panchayats || []);
+        if (panRes.panchayats?.length > 0 && !newCPanchayatId) {
+          setNewCPanchayatId(panRes.panchayats[0].id);
+        }
+      }
+      if (citRes.success) setCitizens(citRes.citizens || []);
+      if (appRes.success) setApplications(appRes.applications || []);
+      if (actRes.success) setActivities(actRes.activities || []);
+    } catch (err: any) {
+      console.error('Failed to load admin data:', err);
+      showToast(err.message || 'Error loading dashboard data', 'error');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleApprove = (id: string) => {
-    setRequests(requests.map(req => req.id === id ? { ...req, status: 'approved' } : req));
-    showToast(`Request ${id} approved successfully`, 'success');
+  useEffect(() => {
+    loadAllData();
+  }, []);
+
+  // Panchayat Approval
+  const handleApprovePanchayat = async (id: string, name: string) => {
+    try {
+      setActionLoading(true);
+      const res = await api.admin.approvePanchayat(id);
+      if (res.success) {
+        showToast(`Gram Panchayat "${name}" approved successfully!`, 'success');
+        await loadAllData();
+      }
+    } catch (err: any) {
+      showToast(err.message || 'Failed to approve Panchayat', 'error');
+    } finally {
+      setActionLoading(false);
+    }
   };
 
-  const handleReject = (id: string) => {
-    setRequests(requests.map(req => req.id === id ? { ...req, status: 'rejected' } : req));
-    showToast(`Request ${id} rejected`, 'error');
+  // Panchayat Rejection
+  const handleRejectPanchayat = async (id: string, name: string) => {
+    const reason = prompt(`Enter rejection reason for "${name}":`, 'Documentation incomplete or invalid jurisdiction.');
+    if (!reason) return;
+
+    try {
+      setActionLoading(true);
+      const res = await api.admin.rejectPanchayat(id, reason);
+      if (res.success) {
+        showToast(`Panchayat "${name}" registration rejected`, 'info');
+        await loadAllData();
+      }
+    } catch (err: any) {
+      showToast(err.message || 'Failed to reject Panchayat', 'error');
+    } finally {
+      setActionLoading(false);
+    }
   };
 
-  const pendingRequests = requests.filter(req => req.status === 'pending');
-  const processedRequests = requests.filter(req => req.status !== 'pending');
+  // Citizen Approval by Admin
+  const handleApproveCitizen = async (id: string, name: string) => {
+    try {
+      setActionLoading(true);
+      const res = await api.admin.approveCitizen(id);
+      if (res.success) {
+        showToast(`Citizen "${name}" approved by Administrator`, 'success');
+        await loadAllData();
+      }
+    } catch (err: any) {
+      showToast(err.message || 'Failed to approve citizen', 'error');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  // Add Panchayat Directly
+  const handleCreatePanchayatSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newPName || !newPDistrict || !newPEmail || !newPSarpanch || !newPGramSevak) {
+      showToast('Please fill all required Panchayat fields', 'error');
+      return;
+    }
+
+    try {
+      setActionLoading(true);
+      const res = await api.admin.createPanchayat({
+        name: newPName,
+        district: newPDistrict,
+        taluka: newPTaluka,
+        sarpanchName: newPSarpanch,
+        gramSevakName: newPGramSevak,
+        contactEmail: newPEmail,
+        contactPhone: newPPhone,
+        password: newPPassword
+      });
+
+      if (res.success) {
+        showToast(`Panchayat "${newPName}" created and activated!`, 'success');
+        setIsAddPanchayatOpen(false);
+        setNewPName('');
+        setNewPDistrict('');
+        setNewPEmail('');
+        await loadAllData();
+      }
+    } catch (err: any) {
+      showToast(err.message || 'Failed to create Panchayat', 'error');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  // Add Citizen Directly
+  const handleCreateCitizenSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newCName || !newCEmail || !newCPanchayatId) {
+      showToast('Please fill all required citizen fields', 'error');
+      return;
+    }
+
+    try {
+      setActionLoading(true);
+      const res = await api.admin.createCitizen({
+        name: newCName,
+        email: newCEmail,
+        phone: newCPhone,
+        panchayatId: newCPanchayatId,
+        aadhaar: newCAadhaar,
+        address: newCAddress
+      });
+
+      if (res.success) {
+        showToast(`Citizen "${newCName}" enrolled successfully!`, 'success');
+        setIsAddCitizenOpen(false);
+        setNewCName('');
+        setNewCEmail('');
+        setNewCPhone('');
+        await loadAllData();
+      }
+    } catch (err: any) {
+      showToast(err.message || 'Failed to create citizen', 'error');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const pendingPanchayats = panchayats.filter(p => p.status === 'pending');
+  const approvedPanchayats = panchayats.filter(p => p.status === 'approved');
+
+  const filteredPanchayats = panchayats.filter(p => 
+    p.name.toLowerCase().includes(panchayatSearch.toLowerCase()) ||
+    p.district.toLowerCase().includes(panchayatSearch.toLowerCase()) ||
+    p.code.toLowerCase().includes(panchayatSearch.toLowerCase())
+  );
+
+  const filteredCitizens = citizens.filter(c => {
+    const matchesStatus = citizenFilterStatus === 'all' || c.status === citizenFilterStatus;
+    const matchesSearch = c.name.toLowerCase().includes(citizenSearch.toLowerCase()) ||
+      c.email.toLowerCase().includes(citizenSearch.toLowerCase()) ||
+      (c.panchayatName && c.panchayatName.toLowerCase().includes(citizenSearch.toLowerCase()));
+    return matchesStatus && matchesSearch;
+  });
+
+  // Chart data from analysis
+  const chartData = analysisData?.typeBreakdown ? [
+    { name: 'Citizenship', count: analysisData.typeBreakdown.citizenship || 0 },
+    { name: 'House Ownership', count: analysisData.typeBreakdown.house_ownership || 0 },
+    { name: 'Birth Cert', count: analysisData.typeBreakdown.birth || 0 },
+    { name: 'Death Cert', count: analysisData.typeBreakdown.death || 0 },
+    { name: 'Income Cert', count: analysisData.typeBreakdown.income || 0 },
+    { name: 'Caste Cert', count: analysisData.typeBreakdown.caste || 0 }
+  ] : [];
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <h2 className="text-2xl font-bold">{t('adminDashboardTitle')}</h2>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
-          <h3 className="font-bold mb-6 text-lg text-slate-800">{t('certificateRequestsTrend')}</h3>
-          <div className="h-[300px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={certificateTrends}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill: '#64748b'}} />
-                <YAxis axisLine={false} tickLine={false} tick={{fill: '#64748b'}} />
-                <Tooltip cursor={{fill: '#f1f5f9'}} contentStyle={{borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'}} />
-                <Legend iconType="circle" />
-                <Bar dataKey="income" name={t('incomeCertificate')} stackId="a" fill="#3b82f6" radius={[0, 0, 4, 4]} />
-                <Bar dataKey="birth" name={t('birthCertificate')} stackId="a" fill="#10b981" />
-                <Bar dataKey="caste" name={t('casteCertificate')} stackId="a" fill="#f59e0b" />
-                <Bar dataKey="death" name={t('deathCertificate')} stackId="a" fill="#ef4444" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+      {/* Header Banner */}
+      <div className="bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white p-6 sm:p-8 rounded-[2rem] shadow-lg flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+          <div className="flex items-center gap-2 text-purple-300 text-xs font-bold uppercase tracking-wider mb-1">
+            <Shield className="w-4 h-4 text-purple-400" />
+            Central E-Governance Administration
           </div>
+          <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">Chief Administrator Control Center</h2>
+          <p className="text-sm text-purple-200/80 mt-1">Full-system oversight: approve Panchayats, citizens, and monitor village activity.</p>
         </div>
 
-        <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
-          <h3 className="font-bold mb-6 text-lg text-slate-800">{t('taxCollectionPerformance')}</h3>
-          <div className="h-[300px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={taxCollection}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill: '#64748b'}} />
-                <YAxis axisLine={false} tickLine={false} tick={{fill: '#64748b'}} tickFormatter={(value) => `₹${value / 1000}k`} />
-                <Tooltip 
-                  cursor={{stroke: '#cbd5e1', strokeWidth: 2, strokeDasharray: '4 4'}}
-                  contentStyle={{borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'}}
-                  formatter={(value: number, name: string) => [`₹${value.toLocaleString()}`, name]}
+        <div className="flex items-center gap-3">
+          <button
+            onClick={loadAllData}
+            disabled={loading}
+            className="p-3 bg-white/10 hover:bg-white/20 rounded-xl text-white transition-all flex items-center gap-2 text-sm font-bold"
+            title="Refresh Data"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+            Refresh
+          </button>
+          <button
+            onClick={() => setIsAddPanchayatOpen(true)}
+            className="px-4 py-3 bg-purple-500 hover:bg-purple-600 rounded-xl text-white transition-all shadow-md font-bold text-sm flex items-center gap-2"
+          >
+            <PlusCircle className="w-4 h-4" />
+            Add Panchayat
+          </button>
+          <button
+            onClick={() => setIsAddCitizenOpen(true)}
+            className="px-4 py-3 bg-indigo-500 hover:bg-indigo-600 rounded-xl text-white transition-all shadow-md font-bold text-sm flex items-center gap-2"
+          >
+            <PlusCircle className="w-4 h-4" />
+            Add Citizen
+          </button>
+        </div>
+      </div>
+
+      {/* Navigation Tabs */}
+      <div className="flex flex-wrap gap-2 p-1.5 bg-white rounded-2xl border border-slate-200 shadow-sm text-sm font-bold">
+        <button
+          onClick={() => setActiveTab('analysis')}
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl transition-all ${
+            activeTab === 'analysis' ? 'bg-purple-700 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+          }`}
+        >
+          <BarChart3 className="w-4 h-4" />
+          Analysis Dashboard
+        </button>
+
+        <button
+          onClick={() => setActiveTab('panchayats')}
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl transition-all relative ${
+            activeTab === 'panchayats' ? 'bg-purple-700 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+          }`}
+        >
+          <Building2 className="w-4 h-4" />
+          Panchayats & Approvals
+          {pendingPanchayats.length > 0 && (
+            <span className="bg-amber-500 text-white text-xs px-2 py-0.5 rounded-full font-black animate-pulse">
+              {pendingPanchayats.length}
+            </span>
+          )}
+        </button>
+
+        <button
+          onClick={() => setActiveTab('citizens')}
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl transition-all ${
+            activeTab === 'citizens' ? 'bg-purple-700 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+          }`}
+        >
+          <Users className="w-4 h-4" />
+          Citizens Directory
+        </button>
+
+        <button
+          onClick={() => setActiveTab('applications')}
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl transition-all ${
+            activeTab === 'applications' ? 'bg-purple-700 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+          }`}
+        >
+          <FileText className="w-4 h-4" />
+          Applications & Certificates
+        </button>
+      </div>
+
+      {/* ================= TAB 1: ANALYSIS DASHBOARD ================= */}
+      {activeTab === 'analysis' && (
+        <div className="space-y-6">
+          {/* Summary KPI Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex items-center justify-between">
+              <div>
+                <p className="text-xs uppercase font-bold text-slate-500 tracking-wider">Total Panchayats</p>
+                <h3 className="text-3xl font-black text-slate-900 mt-1">{analysisData?.summary?.totalPanchayats || 0}</h3>
+                <p className="text-xs font-semibold text-emerald-600 mt-1">
+                  {analysisData?.summary?.approvedPanchayats || 0} Approved &bull; {analysisData?.summary?.pendingPanchayats || 0} Pending
+                </p>
+              </div>
+              <div className="w-12 h-12 bg-amber-100 text-amber-700 rounded-2xl flex items-center justify-center font-bold">
+                <Building2 className="w-6 h-6" />
+              </div>
+            </div>
+
+            <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex items-center justify-between">
+              <div>
+                <p className="text-xs uppercase font-bold text-slate-500 tracking-wider">Total Citizens</p>
+                <h3 className="text-3xl font-black text-slate-900 mt-1">{analysisData?.summary?.totalCitizens || 0}</h3>
+                <p className="text-xs font-semibold text-indigo-600 mt-1">
+                  {analysisData?.summary?.approvedCitizens || 0} Approved &bull; {analysisData?.summary?.pendingCitizens || 0} Pending
+                </p>
+              </div>
+              <div className="w-12 h-12 bg-indigo-100 text-indigo-700 rounded-2xl flex items-center justify-center font-bold">
+                <Users className="w-6 h-6" />
+              </div>
+            </div>
+
+            <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex items-center justify-between">
+              <div>
+                <p className="text-xs uppercase font-bold text-slate-500 tracking-wider">Total Applications</p>
+                <h3 className="text-3xl font-black text-slate-900 mt-1">{analysisData?.summary?.totalApplications || 0}</h3>
+                <p className="text-xs font-semibold text-orange-600 mt-1">
+                  {analysisData?.summary?.pendingApplications || 0} Pending Review
+                </p>
+              </div>
+              <div className="w-12 h-12 bg-orange-100 text-orange-700 rounded-2xl flex items-center justify-center font-bold">
+                <FileText className="w-6 h-6" />
+              </div>
+            </div>
+
+            <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex items-center justify-between">
+              <div>
+                <p className="text-xs uppercase font-bold text-slate-500 tracking-wider">Issued Certificates</p>
+                <h3 className="text-3xl font-black text-slate-900 mt-1">{analysisData?.summary?.totalIssuedCertificates || 0}</h3>
+                <p className="text-xs font-semibold text-emerald-600 mt-1">Verified & Digitally Signed</p>
+              </div>
+              <div className="w-12 h-12 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center font-bold">
+                <CheckCircle2 className="w-6 h-6" />
+              </div>
+            </div>
+          </div>
+
+          {/* Pending Approvals Callout Banner if any */}
+          {pendingPanchayats.length > 0 && (
+            <div className="bg-amber-50 border-2 border-amber-300 p-6 rounded-3xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="bg-amber-500 text-white p-3 rounded-2xl">
+                  <AlertTriangle className="w-6 h-6" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-amber-950 text-base">
+                    {pendingPanchayats.length} Gram Panchayat{pendingPanchayats.length > 1 ? 's' : ''} Awaiting Approval
+                  </h4>
+                  <p className="text-xs text-amber-800 mt-0.5">
+                    Newly submitted Panchayats cannot issue certificates or manage citizens until approved by you.
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setActiveTab('panchayats')}
+                className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl shadow-sm transition-all"
+              >
+                Review Applications &rarr;
+              </button>
+            </div>
+          )}
+
+          {/* Charts & Activity Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Chart: Certificate Applications Breakdown */}
+            <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+              <h3 className="font-bold text-lg text-slate-800 mb-4 flex items-center gap-2">
+                <BarChart3 className="w-5 h-5 text-purple-600" />
+                Certificate Demands by Category
+              </h3>
+              <div className="h-[280px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={chartData} margin={{ top: 20, right: 20, left: -10, bottom: 20 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748b' }} />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748b' }} />
+                    <Tooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
+                    <Bar dataKey="count" name="Applications" fill="#7c3aed" radius={[6, 6, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            {/* Live System Activity Stream */}
+            <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col">
+              <h3 className="font-bold text-lg text-slate-800 mb-4 flex items-center gap-2">
+                <Activity className="w-5 h-5 text-indigo-600" />
+                Real-Time System Audit Log
+              </h3>
+              <div className="space-y-3 overflow-y-auto max-h-[280px] pr-2 flex-1">
+                {activities.length === 0 ? (
+                  <p className="text-sm text-slate-400">No activity recorded yet.</p>
+                ) : (
+                  activities.map((act) => (
+                    <div key={act.id} className="p-3 bg-slate-50 hover:bg-slate-100/80 rounded-2xl border border-slate-100 flex items-start gap-3 transition-colors">
+                      <div className="w-2 h-2 rounded-full bg-purple-600 mt-2 shrink-0"></div>
+                      <div className="flex-1">
+                        <p className="text-xs font-semibold text-slate-800 leading-snug">{act.description}</p>
+                        <div className="flex justify-between items-center mt-1">
+                          <span className="text-[10px] text-purple-700 font-bold uppercase">{act.actorRole}: {act.actorName}</span>
+                          <span className="text-[10px] text-slate-400">{new Date(act.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Panchayat Performance Table */}
+          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+            <h3 className="font-bold text-lg text-slate-800 mb-4">Gram Panchayat Jurisdictions & Coverage</h3>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 text-xs font-bold uppercase text-slate-400 tracking-wider">
+                    <th className="py-3 px-4">Panchayat Name</th>
+                    <th className="py-3 px-4">Code</th>
+                    <th className="py-3 px-4">District</th>
+                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4 text-center">Citizens</th>
+                    <th className="py-3 px-4 text-center">Applications</th>
+                    <th className="py-3 px-4 text-center">Issued Certs</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {analysisData?.panchayatStats?.map((ps: any) => (
+                    <tr key={ps.id} className="hover:bg-slate-50 transition-colors">
+                      <td className="py-3 px-4 font-bold text-slate-900">{ps.name}</td>
+                      <td className="py-3 px-4 text-slate-500 font-mono text-xs">{ps.code}</td>
+                      <td className="py-3 px-4 text-slate-600">{ps.district}, {ps.state}</td>
+                      <td className="py-3 px-4">
+                        <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                          ps.status === 'approved' ? 'bg-emerald-100 text-emerald-800' :
+                          ps.status === 'pending' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'
+                        }`}>
+                          {ps.status.toUpperCase()}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-center font-bold text-slate-700">{ps.citizensCount}</td>
+                      <td className="py-3 px-4 text-center font-bold text-slate-700">{ps.applicationsCount}</td>
+                      <td className="py-3 px-4 text-center font-bold text-purple-700">{ps.certificatesIssued}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================= TAB 2: PANCHAYATS MANAGEMENT ================= */}
+      {activeTab === 'panchayats' && (
+        <div className="space-y-6">
+          {/* Pending Approval Section */}
+          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+            <div className="flex justify-between items-center mb-4">
+              <div>
+                <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2">
+                  <Clock className="w-5 h-5 text-amber-500" />
+                  Pending Panchayat Approval Requests ({pendingPanchayats.length})
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Approve newly registered Gram Panchayats so they can commence administrative duties.
+                </p>
+              </div>
+            </div>
+
+            {pendingPanchayats.length === 0 ? (
+              <div className="p-8 text-center text-slate-400 bg-slate-50 rounded-2xl">
+                <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto mb-2" />
+                <p className="font-medium text-sm">All Panchayat registration requests have been reviewed.</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {pendingPanchayats.map((p) => (
+                  <div key={p.id} className="p-5 rounded-2xl border-2 border-amber-200 bg-amber-50/40 flex flex-col justify-between">
+                    <div>
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <h4 className="font-bold text-base text-slate-900">{p.name}</h4>
+                          <span className="text-xs font-mono bg-amber-200/70 text-amber-900 px-2 py-0.5 rounded font-bold">{p.code}</span>
+                        </div>
+                        <span className="text-xs bg-amber-500 text-white font-bold px-2.5 py-0.5 rounded-full uppercase">
+                          Pending Approval
+                        </span>
+                      </div>
+
+                      <div className="mt-3 text-xs space-y-1 text-slate-600">
+                        <p><strong className="text-slate-800">District / Taluka:</strong> {p.district}, {p.taluka || 'Haveli'} ({p.state})</p>
+                        <p><strong className="text-slate-800">Sarpanch:</strong> {p.sarpanchName}</p>
+                        <p><strong className="text-slate-800">Gram Sevak:</strong> {p.gramSevakName}</p>
+                        <p><strong className="text-slate-800">Contact:</strong> {p.contactEmail} &bull; {p.contactPhone}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex gap-2 mt-5 pt-3 border-t border-amber-200/60">
+                      <button
+                        onClick={() => handleApprovePanchayat(p.id, p.name)}
+                        disabled={actionLoading}
+                        className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-3 rounded-xl text-xs transition-all flex items-center justify-center gap-1.5 shadow-sm"
+                      >
+                        <CheckCircle2 className="w-4 h-4" />
+                        Approve Panchayat
+                      </button>
+                      <button
+                        onClick={() => handleRejectPanchayat(p.id, p.name)}
+                        disabled={actionLoading}
+                        className="bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold py-2 px-3 rounded-xl text-xs transition-all flex items-center justify-center gap-1.5"
+                      >
+                        <XCircle className="w-4 h-4" />
+                        Reject
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* All Panchayats List */}
+          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+              <div>
+                <h3 className="font-bold text-lg text-slate-900">Registered Gram Panchayats Directory</h3>
+                <p className="text-xs text-slate-500">Active Gram Panchayats across the state</p>
+              </div>
+
+              <div className="relative w-full sm:w-64">
+                <input
+                  type="text"
+                  value={panchayatSearch}
+                  onChange={e => setPanchayatSearch(e.target.value)}
+                  placeholder="Search name, code, district..."
+                  className="w-full pl-9 pr-4 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-600"
                 />
-                <Legend iconType="circle" />
-                <Line type="monotone" dataKey="collected" name={t('collected')} stroke="#6366f1" strokeWidth={3} dot={{r: 4, strokeWidth: 2}} activeDot={{r: 6, strokeWidth: 0}} />
-                <Line type="monotone" dataKey="target" name={t('target')} stroke="#94a3b8" strokeWidth={2} strokeDasharray="5 5" dot={false} />
-              </LineChart>
-            </ResponsiveContainer>
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+              </div>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 text-xs font-bold uppercase text-slate-400 tracking-wider">
+                    <th className="py-3 px-4">Panchayat Details</th>
+                    <th className="py-3 px-4">Code</th>
+                    <th className="py-3 px-4">Sarpanch / Gram Sevak</th>
+                    <th className="py-3 px-4">Contact</th>
+                    <th className="py-3 px-4">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {filteredPanchayats.map(p => (
+                    <tr key={p.id} className="hover:bg-slate-50">
+                      <td className="py-3 px-4">
+                        <p className="font-bold text-slate-900">{p.name}</p>
+                        <p className="text-xs text-slate-500">{p.district}, {p.state}</p>
+                      </td>
+                      <td className="py-3 px-4 font-mono text-xs text-slate-600">{p.code}</td>
+                      <td className="py-3 px-4 text-xs">
+                        <p className="font-bold text-slate-800">{p.sarpanchName} (Sarpanch)</p>
+                        <p className="text-slate-500">{p.gramSevakName} (Gram Sevak)</p>
+                      </td>
+                      <td className="py-3 px-4 text-xs text-slate-600">
+                        <p>{p.contactEmail}</p>
+                        <p>{p.contactPhone}</p>
+                      </td>
+                      <td className="py-3 px-4">
+                        <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                          p.status === 'approved' ? 'bg-emerald-100 text-emerald-800' :
+                          p.status === 'pending' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'
+                        }`}>
+                          {p.status.toUpperCase()}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
-      </div>
-      
-      <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
-        <h3 className="font-bold mb-4 text-lg text-slate-800">{t('pendingRequests')}</h3>
-        {pendingRequests.length === 0 ? (
-          <p className="text-slate-500">{t('noPendingRequests')}</p>
-        ) : (
-          <div className="space-y-4">
-            {pendingRequests.map(req => (
-              <div key={req.id} className="flex flex-col border border-slate-100 rounded-2xl bg-slate-50 overflow-hidden">
-                <button 
-                  onClick={() => toggleExpand(req.id)}
-                  className="flex flex-col md:flex-row items-center justify-between p-4 w-full text-left gap-4 hover:bg-slate-100 transition-colors"
-                >
-                  <div className="flex items-center gap-4 w-full md:w-auto">
-                    <div className="relative bg-indigo-100 text-indigo-600 p-3 rounded-xl shrink-0">
-                      <div className="absolute -top-1 -right-1 w-3 h-3 bg-blue-500 rounded-full animate-ping opacity-75"></div>
-                      <div className="absolute -top-1 -right-1 w-3 h-3 bg-blue-500 rounded-full border-2 border-white"></div>
-                      <FileText className="w-6 h-6" />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <p className="font-bold text-slate-800">{t(req.type)}</p>
-                        <span className="px-2 py-0.5 bg-blue-100 text-blue-700 text-[10px] font-bold uppercase rounded-full">{t('newBadge')}</span>
-                      </div>
-                      <p className="text-sm text-slate-500">{req.applicantName} • {req.date}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 w-full md:w-auto justify-end text-slate-400">
-                    {expandedId === req.id ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
-                  </div>
-                </button>
-                
-                {expandedId === req.id && (
-                  <div className="p-4 border-t border-slate-200 bg-white animate-in slide-in-from-top-2">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                      <div>
-                        <h4 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-2">{t('applicantDetails')}</h4>
-                        <div className="space-y-1 text-sm text-slate-700">
-                          <p><span className="font-semibold">{t('emailLabel')}</span> {req.applicantDetails.email}</p>
-                          <p><span className="font-semibold">{t('phoneLabel')}</span> {req.applicantDetails.phone}</p>
-                          <p><span className="font-semibold">{t('addressLabel')}</span> {req.applicantDetails.address}</p>
-                        </div>
-                      </div>
-                      <div>
-                        <h4 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-2">{t('attachedDocuments')}</h4>
-                        <div className="space-y-2">
-                          {req.documents.map((doc, idx) => (
-                            <a key={idx} href={doc.url} onClick={(e) => e.preventDefault()} className="flex items-center gap-2 text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-3 py-2 rounded-lg transition-colors">
-                              <Download className="w-4 h-4 shrink-0" />
-                              <span className="truncate">{doc.name}</span>
-                            </a>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-3 justify-end pt-4 border-t border-slate-100">
-                      <button 
-                        onClick={() => handleReject(req.id)}
-                        className="flex items-center gap-2 bg-red-50 text-red-700 border border-red-200 px-5 py-2.5 rounded-xl font-bold hover:bg-red-100 transition-colors"
-                      >
-                        <X className="w-4 h-4" /> {t('rejectBtn')}
-                      </button>
-                      <button 
-                        onClick={() => handleApprove(req.id)}
-                        className="flex items-center gap-2 bg-green-500 text-white px-5 py-2.5 rounded-xl font-bold hover:bg-green-600 transition-colors shadow-sm"
-                      >
-                        <Check className="w-4 h-4" /> {t('approveBtn')}
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+      )}
 
-      <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 mt-6">
-        <h3 className="font-bold mb-4 text-lg text-slate-800">{t('processedRequests')}</h3>
-        {processedRequests.length === 0 ? (
-          <p className="text-slate-500">{t('noProcessedRequests')}</p>
-        ) : (
-          <div className="space-y-4">
-            {processedRequests.map(req => (
-              <div key={req.id} className="flex flex-col border border-slate-100 rounded-2xl bg-slate-50 overflow-hidden">
-                <button 
-                  onClick={() => toggleExpand(req.id)}
-                  className="flex flex-col md:flex-row items-center justify-between p-4 w-full text-left gap-4 hover:bg-slate-100 transition-colors"
-                >
-                  <div className="flex items-center gap-4">
-                    <div className="bg-slate-200 text-slate-600 p-3 rounded-xl relative shrink-0">
-                      <div className="absolute -top-1 -right-1 w-3 h-3 bg-slate-400 rounded-full border-2 border-white"></div>
-                      <FileText className="w-6 h-6" />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <p className="font-bold text-slate-800">{t(req.type)}</p>
-                        <span className="px-2 py-0.5 bg-slate-100 text-slate-600 text-[10px] font-bold uppercase rounded-full">{t('processedBadge')}</span>
-                      </div>
-                      <p className="text-sm text-slate-500">{req.applicantName} • {req.date}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-4 w-full md:w-auto justify-end">
-                    <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase ${req.status === 'approved' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                      {t(req.status)}
-                    </span>
-                    <div className="text-slate-400">
-                      {expandedId === req.id ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
-                    </div>
-                  </div>
-                </button>
-                
-                {expandedId === req.id && (
-                  <div className="p-4 border-t border-slate-200 bg-white animate-in slide-in-from-top-2">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div>
-                        <h4 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-2">{t('applicantDetails')}</h4>
-                        <div className="space-y-1 text-sm text-slate-700">
-                          <p><span className="font-semibold">{t('emailLabel')}</span> {req.applicantDetails.email}</p>
-                          <p><span className="font-semibold">{t('phoneLabel')}</span> {req.applicantDetails.phone}</p>
-                          <p><span className="font-semibold">{t('addressLabel')}</span> {req.applicantDetails.address}</p>
-                        </div>
-                      </div>
-                      <div>
-                        <h4 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-2">{t('attachedDocuments')}</h4>
-                        <div className="space-y-2">
-                          {req.documents.map((doc, idx) => (
-                            <a key={idx} href={doc.url} onClick={(e) => e.preventDefault()} className="flex items-center gap-2 text-sm text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-3 py-2 rounded-lg transition-colors">
-                              <Download className="w-4 h-4 shrink-0" />
-                              <span className="truncate">{doc.name}</span>
-                            </a>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
+      {/* ================= TAB 3: CITIZENS DIRECTORY ================= */}
+      {activeTab === 'citizens' && (
+        <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+              <h3 className="font-bold text-lg text-slate-900">Enrolled Citizens Management</h3>
+              <p className="text-xs text-slate-500">View and approve citizens across all Gram Panchayats</p>
+            </div>
+
+            <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+              <select
+                value={citizenFilterStatus}
+                onChange={e => setCitizenFilterStatus(e.target.value)}
+                className="p-2 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 bg-white"
+              >
+                <option value="all">All Statuses</option>
+                <option value="approved">Approved</option>
+                <option value="pending">Pending Approval</option>
+              </select>
+
+              <div className="relative flex-1 sm:w-60">
+                <input
+                  type="text"
+                  value={citizenSearch}
+                  onChange={e => setCitizenSearch(e.target.value)}
+                  placeholder="Search citizen or panchayat..."
+                  className="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-600"
+                />
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
               </div>
-            ))}
+            </div>
           </div>
-        )}
-      </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 text-xs font-bold uppercase text-slate-400 tracking-wider">
+                  <th className="py-3 px-4">Citizen Name</th>
+                  <th className="py-3 px-4">Assigned Gram Panchayat</th>
+                  <th className="py-3 px-4">Contact</th>
+                  <th className="py-3 px-4">Aadhaar / ID</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {filteredCitizens.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="text-center py-8 text-slate-400 text-sm">
+                      No citizens matching current filter.
+                    </td>
+                  </tr>
+                ) : (
+                  filteredCitizens.map(c => (
+                    <tr key={c.id} className="hover:bg-slate-50">
+                      <td className="py-3 px-4">
+                        <p className="font-bold text-slate-900">{c.name}</p>
+                        <p className="text-xs text-slate-500">{c.address || 'Address on file'}</p>
+                      </td>
+                      <td className="py-3 px-4">
+                        <span className="font-semibold text-xs text-indigo-700 bg-indigo-50 px-2 py-1 rounded-lg">
+                          {c.panchayatName}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-xs text-slate-600">
+                        <p>{c.email}</p>
+                        <p>{c.phone}</p>
+                      </td>
+                      <td className="py-3 px-4 font-mono text-xs text-slate-600">{c.aadhaar || 'N/A'}</td>
+                      <td className="py-3 px-4">
+                        <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                          c.status === 'approved' ? 'bg-emerald-100 text-emerald-800' :
+                          c.status === 'pending' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'
+                        }`}>
+                          {c.status.toUpperCase()}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        {c.status === 'pending' && (
+                          <button
+                            onClick={() => handleApproveCitizen(c.id, c.name)}
+                            disabled={actionLoading}
+                            className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition-all"
+                          >
+                            Approve
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* ================= TAB 4: GLOBAL APPLICATIONS ================= */}
+      {activeTab === 'applications' && (
+        <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+          <div>
+            <h3 className="font-bold text-lg text-slate-900">Certificate Applications & Allocation Tracker</h3>
+            <p className="text-xs text-slate-500">Live stream of all citizen certificate requests across Panchayats</p>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 text-xs font-bold uppercase text-slate-400 tracking-wider">
+                  <th className="py-3 px-4">App ID</th>
+                  <th className="py-3 px-4">Certificate Type</th>
+                  <th className="py-3 px-4">Applicant</th>
+                  <th className="py-3 px-4">Submitted Date</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4">Remarks</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {applications.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="text-center py-8 text-slate-400 text-sm">No applications recorded.</td>
+                  </tr>
+                ) : (
+                  applications.map(app => (
+                    <tr key={app.id} className="hover:bg-slate-50">
+                      <td className="py-3 px-4 font-mono text-xs font-bold text-slate-700">{app.id}</td>
+                      <td className="py-3 px-4">
+                        <span className="font-bold text-xs uppercase px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700">
+                          {app.type.replace('_', ' ')}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4">
+                        <p className="font-bold text-slate-800 text-xs">{app.applicantName}</p>
+                        <p className="text-[11px] text-slate-500">{app.applicantPhone}</p>
+                      </td>
+                      <td className="py-3 px-4 text-xs text-slate-500">
+                        {new Date(app.appliedAt).toLocaleDateString()}
+                      </td>
+                      <td className="py-3 px-4">
+                        <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-bold ${
+                          app.status === 'approved' ? 'bg-emerald-100 text-emerald-800' :
+                          app.status === 'pending' ? 'bg-orange-100 text-orange-800' : 'bg-rose-100 text-rose-800'
+                        }`}>
+                          {app.status.toUpperCase()}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-xs text-slate-600 max-w-xs truncate">
+                        {app.remarks || (app.issuedCertificateId ? `Allocated: ${app.issuedCertificateId}` : 'Under verification')}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* ================= MODAL: ADD PANCHAYAT DIRECTLY ================= */}
+      {isAddPanchayatOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-sm">
+          <div className="bg-white rounded-[2rem] p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
+            <h3 className="text-xl font-black text-slate-900 mb-1">Directly Add & Activate Panchayat</h3>
+            <p className="text-xs text-slate-500 mb-4">Admin-created Panchayats are activated immediately without waiting.</p>
+
+            <form onSubmit={handleCreatePanchayatSubmit} className="space-y-3.5">
+              <div>
+                <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Panchayat Name *</label>
+                <input
+                  type="text"
+                  value={newPName}
+                  onChange={e => setNewPName(e.target.value)}
+                  placeholder="e.g. Anand Gram Panchayat"
+                  className="w-full p-3 rounded-xl border border-slate-200 text-sm font-medium"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">District *</label>
+                  <input
+                    type="text"
+                    value={newPDistrict}
+                    onChange={e => setNewPDistrict(e.target.value)}
+                    placeholder="e.g. Pune"
+                    className="w-full p-3 rounded-xl border border-slate-200 text-sm font-medium"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Taluka / Block</label>
+                  <input
+                    type="text"
+                    value={newPTaluka}
+                    onChange={e => setNewPTaluka(e.target.value)}
+                    placeholder="e.g. Haveli"
+                    className="w-full p-3 rounded-xl border border-slate-200 text-sm font-medium"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Sarpanch Name *</label>
+                  <input
+                    type="text"
+                    value={newPSarpanch}
+                    onChange={e => setNewPSarpanch(e.target.value)}
+                    placeholder="Full name"
+                    className="w-full p-3 rounded-xl border border-slate-200 text-sm font-medium"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Gram Sevak *</label>
+                  <input
+                    type="text"
+                    value={newPGramSevak}
+                    onChange={e => setNewPGramSevak(e.target.value)}
+                    placeholder="Full name"
+                    className="w-full p-3 rounded-xl border border-slate-200 text-sm font-medium"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Official Email *</label>
+                  <input
+                    type="email"
+                    value={newPEmail}
+                    onChange={e => setNewPEmail(e.target.value)}
+                    placeholder="panchayat@gramease.gov.in"
+                    className="w-full p-3 rounded-xl border border-slate-200 text-sm font-medium"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Phone Number</label>
+                  <input
+                    type="tel"
+                    value={newPPhone}
+                    onChange={e => setNewPPhone(e.target.value)}
+                    placeholder="+91 98230 XXXXX"
+                    className="w-full p-3 rounded-xl border border-slate-200 text-sm font-medium"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Initial Password</label>
+                <input
+                  type="password"
+                  value={newPPassword}
+                  onChange={e => setNewPPassword(e.target.value)}
+                  placeholder="panchayat123"
+                  className="w-full p-3 rounded-xl border border-slate-200 text-sm font-medium"
+                />
+              </div>
+
+              <div className="flex justify-end gap-3 pt-3">
+                <button
+                  type="button"
+                  onClick={() => setIsAddPanchayatOpen(false)}
+                  className="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-600 hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={actionLoading}
+                  className="px-5 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-sm font-bold shadow-md shadow-purple-700/30"
+                >
+                  {actionLoading ? 'Creating...' : 'Create & Activate Panchayat'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ================= MODAL: ADD CITIZEN DIRECTLY ================= */}
+      {isAddCitizenOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-sm">
+          <div className="bg-white rounded-[2rem] p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
+            <h3 className="text-xl font-black text-slate-900 mb-1">Directly Enrol Citizen</h3>
+            <p className="text-xs text-slate-500 mb-4">Add and activate a citizen immediately under any Gram Panchayat.</p>
+
+            <form onSubmit={handleCreateCitizenSubmit} className="space-y-3.5">
+              <div>
+                <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Assign to Gram Panchayat *</label>
+                <select
+                  value={newCPanchayatId}
+                  onChange={e => setNewCPanchayatId(e.target.value)}
+                  className="w-full p-3 rounded-xl border border-slate-200 text-sm font-medium bg-white"
+                >
+                  {approvedPanchayats.map(p => (
+                    <option key={p.id} value={p.id}>{p.name} ({p.district})</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Citizen Full Name *</label>
+                <input
+                  type="text"
+                  value={newCName}
+                  onChange={e => setNewCName(e.target.value)}
+                  placeholder="Full Legal Name"
+                  className="w-full p-3 rounded-xl border border-slate-200 text-sm font-medium"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Email *</label>
+                  <input
+                    type="email"
+                    value={newCEmail}
+                    onChange={e => setNewCEmail(e.target.value)}
+                    placeholder="citizen@example.com"
+                    className="w-full p-3 rounded-xl border border-slate-200 text-sm font-medium"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Phone</label>
+                  <input
+                    type="tel"
+                    value={newCPhone}
+                    onChange={e => setNewCPhone(e.target.value)}
+                    placeholder="+91 98765 43210"
+                    className="w-full p-3 rounded-xl border border-slate-200 text-sm font-medium"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Aadhaar No.</label>
+                <input
+                  type="text"
+                  value={newCAadhaar}
+                  onChange={e => setNewCAadhaar(e.target.value)}
+                  placeholder="12-digit Aadhaar"
+                  className="w-full p-3 rounded-xl border border-slate-200 text-sm font-medium"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Address</label>
+                <textarea
+                  value={newCAddress}
+                  onChange={e => setNewCAddress(e.target.value)}
+                  rows={2}
+                  placeholder="House No, Ward, Village"
+                  className="w-full p-3 rounded-xl border border-slate-200 text-sm font-medium resize-none"
+                />
+              </div>
+
+              <div className="flex justify-end gap-3 pt-3">
+                <button
+                  type="button"
+                  onClick={() => setIsAddCitizenOpen(false)}
+                  className="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-600 hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={actionLoading}
+                  className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-md shadow-indigo-600/30"
+                >
+                  {actionLoading ? 'Enrolling...' : 'Enrol Citizen'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -5,31 +5,32 @@
 import { useState, useEffect } from 'react';
 import { Routes, Route, Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Building2, User, AlertTriangle, FileText, Wallet, Bell, HelpCircle, Phone, Download, Calendar, UploadCloud, Lock, Search, Shield, LogOut } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { Building2, User, Landmark, Shield, HelpCircle, Phone, Search, LogOut } from 'lucide-react';
+import { AnimatePresence } from 'motion/react';
 import PageTransition from './components/PageTransition';
 import './i18n';
 import LanguageSwitcher from './components/LanguageSwitcher';
 import ThemeToggle from './components/ThemeToggle';
 import Skeleton from './components/Skeleton';
 import CitizenDashboard from './components/CitizenDashboard';
+import PanchayatDashboard from './components/PanchayatDashboard';
+import AdminDashboard from './components/AdminDashboard';
 import ProfileSettingsPage from './components/ProfileSettingsPage';
 import ProfileDropdown from './components/ProfileDropdown';
 import NetworkStatus from './components/NetworkStatus';
 import OfflineBanner from './components/OfflineBanner';
 import NotificationDropdown from './components/NotificationDropdown';
 import GovernmentSchemesPage from './components/GovernmentSchemesPage';
-import AdminDashboard from './components/AdminDashboard';
-import FileComplaintModal from './components/FileComplaintModal';
-import EmergencyAlertModal from './components/EmergencyAlertModal';
 import PaymentHistoryPage from './components/PaymentHistoryPage';
 import Breadcrumbs from './components/Breadcrumbs';
 import CitizenLogin from './components/CitizenLogin';
+import PanchayatLogin from './components/PanchayatLogin';
 import AdminLogin from './components/AdminLogin';
 import LoginSelector from './components/LoginSelector';
 import { formatDate } from './utils/date';
 import { useToast } from './components/ToastContext';
 import { useOfflineSync } from './hooks/useOfflineSync';
+import { getStoredUser, removeToken } from './utils/api';
 
 export default function App() {
   const { t, i18n } = useTranslation();
@@ -39,9 +40,10 @@ export default function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(() => localStorage.getItem('isLoggedIn') === 'true');
   const [userRole, setUserRole] = useState(() => localStorage.getItem('userRole') || 'citizen');
   const [isLoading, setIsLoading] = useState(true);
+  const currentUser = getStoredUser();
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 2000);
+    const timer = setTimeout(() => setIsLoading(false), 800);
     return () => clearTimeout(timer);
   }, []);
 
@@ -50,14 +52,15 @@ export default function App() {
     setUserRole(role);
     localStorage.setItem('isLoggedIn', 'true');
     localStorage.setItem('userRole', role);
-    window.location.href = role === 'admin' ? '/admin-dashboard' : '/';
+    if (role === 'admin') window.location.href = '/admin-dashboard';
+    else if (role === 'panchayat') window.location.href = '/panchayat-dashboard';
+    else window.location.href = '/';
   };
 
   const handleLogout = () => {
     setIsLoggedIn(false);
     setUserRole('citizen');
-    localStorage.removeItem('isLoggedIn');
-    localStorage.removeItem('userRole');
+    removeToken();
     window.location.href = '/';
   };
 
@@ -75,6 +78,7 @@ export default function App() {
           {/* @ts-expect-error React Router types don't include key but AnimatePresence needs it */}
           <Routes location={location} key={location.pathname}>
             <Route path="/login/citizen" element={<PageTransition><CitizenLogin onLogin={handleLogin} /></PageTransition>} />
+            <Route path="/login/panchayat" element={<PageTransition><PanchayatLogin onLogin={handleLogin} /></PageTransition>} />
             <Route path="/login/admin" element={<PageTransition><AdminLogin onLogin={handleLogin} /></PageTransition>} />
             <Route path="*" element={<PageTransition><LoginSelector /></PageTransition>} />
           </Routes>
@@ -82,134 +86,187 @@ export default function App() {
       ) : (
         <div className="bg-slate-50 min-h-screen font-sans flex flex-col text-slate-900">
           {/* Top Navigation Bar */}
-          <nav aria-label="Main Navigation" className="bg-indigo-900 text-white p-4 md:h-20 md:px-8 flex flex-wrap items-center justify-between shadow-lg gap-4">
-            <button onClick={() => window.location.reload()} aria-label="Reload Application" className="flex items-center gap-3 text-left focus:outline-none focus:ring-2 focus:ring-white rounded-lg px-2 py-1 -ml-2">
-              <div className="bg-orange-500 p-2 rounded-lg" aria-hidden="true">
-                <Building2 className="w-8 h-8" />
+          <nav aria-label="Main Navigation" className="bg-indigo-950 text-white p-4 md:h-20 md:px-8 flex flex-wrap items-center justify-between shadow-lg gap-4">
+            <Link to="/" aria-label="Home" className="flex items-center gap-3 text-left focus:outline-none focus:ring-2 focus:ring-white rounded-lg px-2 py-1 -ml-2">
+              <div className="bg-orange-500 p-2 rounded-xl" aria-hidden="true">
+                <Building2 className="w-7 h-7" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold leading-none tracking-tight text-orange-400">{t('appTitle')}</h1>
-                <p className="text-xs uppercase tracking-widest text-indigo-200 hidden sm:block">{t('portalTitle')}</p>
+                <h1 className="text-2xl font-black leading-none tracking-tight text-white flex items-center gap-2">
+                  {t('appTitle', 'GramEase')}
+                  <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                    userRole === 'admin' ? 'bg-purple-600 text-purple-100' :
+                    userRole === 'panchayat' ? 'bg-amber-600 text-amber-100' : 'bg-blue-600 text-blue-100'
+                  }`}>
+                    {userRole.toUpperCase()}
+                  </span>
+                </h1>
+                <p className="text-[11px] tracking-wider text-indigo-200 hidden sm:block">
+                  {currentUser?.panchayatName || 'Digital Rural Governance System'}
+                </p>
               </div>
-            </button>
+            </Link>
             
-            <div className="flex items-center gap-4 order-3 w-full md:w-auto md:order-2 md:flex-1 md:max-w-lg md:mx-6">
+            <div className="flex items-center gap-4 order-3 w-full md:w-auto md:order-2 md:flex-1 md:max-w-md md:mx-6">
               <div className="relative w-full" role="search">
                 <input 
                   type="search" 
-                  aria-label={t('searchPlaceholder')}
-                  placeholder={t('searchPlaceholder')}
-                  className="w-full bg-indigo-800 text-white placeholder-indigo-300 rounded-full py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-orange-400"
+                  aria-label={t('searchPlaceholder', 'Search services, certificates...')}
+                  placeholder={t('searchPlaceholder', 'Search services, certificates...')}
+                  className="w-full bg-indigo-900/80 text-white placeholder-indigo-300 rounded-full py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-orange-400 text-sm border border-indigo-800"
                 />
-                <Search className="absolute left-3 top-2.5 w-5 h-5 text-indigo-300" aria-hidden="true" />
+                <Search className="absolute left-3 top-2.5 w-4 h-4 text-indigo-300" aria-hidden="true" />
               </div>
             </div>
             
-            <div className="flex items-center gap-3 sm:gap-6 order-2 md:order-3">
+            <div className="flex items-center gap-3 sm:gap-5 order-2 md:order-3">
               <NetworkStatus />
               <NotificationDropdown />
               <ThemeToggle />
               <LanguageSwitcher />
-              <ProfileDropdown onLogout={handleLogout} />
+              <button
+                onClick={handleLogout}
+                className="px-3 py-1.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5"
+                title="Logout"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Logout</span>
+              </button>
             </div>
           </nav>
 
           <OfflineBanner />
 
-          <main className="flex-1 flex flex-col lg:flex-row p-6 gap-6 overflow-hidden">
+          <main className="flex-1 flex flex-col lg:flex-row p-4 sm:p-6 gap-6 overflow-hidden">
             {/* Sidebar / Stats Area */}
             <aside className="w-full lg:w-72 flex flex-col gap-4">
-              <Link to="/profile" className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 hover:border-indigo-400 transition-all block">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center text-green-600">
-                    <User className="w-6 h-6" />
+              <Link to="/profile" className="bg-white p-5 rounded-3xl shadow-sm border border-slate-200 hover:border-indigo-400 transition-all block">
+                <div className="flex items-center gap-3">
+                  <div className={`w-12 h-12 rounded-2xl flex items-center justify-center font-bold shadow-sm ${
+                    userRole === 'admin' ? 'bg-purple-100 text-purple-700' :
+                    userRole === 'panchayat' ? 'bg-orange-100 text-orange-700' : 'bg-blue-100 text-blue-700'
+                  }`}>
+                    {userRole === 'admin' ? <Shield className="w-6 h-6" /> :
+                     userRole === 'panchayat' ? <Landmark className="w-6 h-6" /> : <User className="w-6 h-6" />}
                   </div>
                   <div>
-                    <p className="text-sm text-slate-500">{getGreeting()}</p>
-                    <h2 className="text-lg font-bold">Rahul Gaikwad</h2>
+                    <p className="text-xs text-slate-500 font-semibold">{getGreeting()}</p>
+                    <h2 className="text-base font-bold text-slate-900 leading-tight">
+                      {currentUser?.name || (userRole === 'admin' ? 'Chief Administrator' : userRole === 'panchayat' ? 'Gram Panchayat' : 'Citizen')}
+                    </h2>
+                    <span className="text-[11px] font-bold text-indigo-600 capitalize">{userRole} Portal</span>
                   </div>
-                </div>
-              </Link>
-              <Link to="/admin-dashboard" className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 hover:border-indigo-400 transition-all block">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center text-purple-600">
-                    <FileText className="w-6 h-6" />
-                  </div>
-                  <h3 className="font-bold text-lg">{t('adminDashboard')}</h3>
                 </div>
               </Link>
 
-              {/* Village Announcements Widget */}
-              <div className="bg-white flex-1 p-6 rounded-3xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
-                <h3 className="font-bold mb-4 flex items-center gap-2">
-                  <span className="w-2 h-2 bg-red-500 rounded-full"></span>
-                  {t('announcements')}
-                </h3>
-                {isLoading ? (
-                  <div className="space-y-4">
-                    <Skeleton className="h-16 w-full" />
-                    <Skeleton className="h-16 w-full" />
-                    <Skeleton className="h-16 w-full" />
-                  </div>
-                ) : (
-                  <div className="space-y-4 overflow-y-auto flex-1 pr-2">
-                    <div className="p-3 bg-red-50 rounded-xl border-l-4 border-red-500">
-                      <div className="flex justify-between">
-                          <p className="text-sm font-bold text-red-800 uppercase">{t('emergency')}</p>
-                          <p className="text-xs text-red-600">{formatDate(new Date(), i18n.language)}</p>
-                      </div>
-                      <p className="text-sm leading-tight text-red-700 mt-1">{t('waterSupplyAlert')}</p>
-                    </div>
-                    <div className="p-3 bg-indigo-50 rounded-xl border-l-4 border-indigo-500">
-                      <div className="flex justify-between">
-                          <p className="text-sm font-bold text-indigo-800 uppercase">{t('gramSabha')}</p>
-                          <p className="text-xs text-indigo-600">{formatDate(new Date(), i18n.language)}</p>
-                      </div>
-                      <p className="text-sm leading-tight text-indigo-700 mt-1">{t('gramSabhaAlert')}</p>
-                    </div>
-                    <div className="p-3 bg-green-50 rounded-xl border-l-4 border-green-500">
-                      <div className="flex justify-between">
-                          <p className="text-sm font-bold text-green-800 uppercase">{t('general')}</p>
-                          <p className="text-xs text-green-600">{formatDate(new Date(), i18n.language)}</p>
-                      </div>
-                      <p className="text-sm leading-tight text-green-700 mt-1">{t('solarLightsAlert')}</p>
-                    </div>
-                  </div>
+              {/* Navigation Quick Links */}
+              <div className="bg-white p-4 rounded-3xl shadow-sm border border-slate-200 space-y-2">
+                {userRole === 'admin' && (
+                  <Link 
+                    to="/admin-dashboard" 
+                    className="p-3 rounded-2xl bg-purple-50 text-purple-900 font-bold text-xs flex items-center gap-2.5 hover:bg-purple-100 transition-all"
+                  >
+                    <Shield className="w-4 h-4 text-purple-700" />
+                    Admin Control Panel
+                  </Link>
                 )}
+
+                {userRole === 'panchayat' && (
+                  <Link 
+                    to="/panchayat-dashboard" 
+                    className="p-3 rounded-2xl bg-orange-50 text-orange-900 font-bold text-xs flex items-center gap-2.5 hover:bg-orange-100 transition-all"
+                  >
+                    <Landmark className="w-4 h-4 text-orange-700" />
+                    Panchayat Allocation Desk
+                  </Link>
+                )}
+
+                {userRole === 'citizen' && (
+                  <Link 
+                    to="/citizen-dashboard" 
+                    className="p-3 rounded-2xl bg-blue-50 text-blue-900 font-bold text-xs flex items-center gap-2.5 hover:bg-blue-100 transition-all"
+                  >
+                    <User className="w-4 h-4 text-blue-700" />
+                    Citizen Certificate Center
+                  </Link>
+                )}
+
+                <Link 
+                  to="/schemes" 
+                  className="p-3 rounded-2xl text-slate-700 font-semibold text-xs flex items-center gap-2.5 hover:bg-slate-50 transition-all"
+                >
+                  <Building2 className="w-4 h-4 text-slate-500" />
+                  Government Schemes
+                </Link>
+
+                <Link 
+                  to="/payment-history" 
+                  className="p-3 rounded-2xl text-slate-700 font-semibold text-xs flex items-center gap-2.5 hover:bg-slate-50 transition-all"
+                >
+                  <FileText className="w-4 h-4 text-slate-500" />
+                  Payment & Tax History
+                </Link>
+              </div>
+
+              {/* Village Announcements Widget */}
+              <div className="bg-white flex-1 p-5 rounded-3xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                <h3 className="font-bold text-sm mb-3 flex items-center gap-2 text-slate-900">
+                  <span className="w-2.5 h-2.5 bg-red-500 rounded-full animate-ping"></span>
+                  {t('announcements', 'Village Notices & Alerts')}
+                </h3>
+                <div className="space-y-3 overflow-y-auto flex-1 pr-1 text-xs">
+                  <div className="p-3 bg-red-50 rounded-xl border-l-4 border-red-500">
+                    <p className="font-bold text-red-900 uppercase text-[10px]">Panchayat Notice</p>
+                    <p className="text-red-800 mt-1 leading-snug">Digital issuance of Citizenship, House Ownership & Birth certificates is now live.</p>
+                  </div>
+                  <div className="p-3 bg-indigo-50 rounded-xl border-l-4 border-indigo-500">
+                    <p className="font-bold text-indigo-900 uppercase text-[10px]">Gram Sabha Agenda</p>
+                    <p className="text-indigo-800 mt-1 leading-snug">Annual Village Development & Budget Sabha scheduled for 15th of this month.</p>
+                  </div>
+                  <div className="p-3 bg-emerald-50 rounded-xl border-l-4 border-emerald-500">
+                    <p className="font-bold text-emerald-900 uppercase text-[10px]">Water Supply Notice</p>
+                    <p className="text-emerald-800 mt-1 leading-snug">Drinking water pipeline maintenance completed. Regular supply resumed.</p>
+                  </div>
+                </div>
               </div>
             </aside>
 
             {/* Main Content Area */}
-            <section className="flex-1 flex flex-col gap-6">
+            <section className="flex-1 flex flex-col gap-6 overflow-hidden">
               <Breadcrumbs />
               <AnimatePresence mode="wait">
                 {/* @ts-expect-error React Router types don't include key but AnimatePresence needs it */}
                 <Routes location={location} key={location.pathname}>
                   <Route path="/" element={
                     <PageTransition>
-                      <CitizenDashboard isLoading={isLoading} />
+                      {userRole === 'admin' ? <AdminDashboard /> :
+                       userRole === 'panchayat' ? <PanchayatDashboard /> :
+                       <CitizenDashboard isLoading={isLoading} />}
                     </PageTransition>
                   } />
+                  <Route path="/admin-dashboard" element={<PageTransition><AdminDashboard /></PageTransition>} />
+                  <Route path="/panchayat-dashboard" element={<PageTransition><PanchayatDashboard /></PageTransition>} />
+                  <Route path="/citizen-dashboard" element={<PageTransition><CitizenDashboard isLoading={isLoading} /></PageTransition>} />
                   <Route path="/profile" element={<PageTransition><ProfileSettingsPage /></PageTransition>} />
-                <Route path="/schemes" element={<PageTransition><GovernmentSchemesPage /></PageTransition>} />
-                <Route path="/admin-dashboard" element={<PageTransition><AdminDashboard /></PageTransition>} />
-                <Route path="/payment-history" element={<PageTransition><PaymentHistoryPage /></PageTransition>} />
-              </Routes>
+                  <Route path="/schemes" element={<PageTransition><GovernmentSchemesPage /></PageTransition>} />
+                  <Route path="/payment-history" element={<PageTransition><PaymentHistoryPage /></PageTransition>} />
+                </Routes>
               </AnimatePresence>
             </section>
           </main>
 
           {/* Footer Bar */}
-          <footer className="bg-white border-t border-slate-200 p-4 md:h-16 md:px-8 flex flex-col md:flex-row items-center justify-between text-slate-500 gap-4">
-            <div className="flex flex-wrap justify-center gap-4 md:gap-8">
-              <a href="#" className="flex items-center gap-2 hover:text-indigo-600">
-                <HelpCircle className="w-5 h-5" />
-                {t('helpSupport')}
+          <footer className="bg-white border-t border-slate-200 p-4 md:px-8 flex flex-col md:flex-row items-center justify-between text-slate-500 text-xs gap-4">
+            <p>&copy; {new Date().getFullYear()} GramEase &bull; Digital Gram Panchayat E-Governance System &bull; Render Cloud Compatible</p>
+            <div className="flex flex-wrap justify-center gap-6">
+              <a href="#" className="flex items-center gap-1.5 hover:text-indigo-600">
+                <HelpCircle className="w-4 h-4" />
+                Help & Support
               </a>
-              <a href="#" className="flex items-center gap-2 hover:text-indigo-600">
-                <Phone className="w-5 h-5" />
-                022-2244-XXXX
-              </a>
+              <span className="flex items-center gap-1.5 text-slate-600 font-medium">
+                <Phone className="w-4 h-4 text-emerald-600" />
+                Toll Free: 1800-233-4567
+              </span>
             </div>
           </footer>
         </div>
@@ -217,4 +274,3 @@ export default function App() {
     </>
   );
 }
-

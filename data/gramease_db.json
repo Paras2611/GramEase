@@ -1,0 +1,374 @@
+{
+  "users": [
+    {
+      "id": "usr-admin-01",
+      "role": "admin",
+      "username": "admin",
+      "email": "admin@gramease.gov.in",
+      "password": "$2b$10$ScvfUfahNJCVLoNTWhr.tOZWdGhrnbn6qwBbxLy4PvSNEIkcTQSIu",
+      "name": "Chief Administrative Officer",
+      "phone": "+91 99220 01100",
+      "status": "approved",
+      "address": "Zilla Parishad Headquarters, Pune",
+      "createdAt": "2026-11-30T17:05:09.069Z",
+      "updatedAt": "2026-11-30T17:05:09.069Z"
+    },
+    {
+      "id": "usr-panchayat-01",
+      "role": "panchayat",
+      "username": "shivajinagar_gp",
+      "email": "panchayat1@gramease.gov.in",
+      "password": "$2b$10$ScvfUfahNJCVLoNTWhr.tOu7zvK86m14HhFfze1cirxuORXy7kmta",
+      "name": "Ramesh Jadhav (Gram Sevak)",
+      "phone": "+91 98231 45678",
+      "status": "approved",
+      "panchayatId": "panchayat-shivajinagar",
+      "address": "Shivaji Nagar Gram Panchayat Office",
+      "createdAt": "2026-11-30T17:05:09.069Z",
+      "updatedAt": "2026-11-30T17:05:09.069Z"
+    },
+    {
+      "id": "usr-panchayat-02",
+      "role": "panchayat",
+      "username": "rampur_gp",
+      "email": "panchayat2@gramease.gov.in",
+      "password": "$2b$10$ScvfUfahNJCVLoNTWhr.tOu7zvK86m14HhFfze1cirxuORXy7kmta",
+      "name": "Vikas Shinde (Gram Sevak)",
+      "phone": "+91 98901 23456",
+      "status": "approved",
+      "panchayatId": "panchayat-rampur",
+      "address": "Rampur Gram Panchayat Office",
+      "createdAt": "2026-11-30T17:05:09.069Z",
+      "updatedAt": "2026-11-30T17:19:00.220Z"
+    },
+    {
+      "id": "usr-citizen-01",
+      "role": "citizen",
+      "username": "rahul_gaikwad",
+      "email": "rahul@gmail.com",
+      "password": "$2b$10$ScvfUfahNJCVLoNTWhr.tOwOHjFvlrvy5lhmphiiubBuhU9UXUsiu",
+      "name": "Rahul Gaikwad",
+      "phone": "+91 98765 43210",
+      "status": "approved",
+      "panchayatId": "panchayat-shivajinagar",
+      "aadhaar": "4532 8901 7654",
+      "address": "House No. 42, Shivaji Nagar Ward 2, Pune",
+      "createdAt": "2026-11-30T17:05:09.069Z",
+      "updatedAt": "2026-11-30T17:05:09.069Z"
+    },
+    {
+      "id": "usr-citizen-02",
+      "role": "citizen",
+      "username": "sunita_patil",
+      "email": "sunita@gmail.com",
+      "password": "$2b$10$ScvfUfahNJCVLoNTWhr.tOwOHjFvlrvy5lhmphiiubBuhU9UXUsiu",
+      "name": "Sunita Patil",
+      "phone": "+91 98221 67890",
+      "status": "pending",
+      "panchayatId": "panchayat-shivajinagar",
+      "aadhaar": "6789 1234 9876",
+      "address": "Gat No. 104, Green Field Road, Shivaji Nagar",
+      "createdAt": "2026-11-30T17:05:09.069Z",
+      "updatedAt": "2026-11-30T17:05:09.069Z"
+    }
+  ],
+  "panchayats": [
+    {
+      "id": "panchayat-shivajinagar",
+      "name": "Shivaji Nagar Gram Panchayat",
+      "code": "GP-MH-PUN-001",
+      "district": "Pune",
+      "taluka": "Haveli",
+      "state": "Maharashtra",
+      "pincode": "411005",
+      "sarpanchName": "Smt. Sunanda Deshmukh",
+      "gramSevakName": "Shri. Ramesh Jadhav",
+      "contactPhone": "+91 98231 45678",
+      "contactEmail": "panchayat1@gramease.gov.in",
+      "officeAddress": "Main Gram Panchayat Bhavan, Shivaji Nagar",
+      "status": "approved",
+      "approvedAt": "2026-11-30T17:05:09.069Z",
+      "createdAt": "2026-11-30T17:05:09.069Z",
+      "updatedAt": "2026-11-30T17:05:09.069Z"
+    },
+    {
+      "id": "panchayat-rampur",
+      "name": "Rampur Gram Panchayat",
+      "code": "GP-MH-SAT-002",
+      "district": "Satara",
+      "taluka": "Karad",
+      "state": "Maharashtra",
+      "pincode": "415110",
+      "sarpanchName": "Shri. Balasaheb Patil",
+      "gramSevakName": "Shri. Vikas Shinde",
+      "contactPhone": "+91 98901 23456",
+      "contactEmail": "panchayat2@gramease.gov.in",
+      "officeAddress": "Near Primary Health Centre, Rampur",
+      "status": "approved",
+      "createdAt": "2026-11-30T17:05:09.069Z",
+      "updatedAt": "2026-11-30T17:19:00.217Z",
+      "approvedAt": "2026-11-30T17:19:00.217Z"
+    }
+  ],
+  "applications": [
+    {
+      "id": "APP-140975",
+      "type": "house_ownership",
+      "citizenId": "usr-citizen-01",
+      "panchayatId": "panchayat-shivajinagar",
+      "applicantName": "Rahul Gaikwad",
+      "applicantPhone": "+91 98765 43210",
+      "applicantEmail": "rahul@gmail.com",
+      "status": "approved",
+      "data": {
+        "houseNo": "Plot No. 88-A",
+        "wardNo": "Ward No. 1",
+        "ownerName": "Rahul Suresh Gaikwad",
+        "propertyType": "Residential RCC Building",
+        "surveyGatNo": "Gat No. 204",
+        "areaSqFt": "1,800 sq.ft"
+      },
+      "documents": [],
+      "appliedAt": "2026-11-30T17:19:00.975Z",
+      "issuedCertificateId": "CERT-HOUSE_OWNERSHIP-141303",
+      "remarks": "Documents verified and certificate allocated successfully.",
+      "reviewedBy": "usr-panchayat-01",
+      "reviewedAt": "2026-11-30T17:19:01.303Z"
+    },
+    {
+      "id": "APP-2026-0001",
+      "type": "citizenship",
+      "citizenId": "usr-citizen-01",
+      "panchayatId": "panchayat-shivajinagar",
+      "applicantName": "Rahul Gaikwad",
+      "applicantPhone": "+91 98765 43210",
+      "applicantEmail": "rahul@gmail.com",
+      "status": "approved",
+      "issuedCertificateId": "CERT-CIT-2026-0001",
+      "data": {
+        "fullName": "Rahul Gaikwad",
+        "fatherOrSpouseName": "Suresh Gaikwad",
+        "dob": "1996-05-14",
+        "placeOfBirth": "Pune, Maharashtra",
+        "residenceYears": 28,
+        "address": "House No. 42, Shivaji Nagar Ward 2, Pune",
+        "idProofType": "Aadhaar Card",
+        "idProofNumber": "4532 8901 7654",
+        "purpose": "Government Job Application & Domicile Proof"
+      },
+      "documents": [
+        {
+          "name": "Aadhaar_Card_Proof.pdf",
+          "type": "application/pdf"
+        },
+        {
+          "name": "Electricity_Bill_Address_Proof.pdf",
+          "type": "application/pdf"
+        }
+      ],
+      "reviewedBy": "usr-panchayat-01",
+      "reviewedAt": "2026-11-30T17:05:09.069Z",
+      "remarks": "Verified resident of Shivaji Nagar for over 25 years.",
+      "appliedAt": "2026-11-25T17:05:09.862Z"
+    },
+    {
+      "id": "APP-2026-0002",
+      "type": "house_ownership",
+      "citizenId": "usr-citizen-01",
+      "panchayatId": "panchayat-shivajinagar",
+      "applicantName": "Rahul Gaikwad",
+      "applicantPhone": "+91 98765 43210",
+      "applicantEmail": "rahul@gmail.com",
+      "status": "pending",
+      "data": {
+        "ownerName": "Rahul Suresh Gaikwad",
+        "houseNo": "Plot No. 42-B",
+        "surveyGatNo": "Gat No. 112/3",
+        "propertyType": "Residential RCC Building",
+        "areaSqFt": "1,450 sq.ft",
+        "boundaries": {
+          "north": "Internal Road (20ft)",
+          "south": "Plot No. 43 (Patil Residence)",
+          "east": "Open Gram Panchayat Land",
+          "west": "Main Village Road"
+        },
+        "previousTaxReceiptNo": "TAX-2025-0891",
+        "wardNo": "Ward No. 2"
+      },
+      "documents": [
+        {
+          "name": "House_Tax_Receipt_2025.pdf",
+          "type": "application/pdf"
+        },
+        {
+          "name": "Property_Measurement_Map.pdf",
+          "type": "application/pdf"
+        }
+      ],
+      "appliedAt": "2026-11-28T17:05:09.863Z"
+    },
+    {
+      "id": "APP-2026-0003",
+      "type": "birth",
+      "citizenId": "usr-citizen-01",
+      "panchayatId": "panchayat-shivajinagar",
+      "applicantName": "Rahul Gaikwad",
+      "applicantPhone": "+91 98765 43210",
+      "applicantEmail": "rahul@gmail.com",
+      "status": "pending",
+      "data": {
+        "childName": "Aarav Rahul Gaikwad",
+        "gender": "Male",
+        "dob": "2026-01-15",
+        "tob": "09:45 AM",
+        "placeOfBirth": "Primary Health Centre, Shivaji Nagar",
+        "fatherName": "Rahul Suresh Gaikwad",
+        "fatherAadhaar": "4532 8901 7654",
+        "motherName": "Pooja Rahul Gaikwad",
+        "motherAadhaar": "9012 3456 7890",
+        "hospitalName": "Govt. Rural Hospital / PHC",
+        "registrationSlipNo": "PHC-B-2026-104"
+      },
+      "documents": [
+        {
+          "name": "Hospital_Birth_Discharge_Slip.pdf",
+          "type": "application/pdf"
+        }
+      ],
+      "appliedAt": "2026-11-29T17:05:09.863Z"
+    }
+  ],
+  "certificates": [
+    {
+      "id": "CERT-HOUSE_OWNERSHIP-141303",
+      "certificateNumber": "GP-MH-PUN-001-PROP-2026-5753",
+      "applicationId": "APP-140975",
+      "type": "house_ownership",
+      "title": "Certificate of House Ownership & Property Assessment (Ghar Patti)",
+      "citizenId": "usr-citizen-01",
+      "citizenName": "Rahul Gaikwad",
+      "panchayatId": "panchayat-shivajinagar",
+      "panchayatName": "Shivaji Nagar Gram Panchayat",
+      "district": "Pune",
+      "state": "Maharashtra",
+      "issueDate": "2026-11-30",
+      "validUntil": "1 Year from Issue Date",
+      "signatoryName": "Shri. Ramesh Jadhav",
+      "signatoryDesignation": "Gram Sevak / Executive Officer",
+      "verificationCode": "VRF-HOU-7541-1303",
+      "certificateData": {
+        "houseNo": "Plot No. 88-A",
+        "wardNo": "Ward No. 1",
+        "ownerName": "Rahul Suresh Gaikwad",
+        "propertyType": "Residential RCC Building",
+        "surveyGatNo": "Gat No. 204",
+        "areaSqFt": "1,800 sq.ft"
+      },
+      "status": "active",
+      "createdAt": "2026-11-30T17:19:01.303Z"
+    },
+    {
+      "id": "CERT-CIT-2026-0001",
+      "certificateNumber": "GP-CIT-2026-0042",
+      "applicationId": "APP-2026-0001",
+      "type": "citizenship",
+      "title": "Certificate of Citizenship & Gram Domicile",
+      "citizenId": "usr-citizen-01",
+      "citizenName": "Rahul Gaikwad",
+      "panchayatId": "panchayat-shivajinagar",
+      "panchayatName": "Shivaji Nagar Gram Panchayat",
+      "district": "Pune",
+      "state": "Maharashtra",
+      "issueDate": "2026-11-30",
+      "validUntil": "Lifetime / Permanent",
+      "signatoryName": "Shri. Ramesh Jadhav",
+      "signatoryDesignation": "Gram Sevak / Executive Officer",
+      "verificationCode": "VRF-CIT-8842-X9K",
+      "certificateData": {
+        "fullName": "Rahul Gaikwad",
+        "fatherOrSpouseName": "Suresh Gaikwad",
+        "dob": "1996-05-14",
+        "placeOfBirth": "Pune, Maharashtra",
+        "residenceYears": 28,
+        "address": "House No. 42, Shivaji Nagar Ward 2, Pune",
+        "idProofType": "Aadhaar Card",
+        "idProofNumber": "4532 8901 7654",
+        "purpose": "Government Job Application & Domicile Proof"
+      },
+      "status": "active",
+      "createdAt": "2026-11-30T17:05:09.069Z"
+    }
+  ],
+  "activities": [
+    {
+      "id": "act-1796059141309",
+      "type": "certificate_allocated",
+      "description": "Certificate of House Ownership & Property Assessment (Ghar Patti) (GP-MH-PUN-001-PROP-2026-5753) allocated to Rahul Gaikwad by Shivaji Nagar Gram Panchayat.",
+      "actorRole": "panchayat",
+      "actorName": "Ramesh Jadhav (Gram Sevak)",
+      "targetId": "CERT-HOUSE_OWNERSHIP-141303",
+      "panchayatId": "panchayat-shivajinagar",
+      "timestamp": "2026-11-30T17:19:01.303Z"
+    },
+    {
+      "id": "act-1796059140979",
+      "type": "application_submitted",
+      "description": "Citizen Rahul Gaikwad applied for HOUSE OWNERSHIP Certificate under Shivaji Nagar Gram Panchayat.",
+      "actorRole": "citizen",
+      "actorName": "Rahul Gaikwad",
+      "targetId": "APP-140975",
+      "panchayatId": "panchayat-shivajinagar",
+      "timestamp": "2026-11-30T17:19:00.975Z"
+    },
+    {
+      "id": "act-1796059140223",
+      "type": "panchayat_approved",
+      "description": "Gram Panchayat \"Rampur Gram Panchayat\" was approved by Administrator Chief Administrative Officer.",
+      "actorRole": "admin",
+      "actorName": "Chief Administrative Officer",
+      "targetId": "panchayat-rampur",
+      "panchayatId": "panchayat-rampur",
+      "timestamp": "2026-11-30T17:19:00.217Z"
+    },
+    {
+      "id": "act-001",
+      "type": "panchayat_created",
+      "description": "Shivaji Nagar Gram Panchayat registered and was approved by Admin",
+      "actorRole": "admin",
+      "actorName": "Chief Administrative Officer",
+      "targetId": "panchayat-shivajinagar",
+      "panchayatId": "panchayat-shivajinagar",
+      "timestamp": "2026-11-20T17:05:09.863Z"
+    },
+    {
+      "id": "act-002",
+      "type": "panchayat_created",
+      "description": "Rampur Gram Panchayat submitted registration request (Pending Approval)",
+      "actorRole": "panchayat",
+      "actorName": "Rampur Gram Panchayat",
+      "targetId": "panchayat-rampur",
+      "panchayatId": "panchayat-rampur",
+      "timestamp": "2026-11-27T17:05:09.863Z"
+    },
+    {
+      "id": "act-003",
+      "type": "citizen_registered",
+      "description": "Sunita Patil registered for Shivaji Nagar Gram Panchayat (Pending Panchayat Approval)",
+      "actorRole": "citizen",
+      "actorName": "Sunita Patil",
+      "targetId": "usr-citizen-02",
+      "panchayatId": "panchayat-shivajinagar",
+      "timestamp": "2026-11-28T17:05:09.863Z"
+    },
+    {
+      "id": "act-004",
+      "type": "certificate_allocated",
+      "description": "Citizenship Certificate GP-CIT-2026-0042 allocated to Rahul Gaikwad",
+      "actorRole": "panchayat",
+      "actorName": "Shri. Ramesh Jadhav",
+      "targetId": "CERT-CIT-2026-0001",
+      "panchayatId": "panchayat-shivajinagar",
+      "timestamp": "2026-11-29T17:05:09.863Z"
+    }
+  ]
+}
