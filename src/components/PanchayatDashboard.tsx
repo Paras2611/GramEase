@@ -3,11 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { 
   Landmark, Users, FileText, CheckCircle2, XCircle, Clock, 
   Download, Eye, PlusCircle, Search, UserCheck, AlertTriangle, 
-  Home, Baby, FileSpreadsheet, RefreshCw
+  Home, Baby, FileSpreadsheet, RefreshCw, Heart, Briefcase
 } from 'lucide-react';
 import { api, getStoredUser } from '../utils/api';
 import { useToast } from './ToastContext';
-import { generateCertificatePDF, CertificateData } from '../utils/certificatePdf';
+import { CertificateData } from '../utils/certificatePdf';
+import OfficialCertificateModal from './OfficialCertificateModal';
 
 export default function PanchayatDashboard() {
   const { t } = useTranslation();
@@ -25,6 +26,7 @@ export default function PanchayatDashboard() {
 
   // Modals & Action states
   const [selectedApp, setSelectedApp] = useState<any | null>(null);
+  const [previewCert, setPreviewCert] = useState<CertificateData | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
   const [isAddCitizenOpen, setIsAddCitizenOpen] = useState(false);
 
@@ -37,7 +39,7 @@ export default function PanchayatDashboard() {
 
   // Direct Allocation Form State
   const [directCitizenId, setDirectCitizenId] = useState('');
-  const [directType, setDirectType] = useState<'citizenship' | 'house_ownership' | 'birth' | 'death'>('citizenship');
+  const [directType, setDirectType] = useState<'citizenship' | 'house_ownership' | 'birth' | 'death' | 'marriage' | 'business' | 'population'>('citizenship');
   const [directData, setDirectData] = useState<Record<string, any>>({});
   const [directRemarks, setDirectRemarks] = useState('');
 
@@ -212,16 +214,24 @@ export default function PanchayatDashboard() {
     }
   };
 
-  // Download PDF
+  // Preview & Print/Download Official Certificate
   const handleDownloadPDF = (cert: any) => {
     const certPayload: CertificateData = {
       certificateNumber: cert.certificateNumber,
+      dispatchNo: cert.dispatchNo,
       type: cert.type,
       title: cert.title,
       citizenName: cert.citizenName,
       panchayatName: cert.panchayatName,
+      taluka: cert.taluka,
       district: cert.district,
       state: cert.state,
+      sarpanchName: cert.sarpanchName,
+      upSarpanchName: cert.upSarpanchName,
+      panchayatEstDate: cert.panchayatEstDate,
+      panchayatEmail: cert.panchayatEmail,
+      panchayatPhone: cert.panchayatPhone,
+      panchayatWebsite: cert.panchayatWebsite,
       issueDate: cert.issueDate,
       validUntil: cert.validUntil,
       signatoryName: cert.signatoryName,
@@ -230,8 +240,7 @@ export default function PanchayatDashboard() {
       certificateData: cert.certificateData || {}
     };
 
-    generateCertificatePDF(certPayload);
-    showToast(`Downloaded Certificate ${cert.certificateNumber}`, 'success');
+    setPreviewCert(certPayload);
   };
 
   const pendingCitizens = citizens.filter(c => c.status === 'pending');
@@ -428,10 +437,13 @@ export default function PanchayatDashboard() {
                 className="p-2 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 bg-white"
               >
                 <option value="all">All Certificate Types</option>
-                <option value="citizenship">Citizenship & Domicile</option>
-                <option value="house_ownership">House Ownership (Ghar Patti)</option>
-                <option value="birth">Birth Certificate</option>
-                <option value="death">Death Certificate</option>
+                <option value="citizenship">रहिवाशी दाखला (Citizenship)</option>
+                <option value="house_ownership">नमुना ८ नियम (House Ownership)</option>
+                <option value="birth">जन्म प्रमाणपत्र (Birth Form-5)</option>
+                <option value="death">मृत्यू प्रमाणपत्र (Death Form-6)</option>
+                <option value="marriage">विवाह नोंदणी (Marriage Form-E)</option>
+                <option value="business">व्यवसाय दाखला (Business)</option>
+                <option value="population">लोकसंख्या दाखला (Population)</option>
                 <option value="income">Income Certificate</option>
                 <option value="caste">Caste Certificate</option>
               </select>
@@ -735,10 +747,13 @@ export default function PanchayatDashboard() {
               <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Certificate Type *</label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {[
-                  { id: 'citizenship', label: 'Citizenship', icon: Users },
-                  { id: 'house_ownership', label: 'House Ownership', icon: Home },
-                  { id: 'birth', label: 'Birth', icon: Baby },
-                  { id: 'death', label: 'Death', icon: AlertTriangle }
+                  { id: 'citizenship', label: 'रहिवाशी / Residence', icon: Users },
+                  { id: 'house_ownership', label: 'नमुना ८ / House', icon: Home },
+                  { id: 'birth', label: 'जन्म / Birth', icon: Baby },
+                  { id: 'death', label: 'मृत्यू / Death', icon: AlertTriangle },
+                  { id: 'marriage', label: 'विवाह / Marriage', icon: Heart },
+                  { id: 'business', label: 'व्यवसाय / Business', icon: Briefcase },
+                  { id: 'population', label: 'लोकसंख्या / Population', icon: Users }
                 ].map(item => (
                   <button
                     key={item.id}
@@ -904,6 +919,110 @@ export default function PanchayatDashboard() {
                     placeholder="Cause of Death"
                     value={directData.causeOfDeath || ''}
                     onChange={e => setDirectData({ ...directData, causeOfDeath: e.target.value })}
+                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
+                  />
+                </div>
+              </div>
+            )}
+
+            {directType === 'marriage' && (
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+                <h4 className="text-xs font-bold uppercase text-slate-700">Marriage Registration (Form "E") Details</h4>
+                <div className="grid grid-cols-2 gap-3">
+                  <input
+                    type="text"
+                    placeholder="Husband Full Name"
+                    value={directData.husbandName || ''}
+                    onChange={e => setDirectData({ ...directData, husbandName: e.target.value })}
+                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Husband Aadhaar No."
+                    value={directData.husbandAadhaar || ''}
+                    onChange={e => setDirectData({ ...directData, husbandAadhaar: e.target.value })}
+                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <input
+                    type="text"
+                    placeholder="Wife Full Name"
+                    value={directData.wifeName || ''}
+                    onChange={e => setDirectData({ ...directData, wifeName: e.target.value })}
+                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Wife Aadhaar No."
+                    value={directData.wifeAadhaar || ''}
+                    onChange={e => setDirectData({ ...directData, wifeAadhaar: e.target.value })}
+                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
+                  />
+                </div>
+                <div className="grid grid-cols-3 gap-3">
+                  <input
+                    type="date"
+                    value={directData.marriageDate || ''}
+                    onChange={e => setDirectData({ ...directData, marriageDate: e.target.value })}
+                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Volume No. (e.g. 7)"
+                    value={directData.volumeNo || ''}
+                    onChange={e => setDirectData({ ...directData, volumeNo: e.target.value })}
+                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Serial No. (e.g. 24)"
+                    value={directData.serialNo || ''}
+                    onChange={e => setDirectData({ ...directData, serialNo: e.target.value })}
+                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
+                  />
+                </div>
+              </div>
+            )}
+
+            {directType === 'business' && (
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+                <h4 className="text-xs font-bold uppercase text-slate-700">व्यवसाय दाखला (Business Certificate) Details</h4>
+                <div className="grid grid-cols-2 gap-3">
+                  <input
+                    type="text"
+                    placeholder="Business / Firm Name (e.g. केदार डेअरी फार्म)"
+                    value={directData.businessName || ''}
+                    onChange={e => setDirectData({ ...directData, businessName: e.target.value })}
+                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Business Type (e.g. दुग्ध व्यवसाय)"
+                    value={directData.businessType || ''}
+                    onChange={e => setDirectData({ ...directData, businessType: e.target.value })}
+                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
+                  />
+                </div>
+              </div>
+            )}
+
+            {directType === 'population' && (
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+                <h4 className="text-xs font-bold uppercase text-slate-700">लोकसंख्या दाखला (Population Certificate) Details</h4>
+                <div className="grid grid-cols-2 gap-3">
+                  <input
+                    type="text"
+                    placeholder="2011 Census Population (e.g. १५२२९)"
+                    value={directData.populationCount || ''}
+                    onChange={e => setDirectData({ ...directData, populationCount: e.target.value })}
+                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Applicant Name on Request"
+                    value={directData.applicantName || ''}
+                    onChange={e => setDirectData({ ...directData, applicantName: e.target.value })}
                     className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
                   />
                 </div>
@@ -1108,6 +1227,8 @@ export default function PanchayatDashboard() {
           </div>
         </div>
       )}
+      {/* Official Certificate Preview & Print/PDF Modal */}
+      <OfficialCertificateModal cert={previewCert} onClose={() => setPreviewCert(null)} />
     </div>
   );
 }

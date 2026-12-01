@@ -5,7 +5,7 @@
 import { useState, useEffect } from 'react';
 import { Routes, Route, Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Building2, User, Landmark, Shield, HelpCircle, Phone, Search, LogOut } from 'lucide-react';
+import { Building2, User, Landmark, Shield, HelpCircle, Phone, Search, LogOut, FileText } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import PageTransition from './components/PageTransition';
 import './i18n';

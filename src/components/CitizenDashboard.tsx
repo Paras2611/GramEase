@@ -3,11 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { 
   FileText, Wallet, AlertTriangle, Download, Calendar, UploadCloud, 
   CheckCircle2, Clock, XCircle, Home, Baby, Users, Shield, 
-  Landmark, ArrowRight, PlusCircle, RefreshCw
+  Landmark, ArrowRight, PlusCircle, RefreshCw, Heart, Briefcase, Eye
 } from 'lucide-react';
 import { api, getStoredUser } from '../utils/api';
 import { useToast } from './ToastContext';
-import { generateCertificatePDF, CertificateData } from '../utils/certificatePdf';
+import { CertificateData } from '../utils/certificatePdf';
+import OfficialCertificateModal from './OfficialCertificateModal';
 import FileComplaintModal from './FileComplaintModal';
 import EmergencyAlertModal from './EmergencyAlertModal';
 
@@ -25,6 +26,7 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
   const [activeApplyModal, setActiveApplyModal] = useState<string | null>(null);
   const [applyData, setApplyData] = useState<Record<string, any>>({});
   const [submitting, setSubmitting] = useState(false);
+  const [previewCert, setPreviewCert] = useState<CertificateData | null>(null);
 
   // Other modals
   const [isComplaintModalOpen, setIsComplaintModalOpen] = useState(false);
@@ -89,12 +91,20 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
   const handleDownloadPDF = (cert: any) => {
     const payload: CertificateData = {
       certificateNumber: cert.certificateNumber,
+      dispatchNo: cert.dispatchNo,
       type: cert.type,
       title: cert.title,
       citizenName: cert.citizenName,
       panchayatName: cert.panchayatName,
+      taluka: cert.taluka,
       district: cert.district,
       state: cert.state,
+      sarpanchName: cert.sarpanchName,
+      upSarpanchName: cert.upSarpanchName,
+      panchayatEstDate: cert.panchayatEstDate,
+      panchayatEmail: cert.panchayatEmail,
+      panchayatPhone: cert.panchayatPhone,
+      panchayatWebsite: cert.panchayatWebsite,
       issueDate: cert.issueDate,
       validUntil: cert.validUntil,
       signatoryName: cert.signatoryName,
@@ -103,8 +113,7 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
       certificateData: cert.certificateData || {}
     };
 
-    generateCertificatePDF(payload);
-    showToast(`Downloading ${cert.title} PDF`, 'success');
+    setPreviewCert(payload);
   };
 
   const pInfo = overviewData?.panchayat;
@@ -222,7 +231,7 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
               <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                 <FileText className="w-6 h-6" />
               </div>
-              <h4 className="font-bold text-slate-900 text-base">Death Certificate</h4>
+              <h4 className="font-bold text-slate-900 text-base">Death Certificate (Form-6)</h4>
               <p className="text-xs text-slate-500 mt-1 leading-relaxed">
                 Permanent official death registration certificate for inheritance and insurance settlements.
               </p>
@@ -230,6 +239,66 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
             <button
               onClick={() => handleOpenApplyModal('death')}
               className="mt-5 w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-700 text-slate-700 hover:text-white rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5"
+            >
+              <PlusCircle className="w-4 h-4" />
+              Apply Now
+            </button>
+          </div>
+
+          {/* 5. Marriage Registration Certificate (Form-E) */}
+          <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm hover:border-pink-400 hover:shadow-md transition-all flex flex-col justify-between group">
+            <div>
+              <div className="w-12 h-12 rounded-2xl bg-pink-100 text-pink-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                <Heart className="w-6 h-6" />
+              </div>
+              <h4 className="font-bold text-slate-900 text-base">Marriage Certificate (Form-E)</h4>
+              <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                विवाह नोंदणीचे प्रमाणपत्र under Maharashtra Regulation of Marriage Bureaus Act 1998.
+              </p>
+            </div>
+            <button
+              onClick={() => handleOpenApplyModal('marriage')}
+              className="mt-5 w-full py-2.5 px-4 bg-pink-50 hover:bg-pink-600 text-pink-700 hover:text-white rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5"
+            >
+              <PlusCircle className="w-4 h-4" />
+              Apply Now
+            </button>
+          </div>
+
+          {/* 6. Business Certificate (व्यवसाय दाखला) */}
+          <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm hover:border-amber-400 hover:shadow-md transition-all flex flex-col justify-between group">
+            <div>
+              <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                <Briefcase className="w-6 h-6" />
+              </div>
+              <h4 className="font-bold text-slate-900 text-base">Business Certificate (व्यवसाय)</h4>
+              <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                Official Sarpanch-signed व्यवसाय दाखला verifying local dairy, trade, or shop operations.
+              </p>
+            </div>
+            <button
+              onClick={() => handleOpenApplyModal('business')}
+              className="mt-5 w-full py-2.5 px-4 bg-amber-50 hover:bg-amber-600 text-amber-800 hover:text-white rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5"
+            >
+              <PlusCircle className="w-4 h-4" />
+              Apply Now
+            </button>
+          </div>
+
+          {/* 7. Population Certificate (लोकसंख्या दाखला) */}
+          <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm hover:border-purple-400 hover:shadow-md transition-all flex flex-col justify-between group">
+            <div>
+              <div className="w-12 h-12 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                <Users className="w-6 h-6" />
+              </div>
+              <h4 className="font-bold text-slate-900 text-base">Population Certificate (लोकसंख्या)</h4>
+              <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                Official Gram Vikas Adhikari लोकसंख्या दाखला certifying village census population.
+              </p>
+            </div>
+            <button
+              onClick={() => handleOpenApplyModal('population')}
+              className="mt-5 w-full py-2.5 px-4 bg-purple-50 hover:bg-purple-600 text-purple-700 hover:text-white rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5"
             >
               <PlusCircle className="w-4 h-4" />
               Apply Now
@@ -691,6 +760,141 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
                 </>
               )}
 
+              {activeApplyModal === 'marriage' && (
+                <>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Husband Full Name *</label>
+                      <input
+                        type="text"
+                        required
+                        value={applyData.husbandName || ''}
+                        onChange={e => setApplyData({ ...applyData, husbandName: e.target.value })}
+                        className="w-full p-2.5 rounded-xl border border-slate-200 text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Husband Aadhaar *</label>
+                      <input
+                        type="text"
+                        required
+                        value={applyData.husbandAadhaar || ''}
+                        onChange={e => setApplyData({ ...applyData, husbandAadhaar: e.target.value })}
+                        className="w-full p-2.5 rounded-xl border border-slate-200 text-xs"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Wife Full Name *</label>
+                      <input
+                        type="text"
+                        required
+                        value={applyData.wifeName || ''}
+                        onChange={e => setApplyData({ ...applyData, wifeName: e.target.value })}
+                        className="w-full p-2.5 rounded-xl border border-slate-200 text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Wife Aadhaar *</label>
+                      <input
+                        type="text"
+                        required
+                        value={applyData.wifeAadhaar || ''}
+                        onChange={e => setApplyData({ ...applyData, wifeAadhaar: e.target.value })}
+                        className="w-full p-2.5 rounded-xl border border-slate-200 text-xs"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Marriage Date *</label>
+                      <input
+                        type="date"
+                        required
+                        value={applyData.marriageDate || ''}
+                        onChange={e => setApplyData({ ...applyData, marriageDate: e.target.value })}
+                        className="w-full p-2.5 rounded-xl border border-slate-200 text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Place of Marriage</label>
+                      <input
+                        type="text"
+                        placeholder="Home / Marriage Hall"
+                        value={applyData.marriagePlace || ''}
+                        onChange={e => setApplyData({ ...applyData, marriagePlace: e.target.value })}
+                        className="w-full p-2.5 rounded-xl border border-slate-200 text-xs"
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {activeApplyModal === 'business' && (
+                <>
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Proprietor / Owner Name *</label>
+                    <input
+                      type="text"
+                      required
+                      value={applyData.ownerName || applyData.fullName || ''}
+                      onChange={e => setApplyData({ ...applyData, ownerName: e.target.value })}
+                      className="w-full p-2.5 rounded-xl border border-slate-200 text-xs"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Business / Firm Name *</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. केदार डेअरी फार्म"
+                        value={applyData.businessName || ''}
+                        onChange={e => setApplyData({ ...applyData, businessName: e.target.value })}
+                        className="w-full p-2.5 rounded-xl border border-slate-200 text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Business Type *</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. दुग्ध / किराणा / शेती"
+                        value={applyData.businessType || ''}
+                        onChange={e => setApplyData({ ...applyData, businessType: e.target.value })}
+                        className="w-full p-2.5 rounded-xl border border-slate-200 text-xs"
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {activeApplyModal === 'population' && (
+                <>
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Applicant Full Name *</label>
+                    <input
+                      type="text"
+                      required
+                      value={applyData.applicantName || applyData.fullName || ''}
+                      onChange={e => setApplyData({ ...applyData, applicantName: e.target.value })}
+                      className="w-full p-2.5 rounded-xl border border-slate-200 text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Purpose / Reference</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Official Tender / Bank / Govt Scheme"
+                      value={applyData.purpose || ''}
+                      onChange={e => setApplyData({ ...applyData, purpose: e.target.value })}
+                      className="w-full p-2.5 rounded-xl border border-slate-200 text-xs"
+                    />
+                  </div>
+                </>
+              )}
+
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
                 <button
                   type="button"
@@ -711,6 +915,9 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
           </div>
         </div>
       )}
+
+      {/* Official Certificate Preview & Print/PDF Modal */}
+      <OfficialCertificateModal cert={previewCert} onClose={() => setPreviewCert(null)} />
 
       {/* Complaint and Emergency modals */}
       <FileComplaintModal isOpen={isComplaintModalOpen} onClose={() => setIsComplaintModalOpen(false)} />

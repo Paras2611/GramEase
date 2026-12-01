@@ -80,7 +80,7 @@ router.post('/apply', (req: AuthenticatedRequest, res: Response) => {
     return;
   }
 
-  const validTypes = ['citizenship', 'house_ownership', 'birth', 'death', 'income', 'caste'];
+  const validTypes = ['citizenship', 'house_ownership', 'birth', 'death', 'marriage', 'business', 'population', 'income', 'caste'];
   if (!validTypes.includes(type)) {
     res.status(400).json({ success: false, message: `Invalid certificate type. Allowed: ${validTypes.join(', ')}` });
     return;

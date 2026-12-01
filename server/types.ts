@@ -5,6 +5,9 @@ export type CertificateType =
   | 'house_ownership' 
   | 'birth' 
   | 'death' 
+  | 'marriage'
+  | 'business'
+  | 'population'
   | 'income' 
   | 'caste';
 
@@ -34,7 +37,10 @@ export interface Panchayat {
   state: string;
   pincode: string;
   sarpanchName: string;
+  upSarpanchName?: string;
   gramSevakName: string;
+  estDate?: string;
+  website?: string;
   contactPhone: string;
   contactEmail: string;
   officeAddress: string;
@@ -67,6 +73,7 @@ export interface CertificateApplication {
 export interface IssuedCertificate {
   id: string;
   certificateNumber: string;
+  dispatchNo?: string;
   applicationId?: string;
   type: CertificateType;
   title: string;
@@ -74,8 +81,15 @@ export interface IssuedCertificate {
   citizenName: string;
   panchayatId: string;
   panchayatName: string;
+  taluka?: string;
   district: string;
   state: string;
+  sarpanchName?: string;
+  upSarpanchName?: string;
+  panchayatEstDate?: string;
+  panchayatEmail?: string;
+  panchayatPhone?: string;
+  panchayatWebsite?: string;
   issueDate: string;
   validUntil?: string;
   signatoryName: string;

@@ -12,13 +12,19 @@ router.use(authenticate, requireRole('panchayat'));
 function getCertificateTitle(type: CertificateType): string {
   switch (type) {
     case 'citizenship':
-      return 'Certificate of Citizenship & Gram Domicile';
+      return 'रहिवाशी दाखला / Residence & Citizenship Certificate';
     case 'house_ownership':
-      return 'Certificate of House Ownership & Property Assessment (Ghar Patti)';
+      return 'नमुना ८ नियम / House Ownership & Tax Assessment (Namuna 8)';
     case 'birth':
-      return 'Official Certificate of Birth';
+      return 'जन्म प्रमाणपत्र / BIRTH CERTIFICATE (Form-5)';
     case 'death':
-      return 'Official Certificate of Death';
+      return 'मृत्यू प्रमाणपत्र / DEATH CERTIFICATE (Form-6)';
+    case 'marriage':
+      return 'विवाह नोंदणीचे प्रमाणपत्र / MARRIAGE CERTIFICATE (Form-E)';
+    case 'business':
+      return 'व्यवसाय दाखला / Business & Trade Certificate';
+    case 'population':
+      return 'लोकसंख्या दाखला / Population Certificate';
     case 'income':
       return 'Certificate of Annual Family Income';
     case 'caste':
@@ -30,17 +36,78 @@ function getCertificateTitle(type: CertificateType): string {
 
 function generateCertificateNumber(type: CertificateType, panchayatCode: string): string {
   const prefixMap: Record<CertificateType, string> = {
-    citizenship: 'CIT',
-    house_ownership: 'PROP',
+    citizenship: 'RES',
+    house_ownership: 'NAM8',
     birth: 'BIRTH',
     death: 'DEATH',
+    marriage: 'MARR',
+    business: 'BUS',
+    population: 'POP',
     income: 'INC',
     caste: 'CST'
   };
   const typeCode = prefixMap[type] || 'GEN';
   const year = new Date().getFullYear();
-  const randomSuffix = Math.floor(1000 + Math.random() * 9000);
+  const randomSuffix = Math.floor(100000 + Math.random() * 900000);
   return `${panchayatCode}-${typeCode}-${year}-${randomSuffix}`;
+}
+
+function buildIssuedCertificate(params: {
+  type: CertificateType;
+  panchayat: any;
+  citizenId: string;
+  citizenName: string;
+  certificateData: Record<string, any>;
+  signatoryFallback: string;
+  applicationId?: string;
+  validUntil?: string;
+}): IssuedCertificate {
+  const { type, panchayat, citizenId, citizenName, certificateData, signatoryFallback, applicationId, validUntil } = params;
+  const now = new Date().toISOString();
+  const certId = `CERT-${type.toUpperCase()}-${Date.now().toString().slice(-6)}`;
+  const certNumber = generateCertificateNumber(type, panchayat.code || 'GP');
+  const dispatchNo = `${Math.floor(100000000000 + Math.random() * 900000000000)}`;
+  const verificationCode = `VRF-${type.slice(0, 3).toUpperCase()}-${Math.floor(1000 + Math.random() * 9000)}-${Date.now().toString().slice(-4)}`;
+
+  const isSarpanchSigned = type === 'citizenship' || type === 'business';
+  const signatoryName = isSarpanchSigned
+    ? (panchayat.sarpanchName || signatoryFallback)
+    : (panchayat.gramSevakName || signatoryFallback);
+  const signatoryDesignation = isSarpanchSigned
+    ? 'सरपंच / Sarpanch'
+    : (type === 'birth' || type === 'death' || type === 'marriage')
+      ? 'निबंधक / Registrar (Birth, Death & Marriage)'
+      : 'ग्रामविकास अधिकारी / Gram Vikas Adhikari';
+
+  return {
+    id: certId,
+    certificateNumber: certNumber,
+    dispatchNo,
+    applicationId,
+    type,
+    title: getCertificateTitle(type),
+    citizenId,
+    citizenName,
+    panchayatId: panchayat.id,
+    panchayatName: panchayat.name,
+    taluka: panchayat.taluka || 'वाळवा',
+    district: panchayat.district,
+    state: panchayat.state,
+    sarpanchName: panchayat.sarpanchName,
+    upSarpanchName: panchayat.upSarpanchName || 'श्री. सचिन माधवराव देसाई',
+    panchayatEstDate: panchayat.estDate || '१५/१/१९४१',
+    panchayatEmail: panchayat.contactEmail,
+    panchayatPhone: panchayat.contactPhone,
+    panchayatWebsite: panchayat.website || '',
+    issueDate: now.split('T')[0],
+    validUntil: validUntil || (['citizenship', 'birth', 'death', 'marriage'].includes(type) ? 'Permanent / Lifetime' : '1 Year from Issue Date'),
+    signatoryName,
+    signatoryDesignation,
+    verificationCode,
+    certificateData,
+    status: 'active',
+    createdAt: now
+  };
 }
 
 // 1. Dashboard statistics
@@ -240,31 +307,16 @@ router.post('/applications/:id/approve', (req: AuthenticatedRequest, res: Respon
 
   const panchayat = db.getPanchayatById(panchayatId)!;
   const now = new Date().toISOString();
-  const certId = `CERT-${app.type.toUpperCase()}-${Date.now().toString().slice(-6)}`;
-  const certNumber = generateCertificateNumber(app.type, panchayat.code || 'GP');
-  const verificationCode = `VRF-${app.type.slice(0, 3).toUpperCase()}-${Math.floor(1000 + Math.random() * 9000)}-${Date.now().toString().slice(-4)}`;
-
-  const newCertificate: IssuedCertificate = {
-    id: certId,
-    certificateNumber: certNumber,
-    applicationId: app.id,
+  const newCertificate = buildIssuedCertificate({
     type: app.type,
-    title: getCertificateTitle(app.type),
+    panchayat,
     citizenId: app.citizenId,
     citizenName: app.applicantName,
-    panchayatId: panchayat.id,
-    panchayatName: panchayat.name,
-    district: panchayat.district,
-    state: panchayat.state,
-    issueDate: now.split('T')[0],
-    validUntil: validUntil || (app.type === 'citizenship' || app.type === 'birth' || app.type === 'death' ? 'Permanent / Lifetime' : '1 Year from Issue Date'),
-    signatoryName: panchayat.gramSevakName || req.user!.name,
-    signatoryDesignation: 'Gram Sevak / Executive Officer',
-    verificationCode,
     certificateData: app.data,
-    status: 'active',
-    createdAt: now
-  };
+    signatoryFallback: req.user!.name,
+    applicationId: app.id,
+    validUntil
+  });
 
   db.createCertificate(newCertificate);
 
@@ -291,7 +343,7 @@ router.post('/applications/:id/approve', (req: AuthenticatedRequest, res: Respon
 
   res.json({
     success: true,
-    message: `Certificate allocated successfully! Certificate Number: ${certNumber}`,
+    message: `Certificate allocated successfully! Certificate Number: ${newCertificate.certificateNumber}`,
     certificate: newCertificate,
     application: db.getApplicationById(id)
   });
@@ -370,30 +422,15 @@ router.post('/allocate-certificate', (req: AuthenticatedRequest, res: Response) 
   }
 
   const now = new Date().toISOString();
-  const certId = `CERT-${type.toUpperCase()}-${Date.now().toString().slice(-6)}`;
-  const certNumber = generateCertificateNumber(type, panchayat.code || 'GP');
-  const verificationCode = `VRF-${type.slice(0, 3).toUpperCase()}-${Math.floor(1000 + Math.random() * 9000)}-${Date.now().toString().slice(-4)}`;
-
-  const newCertificate: IssuedCertificate = {
-    id: certId,
-    certificateNumber: certNumber,
+  const newCertificate = buildIssuedCertificate({
     type,
-    title: getCertificateTitle(type),
+    panchayat,
     citizenId: citizen.id,
     citizenName: citizen.name,
-    panchayatId: panchayat.id,
-    panchayatName: panchayat.name,
-    district: panchayat.district,
-    state: panchayat.state,
-    issueDate: now.split('T')[0],
-    validUntil: validUntil || (type === 'citizenship' || type === 'birth' || type === 'death' ? 'Permanent / Lifetime' : '1 Year from Issue Date'),
-    signatoryName: panchayat.gramSevakName || req.user!.name,
-    signatoryDesignation: 'Gram Sevak / Executive Officer',
-    verificationCode,
     certificateData,
-    status: 'active',
-    createdAt: now
-  };
+    signatoryFallback: req.user!.name,
+    validUntil
+  });
 
   db.createCertificate(newCertificate);
 
@@ -431,7 +468,7 @@ router.post('/allocate-certificate', (req: AuthenticatedRequest, res: Response) 
 
   res.status(201).json({
     success: true,
-    message: `Certificate allocated successfully to ${citizen.name}! Certificate No: ${certNumber}`,
+    message: `Certificate allocated successfully to ${citizen.name}! Certificate No: ${newCertificate.certificateNumber}`,
     certificate: newCertificate
   });
 });

@@ -503,6 +503,9 @@ export const db = {
       house_ownership: database.applications.filter(a => a.type === 'house_ownership').length,
       birth: database.applications.filter(a => a.type === 'birth').length,
       death: database.applications.filter(a => a.type === 'death').length,
+      marriage: database.applications.filter(a => a.type === 'marriage').length,
+      business: database.applications.filter(a => a.type === 'business').length,
+      population: database.applications.filter(a => a.type === 'population').length,
       income: database.applications.filter(a => a.type === 'income').length,
       caste: database.applications.filter(a => a.type === 'caste').length,
     };

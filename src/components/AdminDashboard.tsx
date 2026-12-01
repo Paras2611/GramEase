@@ -224,12 +224,13 @@ export default function AdminDashboard() {
 
   // Chart data from analysis
   const chartData = analysisData?.typeBreakdown ? [
-    { name: 'Citizenship', count: analysisData.typeBreakdown.citizenship || 0 },
-    { name: 'House Ownership', count: analysisData.typeBreakdown.house_ownership || 0 },
-    { name: 'Birth Cert', count: analysisData.typeBreakdown.birth || 0 },
-    { name: 'Death Cert', count: analysisData.typeBreakdown.death || 0 },
-    { name: 'Income Cert', count: analysisData.typeBreakdown.income || 0 },
-    { name: 'Caste Cert', count: analysisData.typeBreakdown.caste || 0 }
+    { name: 'Residence', count: analysisData.typeBreakdown.citizenship || 0 },
+    { name: 'Namuna 8', count: analysisData.typeBreakdown.house_ownership || 0 },
+    { name: 'Birth', count: analysisData.typeBreakdown.birth || 0 },
+    { name: 'Death', count: analysisData.typeBreakdown.death || 0 },
+    { name: 'Marriage', count: analysisData.typeBreakdown.marriage || 0 },
+    { name: 'Business', count: analysisData.typeBreakdown.business || 0 },
+    { name: 'Population', count: analysisData.typeBreakdown.population || 0 }
   ] : [];
 
   return (
