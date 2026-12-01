@@ -2,7 +2,7 @@
  * GramEase API Client
  */
 
-const API_BASE = '/api';
+const API_BASE = (import.meta as any).env?.VITE_API_URL || '/api';
 
 export interface ApiResponse<T = any> {
   success: boolean;

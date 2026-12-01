@@ -83,7 +83,7 @@ GramEase is built for **1-click zero-config deployment on Render**.
    - **Name:** `gramease`
    - **Runtime:** `Node`
    - **Root Directory:** `GramEase` (or leave empty if repo root is the app)
-   - **Build Command:** `npm install && npm run build`
+   - **Build Command:** `npm install --include=dev && npm run build`
    - **Start Command:** `npm start`
 5. Under **Environment Variables**, add:
    - `NODE_ENV` = `production`
@@ -95,6 +95,44 @@ GramEase is built for **1-click zero-config deployment on Render**.
 ### Method 2: Using Render Blueprint (`render.yaml`)
 1. Click **New +** &rarr; **Blueprint**.
 2. Select your repository. Render will automatically detect `render.yaml` and configure the Web Service with the exact build and start commands.
+
+---
+
+## ▲ Deploying to Vercel (Frontend + Render Backend)
+
+Because GramEase uses a stateful Express backend with JSON file persistence (`./data/gramease_db.json`), the recommended Vercel setup is **Frontend on Vercel** connected to your **Backend on Render**:
+
+### Step 1: Deploy Backend on Render
+Follow the **Deploying to Render** steps above and copy your Render service URL (e.g., `https://gramease.onrender.com`).
+
+### Step 2: Deploy Frontend on Vercel
+1. Go to the [Vercel Dashboard](https://vercel.com/new) and import `Paras2611/GramEase`.
+2. Vercel will automatically detect `vercel.json`:
+   - **Framework Preset:** `Vite`
+   - **Build Command:** `npm install --include=dev && npm run build`
+   - **Output Directory:** `dist`
+3. Under **Environment Variables**, add:
+   - `VITE_API_URL` = `https://your-render-app.onrender.com/api`
+4. Click **Deploy**!
+
+> **Note:** `vercel.json` is pre-configured with SPA route rewrites so `/login/citizen`, `/login/panchayat`, `/login/admin`, and dashboard routes work on page refresh.
+
+### Alternative: Proxy `/api/*` via `vercel.json`
+If you prefer same-origin `/api` requests without setting `VITE_API_URL`, add an API rewrite above the SPA rewrite in `vercel.json`:
+```json
+{
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "https://your-render-app.onrender.com/api/$1"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
+```
 
 ---
 
