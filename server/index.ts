@@ -15,8 +15,14 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Enable CORS
-app.use(cors());
+// Enable CORS for Render, Vercel deployments, and local dev
+app.use(cors({
+  origin: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS', 'HEAD'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: false
+}));
+app.options('*', cors());
 
 // Parse JSON and form bodies
 app.use(express.json({ limit: '15mb' }));
@@ -30,12 +36,18 @@ try {
   console.error('[Server] Failed to initialize database:', error);
 }
 
-// API Health Check
+// API Health Check (supports GET & HEAD for UptimeRobot)
+app.head('/api/health', (_req, res) => {
+  res.status(200).end();
+});
+
 app.get('/api/health', (_req, res) => {
-  res.json({
+  res.status(200).json({
     status: 'ok',
+    uptime: Math.floor(process.uptime()),
     timestamp: new Date().toISOString(),
     service: 'GramEase Full-Stack Backend',
+    url: 'https://gramease.onrender.com',
     environment: process.env.NODE_ENV || 'development',
     renderCompatible: true
   });
@@ -46,6 +58,14 @@ app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/panchayat', panchayatRoutes);
 app.use('/api/citizen', citizenRoutes);
+
+// Catch-all for unknown /api/* routes so they always return JSON (never HTML)
+app.all('/api/*', (req, res) => {
+  res.status(404).json({
+    success: false,
+    message: `API endpoint not found: ${req.method} ${req.originalUrl}`
+  });
+});
 
 // Serve frontend in production or when dist folder exists
 const distPath = path.resolve(__dirname, '..', 'dist');

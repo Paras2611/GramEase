@@ -2,7 +2,20 @@
  * GramEase API Client
  */
 
-const API_BASE = (import.meta as any).env?.VITE_API_URL || '/api';
+const RENDER_API_URL = 'https://gramease.onrender.com/api';
+
+function resolveApiBase(): string {
+  const envUrl = (import.meta as any).env?.VITE_API_URL;
+  if (envUrl && typeof envUrl === 'string') {
+    return envUrl.replace(/\/+$/, '');
+  }
+  if (typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app')) {
+    return RENDER_API_URL;
+  }
+  return '/api';
+}
+
+const API_BASE = resolveApiBase();
 
 export interface ApiResponse<T = any> {
   success: boolean;
@@ -57,17 +70,39 @@ async function request<T = any>(endpoint: string, options: RequestInit = {}): Pr
   try {
     const response = await fetch(url, {
       ...options,
-      headers
+      headers,
+      mode: 'cors',
+      credentials: 'omit'
     });
 
-    const data = await response.json();
+    const rawText = await response.text();
+    const contentType = response.headers.get('content-type') || '';
+
+    let data: any = null;
+    if (rawText) {
+      const trimmed = rawText.trim();
+      if (trimmed.startsWith('<') || (!contentType.includes('application/json') && !trimmed.startsWith('{') && !trimmed.startsWith('['))) {
+        throw new Error(
+          response.ok
+            ? 'Received an unexpected HTML response instead of JSON from the API.'
+            : `Backend service returned ${response.status} (HTML). The Render server may be waking up—please retry in a few seconds.`
+        );
+      }
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        throw new Error(`Invalid JSON response from server (status ${response.status}).`);
+      }
+    } else {
+      data = { success: response.ok };
+    }
 
     if (!response.ok) {
       if (response.status === 401 && endpoint !== '/auth/login') {
         removeToken();
         window.location.href = '/';
       }
-      throw new Error(data.message || `Request failed with status ${response.status}`);
+      throw new Error(data?.message || `Request failed with status ${response.status}`);
     }
 
     return data;
