@@ -19,10 +19,13 @@
     "@hookform/resolvers": "^5.4.0",
     "@tailwindcss/vite": "^4.1.14",
     "@vitejs/plugin-react": "^5.0.4",
+    "autoprefixer": "^10.4.21",
     "bcryptjs": "^3.0.3",
     "clsx": "^2.1.1",
     "cors": "^2.8.6",
     "dotenv": "^17.2.3",
+    "easy-template-x": "^8.1.1",
+    "esbuild": "^0.25.0",
     "express": "^4.21.2",
     "framer-motion": "^12.42.2",
     "i18next": "^26.3.4",
@@ -38,8 +41,6 @@
     "react-router-dom": "^7.18.1",
     "recharts": "^3.9.2",
     "tailwind-merge": "^3.6.0",
-    "autoprefixer": "^10.4.21",
-    "esbuild": "^0.25.0",
     "tailwindcss": "^4.1.14",
     "tsx": "^4.23.0",
     "typescript": "~5.8.2",
@@ -52,6 +53,7 @@
     "@types/cors": "^2.8.19",
     "@types/express": "^4.17.21",
     "@types/jsonwebtoken": "^9.0.10",
-    "@types/node": "^22.14.0"
+    "@types/node": "^22.14.0",
+    "docx": "^9.16.2"
   }
 }

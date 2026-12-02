@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { 
   FileText, Wallet, AlertTriangle, Download, Calendar, UploadCloud, 
@@ -68,7 +68,7 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
     });
   };
 
-  const handleApplySubmit = async (e: React.FormEvent) => {
+  const handleApplySubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!activeApplyModal) return;
 

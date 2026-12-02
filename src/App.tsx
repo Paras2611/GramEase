@@ -27,6 +27,7 @@ import CitizenLogin from './components/CitizenLogin';
 import PanchayatLogin from './components/PanchayatLogin';
 import AdminLogin from './components/AdminLogin';
 import LoginSelector from './components/LoginSelector';
+import DocxGeneratorPage from './components/docx/DocxGeneratorPage';
 import { formatDate } from './utils/date';
 import { useToast } from './components/ToastContext';
 import { useOfflineSync } from './hooks/useOfflineSync';
@@ -80,6 +81,16 @@ export default function App() {
             <Route path="/login/citizen" element={<PageTransition><CitizenLogin onLogin={handleLogin} /></PageTransition>} />
             <Route path="/login/panchayat" element={<PageTransition><PanchayatLogin onLogin={handleLogin} /></PageTransition>} />
             <Route path="/login/admin" element={<PageTransition><AdminLogin onLogin={handleLogin} /></PageTransition>} />
+            <Route path="/docx-generator" element={
+              <PageTransition>
+                <div className="min-h-screen bg-slate-50 p-4 sm:p-8 max-w-7xl mx-auto space-y-6">
+                  <div className="flex items-center justify-between">
+                    <Link to="/" className="text-xs font-bold text-indigo-600 hover:underline">&larr; Back to Portal Selector</Link>
+                  </div>
+                  <DocxGeneratorPage />
+                </div>
+              </PageTransition>
+            } />
             <Route path="*" element={<PageTransition><LoginSelector /></PageTransition>} />
           </Routes>
         </AnimatePresence>
@@ -192,6 +203,14 @@ export default function App() {
                 )}
 
                 <Link 
+                  to="/docx-generator" 
+                  className="p-3 rounded-2xl bg-indigo-50 text-indigo-900 font-bold text-xs flex items-center gap-2.5 hover:bg-indigo-100 transition-all"
+                >
+                  <FileText className="w-4 h-4 text-indigo-700" />
+                  .docx Certificate Generator
+                </Link>
+
+                <Link 
                   to="/schemes" 
                   className="p-3 rounded-2xl text-slate-700 font-semibold text-xs flex items-center gap-2.5 hover:bg-slate-50 transition-all"
                 >
@@ -247,6 +266,7 @@ export default function App() {
                   <Route path="/admin-dashboard" element={<PageTransition><AdminDashboard /></PageTransition>} />
                   <Route path="/panchayat-dashboard" element={<PageTransition><PanchayatDashboard /></PageTransition>} />
                   <Route path="/citizen-dashboard" element={<PageTransition><CitizenDashboard isLoading={isLoading} /></PageTransition>} />
+                  <Route path="/docx-generator" element={<PageTransition><DocxGeneratorPage /></PageTransition>} />
                   <Route path="/profile" element={<PageTransition><ProfileSettingsPage /></PageTransition>} />
                   <Route path="/schemes" element={<PageTransition><GovernmentSchemesPage /></PageTransition>} />
                   <Route path="/payment-history" element={<PageTransition><PaymentHistoryPage /></PageTransition>} />

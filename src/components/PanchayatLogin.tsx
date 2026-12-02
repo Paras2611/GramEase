@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Landmark, Lock, Mail, Phone, MapPin, ArrowLeft, CheckCircle2, AlertCircle, Building, PlusCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -37,7 +37,7 @@ export default function PanchayatLogin({ onLogin }: { onLogin: (role: string) =>
     showToast('Demo credentials filled for Shivaji Nagar Gram Panchayat', 'info');
   };
 
-  const handleLoginSubmit = async (e: React.FormEvent) => {
+  const handleLoginSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setNotice(null);
     if (!identifier || !password) {
@@ -62,7 +62,7 @@ export default function PanchayatLogin({ onLogin }: { onLogin: (role: string) =>
     }
   };
 
-  const handleRegisterSubmit = async (e: React.FormEvent) => {
+  const handleRegisterSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setNotice(null);
 

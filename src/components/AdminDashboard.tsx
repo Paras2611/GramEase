@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { 
   Building2, Users, FileText, CheckCircle2, XCircle, Clock, 
@@ -136,7 +136,7 @@ export default function AdminDashboard() {
   };
 
   // Add Panchayat Directly
-  const handleCreatePanchayatSubmit = async (e: React.FormEvent) => {
+  const handleCreatePanchayatSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!newPName || !newPDistrict || !newPEmail || !newPSarpanch || !newPGramSevak) {
       showToast('Please fill all required Panchayat fields', 'error');
@@ -172,7 +172,7 @@ export default function AdminDashboard() {
   };
 
   // Add Citizen Directly
-  const handleCreateCitizenSubmit = async (e: React.FormEvent) => {
+  const handleCreateCitizenSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!newCName || !newCEmail || !newCPanchayatId) {
       showToast('Please fill all required citizen fields', 'error');

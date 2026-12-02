@@ -21,6 +21,20 @@ export default defineConfig(() => {
         '@': path.resolve(__dirname, '.'),
       },
     },
+    build: {
+      chunkSizeWarningLimit: 700,
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+            'ui-vendor': ['lucide-react', 'motion', 'framer-motion'],
+            'charts-vendor': ['recharts'],
+            'docx-vendor': ['easy-template-x'],
+            'pdf-vendor': ['jspdf'],
+          },
+        },
+      },
+    },
     server: {
       proxy: {
         '/api': {

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { 
   Landmark, Users, FileText, CheckCircle2, XCircle, Clock, 
@@ -151,7 +151,7 @@ export default function PanchayatDashboard() {
   };
 
   // Add Citizen directly
-  const handleCreateCitizenSubmit = async (e: React.FormEvent) => {
+  const handleCreateCitizenSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!newCName || !newCEmail) {
       showToast('Name and email are required', 'error');
@@ -184,7 +184,7 @@ export default function PanchayatDashboard() {
   };
 
   // Direct Certificate Allocation Submit
-  const handleDirectAllocateSubmit = async (e: React.FormEvent) => {
+  const handleDirectAllocateSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!directCitizenId) {
       showToast('Please select an enrolled citizen', 'error');

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { User, Lock, Mail, Phone, MapPin, CreditCard, ArrowLeft, CheckCircle2, AlertCircle, Building2, UserPlus } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -47,7 +47,7 @@ export default function CitizenLogin({ onLogin }: { onLogin: (role: string) => v
     showToast('Demo credentials filled for Rahul Gaikwad', 'info');
   };
 
-  const handleLoginSubmit = async (e: React.FormEvent) => {
+  const handleLoginSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setNotice(null);
     if (!identifier || !password) {
@@ -72,7 +72,7 @@ export default function CitizenLogin({ onLogin }: { onLogin: (role: string) => v
     }
   };
 
-  const handleRegisterSubmit = async (e: React.FormEvent) => {
+  const handleRegisterSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setNotice(null);
     if (!regName || !regEmail || !regPhone || !regPassword || !regPanchayatId) {
