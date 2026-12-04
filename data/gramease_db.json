@@ -25,7 +25,8 @@
       "panchayatId": "panchayat-shivajinagar",
       "address": "Shivaji Nagar Gram Panchayat Office",
       "createdAt": "2026-11-30T17:05:09.069Z",
-      "updatedAt": "2026-11-30T17:05:09.069Z"
+      "updatedAt": "2026-11-30T17:05:09.069Z",
+      "panchayatRole": "sarpanch"
     },
     {
       "id": "usr-panchayat-02",
@@ -39,7 +40,8 @@
       "panchayatId": "panchayat-rampur",
       "address": "Rampur Gram Panchayat Office",
       "createdAt": "2026-11-30T17:05:09.069Z",
-      "updatedAt": "2026-11-30T17:19:00.220Z"
+      "updatedAt": "2026-11-30T17:19:00.220Z",
+      "panchayatRole": "sarpanch"
     },
     {
       "id": "usr-citizen-01",
@@ -70,6 +72,21 @@
       "address": "Gat No. 104, Green Field Road, Shivaji Nagar",
       "createdAt": "2026-11-30T17:05:09.069Z",
       "updatedAt": "2026-11-30T17:05:09.069Z"
+    },
+    {
+      "id": "usr-panchayat-member-01",
+      "role": "panchayat",
+      "panchayatRole": "member",
+      "username": "shivajinagar_member",
+      "email": "member1@gramease.gov.in",
+      "password": "$2b$10$JDA6ePcyHY2a9W3JCxNKr.zKjbI5ZSVEZcBD0QLVxnzUx7pGWc12S",
+      "name": "Suresh Kulkarni (Panchayat Member)",
+      "phone": "+91 98231 99887",
+      "status": "approved",
+      "panchayatId": "panchayat-shivajinagar",
+      "address": "Ward 2, Shivaji Nagar Gram Panchayat",
+      "createdAt": "2026-12-04T03:51:46.264Z",
+      "updatedAt": "2026-12-04T03:51:46.264Z"
     }
   ],
   "panchayats": [
@@ -111,6 +128,26 @@
     }
   ],
   "applications": [
+    {
+      "id": "APP-476687",
+      "type": "citizenship",
+      "citizenId": "usr-citizen-01",
+      "panchayatId": "panchayat-shivajinagar",
+      "applicantName": "Rahul Gaikwad",
+      "applicantPhone": "+91 98765 43210",
+      "applicantEmail": "rahul@gmail.com",
+      "status": "approved",
+      "data": {
+        "fullName": "Rahul Gaikwad",
+        "purpose": "Passport & Higher Education"
+      },
+      "documents": [],
+      "remarks": "Documents verified and certificate allocated successfully.",
+      "appliedAt": "2026-12-04T03:54:36.687Z",
+      "issuedCertificateId": "CERT-CITIZENSHIP-477025",
+      "reviewedBy": "usr-panchayat-01",
+      "reviewedAt": "2026-12-04T03:54:37.025Z"
+    },
     {
       "id": "APP-DIR-314863",
       "type": "population",
@@ -304,6 +341,38 @@
   ],
   "certificates": [
     {
+      "id": "CERT-CITIZENSHIP-477025",
+      "certificateNumber": "GP-MH-PUN-001-RES-2026-132710",
+      "dispatchNo": "727488367772",
+      "applicationId": "APP-476687",
+      "type": "citizenship",
+      "title": "रहिवाशी दाखला / Residence & Citizenship Certificate",
+      "citizenId": "usr-citizen-01",
+      "citizenName": "Rahul Gaikwad",
+      "panchayatId": "panchayat-shivajinagar",
+      "panchayatName": "Shivaji Nagar Gram Panchayat",
+      "taluka": "Haveli",
+      "district": "Pune",
+      "state": "Maharashtra",
+      "sarpanchName": "Smt. Sunanda Deshmukh",
+      "upSarpanchName": "श्री. सचिन माधवराव देसाई",
+      "panchayatEstDate": "१५/१/१९४१",
+      "panchayatEmail": "panchayat1@gramease.gov.in",
+      "panchayatPhone": "+91 98231 45678",
+      "panchayatWebsite": "",
+      "issueDate": "2026-12-04",
+      "validUntil": "Permanent / Lifetime",
+      "signatoryName": "Smt. Sunanda Deshmukh",
+      "signatoryDesignation": "सरपंच / Sarpanch",
+      "verificationCode": "VRF-CIT-5569-7025",
+      "certificateData": {
+        "fullName": "Rahul Gaikwad",
+        "purpose": "Passport & Higher Education"
+      },
+      "status": "active",
+      "createdAt": "2026-12-04T03:54:37.025Z"
+    },
+    {
       "id": "CERT-POPULATION-314861",
       "certificateNumber": "GP-MH-PUN-001-POP-2026-470860",
       "dispatchNo": "510245676250",
@@ -461,6 +530,26 @@
     }
   ],
   "activities": [
+    {
+      "id": "act-1796356477030",
+      "type": "certificate_allocated",
+      "description": "रहिवाशी दाखला / Residence & Citizenship Certificate (GP-MH-PUN-001-RES-2026-132710) allocated to Rahul Gaikwad by Shivaji Nagar Gram Panchayat.",
+      "actorRole": "panchayat",
+      "actorName": "Ramesh Jadhav (Gram Sevak)",
+      "targetId": "CERT-CITIZENSHIP-477025",
+      "panchayatId": "panchayat-shivajinagar",
+      "timestamp": "2026-12-04T03:54:37.025Z"
+    },
+    {
+      "id": "act-1796356476704",
+      "type": "application_submitted",
+      "description": "Suresh Kulkarni (Panchayat Member) created CITIZENSHIP form for Rahul Gaikwad (Pending Sarpanch Approval).",
+      "actorRole": "panchayat",
+      "actorName": "Suresh Kulkarni (Panchayat Member)",
+      "targetId": "APP-476687",
+      "panchayatId": "panchayat-shivajinagar",
+      "timestamp": "2026-12-04T03:54:36.687Z"
+    },
     {
       "id": "act-1796099314864",
       "type": "certificate_allocated",

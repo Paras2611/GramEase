@@ -31,10 +31,16 @@ export default function PanchayatLogin({ onLogin }: { onLogin: (role: string) =>
   const [regPassword, setRegPassword] = useState('');
   const [officeAddress, setOfficeAddress] = useState('');
 
-  const handleDemoFill = () => {
-    setIdentifier('panchayat1@gramease.gov.in');
-    setPassword('panchayat123');
-    showToast('Demo credentials filled for Shivaji Nagar Gram Panchayat', 'info');
+  const handleDemoFill = (subRole: 'sarpanch' | 'member' = 'sarpanch') => {
+    if (subRole === 'member') {
+      setIdentifier('member1@gramease.gov.in');
+      setPassword('panchayat123');
+      showToast('Demo Panchayat Member credentials filled (Form Create/Edit Only)', 'info');
+    } else {
+      setIdentifier('panchayat1@gramease.gov.in');
+      setPassword('panchayat123');
+      showToast('Demo Sarpanch credentials filled (Full Approval Authority)', 'info');
+    }
   };
 
   const handleLoginSubmit = async (e: FormEvent) => {
@@ -210,13 +216,22 @@ export default function PanchayatLogin({ onLogin }: { onLogin: (role: string) =>
               {loading ? 'Authenticating...' : 'Sign In to Panchayat Portal'}
             </button>
 
-            <button
-              type="button"
-              onClick={handleDemoFill}
-              className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 p-2.5 rounded-xl text-xs font-bold transition-all"
-            >
-              ⚡ Fill Demo Panchayat (Shivaji Nagar Gram Panchayat)
-            </button>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => handleDemoFill('sarpanch')}
+                className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 p-2.5 rounded-xl text-xs font-bold transition-all"
+              >
+                ⚡ Demo Sarpanch (Approver)
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDemoFill('member')}
+                className="w-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 p-2.5 rounded-xl text-xs font-bold transition-all"
+              >
+                ⚡ Demo Panchayat Member
+              </button>
+            </div>
           </form>
         ) : (
           /* REGISTRATION FORM */

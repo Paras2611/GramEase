@@ -9,6 +9,20 @@ const router = Router();
 // Protect all panchayat routes
 router.use(authenticate, requireRole('panchayat'));
 
+// Only Sarpanch can approve/reject citizens, approve/allocate certificates, or add Panchayat members.
+// Panchayat Members (panchayatRole === 'member') can create & edit forms only.
+function requireSarpanch(req: AuthenticatedRequest, res: Response, next: Function): void {
+  const subRole = req.user?.panchayatRole || 'sarpanch';
+  if (subRole !== 'sarpanch') {
+    res.status(403).json({
+      success: false,
+      message: 'Approval restricted: Only the Sarpanch can approve or allocate. Panchayat Members can create and edit forms only.'
+    });
+    return;
+  }
+  next();
+}
+
 function getCertificateTitle(type: CertificateType): string {
   switch (type) {
     case 'citizenship':
@@ -134,8 +148,8 @@ router.get('/citizens', (req: AuthenticatedRequest, res: Response) => {
   res.json({ success: true, citizens });
 });
 
-// Approve citizen registration request ("users to their panchayt respectively")
-router.post('/citizens/:id/approve', (req: AuthenticatedRequest, res: Response) => {
+// Approve citizen registration request ("users to their panchayt respectively") — SARPANCH ONLY
+router.post('/citizens/:id/approve', requireSarpanch, (req: AuthenticatedRequest, res: Response) => {
   const panchayatId = req.user!.panchayatId;
   const { id } = req.params;
   const citizen = db.findUserById(id);
@@ -173,8 +187,8 @@ router.post('/citizens/:id/approve', (req: AuthenticatedRequest, res: Response) 
   });
 });
 
-// Reject citizen registration request
-router.post('/citizens/:id/reject', (req: AuthenticatedRequest, res: Response) => {
+// Reject citizen registration request — SARPANCH ONLY
+router.post('/citizens/:id/reject', requireSarpanch, (req: AuthenticatedRequest, res: Response) => {
   const panchayatId = req.user!.panchayatId;
   const { id } = req.params;
   const { reason = 'Citizen address or Aadhaar details could not be verified by Gram Panchayat.' } = req.body;
@@ -288,8 +302,94 @@ router.get('/applications', (req: AuthenticatedRequest, res: Response) => {
   res.json({ success: true, applications });
 });
 
-// Approve & Allocate Certificate from an application
-router.post('/applications/:id/approve', (req: AuthenticatedRequest, res: Response) => {
+// Create a certificate application form on behalf of a citizen (Panchayat Member & Sarpanch)
+router.post('/applications', (req: AuthenticatedRequest, res: Response) => {
+  const panchayatId = req.user!.panchayatId!;
+  const { citizenId, type, data, remarks } = req.body;
+
+  if (!citizenId || !type || !data) {
+    res.status(400).json({ success: false, message: 'Citizen, certificate type, and form data are required.' });
+    return;
+  }
+
+  const citizen = db.findUserById(citizenId);
+  if (!citizen || citizen.role !== 'citizen' || citizen.panchayatId !== panchayatId) {
+    res.status(404).json({ success: false, message: 'Citizen not found in this Gram Panchayat.' });
+    return;
+  }
+
+  const now = new Date().toISOString();
+  const newApp: CertificateApplication = {
+    id: `APP-${Date.now().toString().slice(-6)}`,
+    type,
+    citizenId: citizen.id,
+    panchayatId,
+    applicantName: citizen.name,
+    applicantPhone: citizen.phone,
+    applicantEmail: citizen.email,
+    status: 'pending',
+    data,
+    documents: [],
+    remarks: remarks || `Form prepared by ${req.user!.name} — awaiting Sarpanch approval.`,
+    appliedAt: now
+  };
+
+  db.createApplication(newApp);
+
+  db.addActivity({
+    id: `act-${Date.now()}`,
+    type: 'application_submitted',
+    description: `${req.user!.name} created ${type.replace('_', ' ').toUpperCase()} form for ${citizen.name} (Pending Sarpanch Approval).`,
+    actorRole: 'panchayat',
+    actorName: req.user!.name,
+    targetId: newApp.id,
+    panchayatId,
+    timestamp: now
+  });
+
+  res.status(201).json({
+    success: true,
+    message: `Form created for ${citizen.name} and queued for Sarpanch approval.`,
+    application: newApp
+  });
+});
+
+// Edit a pending certificate application form (Panchayat Member & Sarpanch)
+router.put('/applications/:id', (req: AuthenticatedRequest, res: Response) => {
+  const panchayatId = req.user!.panchayatId!;
+  const { id } = req.params;
+  const { data, remarks } = req.body;
+
+  const app = db.getApplicationById(id);
+  if (!app) {
+    res.status(404).json({ success: false, message: 'Application not found.' });
+    return;
+  }
+
+  if (app.panchayatId !== panchayatId) {
+    res.status(403).json({ success: false, message: 'This application does not belong to your Gram Panchayat.' });
+    return;
+  }
+
+  if (app.status !== 'pending') {
+    res.status(400).json({ success: false, message: 'Only pending applications can be edited.' });
+    return;
+  }
+
+  const updated = db.updateApplication(id, {
+    data: data ? { ...app.data, ...data } : app.data,
+    remarks: remarks !== undefined ? remarks : app.remarks
+  });
+
+  res.json({
+    success: true,
+    message: `Application ${id} updated successfully. Awaiting Sarpanch approval.`,
+    application: updated
+  });
+});
+
+// Approve & Allocate Certificate from an application — SARPANCH ONLY
+router.post('/applications/:id/approve', requireSarpanch, (req: AuthenticatedRequest, res: Response) => {
   const panchayatId = req.user!.panchayatId!;
   const { id } = req.params;
   const { remarks, validUntil } = req.body;
@@ -349,8 +449,8 @@ router.post('/applications/:id/approve', (req: AuthenticatedRequest, res: Respon
   });
 });
 
-// Reject Certificate Application
-router.post('/applications/:id/reject', (req: AuthenticatedRequest, res: Response) => {
+// Reject Certificate Application — SARPANCH ONLY
+router.post('/applications/:id/reject', requireSarpanch, (req: AuthenticatedRequest, res: Response) => {
   const panchayatId = req.user!.panchayatId!;
   const { id } = req.params;
   const { reason = 'Supporting documents are incomplete or could not be verified by Gram Panchayat.' } = req.body;
@@ -393,8 +493,8 @@ router.post('/applications/:id/reject', (req: AuthenticatedRequest, res: Respons
   });
 });
 
-// Direct Allocation: Panchayat directly issues/allocates certificate to a citizen
-router.post('/allocate-certificate', (req: AuthenticatedRequest, res: Response) => {
+// Direct Allocation: Panchayat directly issues/allocates certificate to a citizen — SARPANCH ONLY
+router.post('/allocate-certificate', requireSarpanch, (req: AuthenticatedRequest, res: Response) => {
   const panchayatId = req.user!.panchayatId!;
   const panchayat = db.getPanchayatById(panchayatId);
 
@@ -478,6 +578,68 @@ router.get('/certificates', (req: AuthenticatedRequest, res: Response) => {
   const panchayatId = req.user!.panchayatId!;
   const certificates = db.getCertificatesByPanchayat(panchayatId);
   res.json({ success: true, certificates });
+});
+
+// 5. Panchayat Members Management
+router.get('/members', (req: AuthenticatedRequest, res: Response) => {
+  const panchayatId = req.user!.panchayatId!;
+  const members = db.getMembersByPanchayat(panchayatId).map(({ password: _pw, ...safe }) => safe);
+  res.json({ success: true, members });
+});
+
+// Add a new Panchayat Member (can create/edit forms, cannot approve) — SARPANCH ONLY
+router.post('/members', requireSarpanch, (req: AuthenticatedRequest, res: Response) => {
+  const panchayatId = req.user!.panchayatId!;
+  const { name, email, phone, password = 'member123', address } = req.body;
+
+  if (!name || !email) {
+    res.status(400).json({ success: false, message: 'Member name and email are required.' });
+    return;
+  }
+
+  const cleanEmail = email.trim().toLowerCase();
+  if (db.findUserByEmail(cleanEmail)) {
+    res.status(400).json({ success: false, message: 'An account with this email already exists.' });
+    return;
+  }
+
+  const now = new Date().toISOString();
+  const salt = bcrypt.genSaltSync(10);
+  const newMember: User = {
+    id: `usr-mem-${Date.now()}`,
+    role: 'panchayat',
+    panchayatRole: 'member',
+    username: cleanEmail,
+    email: cleanEmail,
+    password: bcrypt.hashSync(password, salt),
+    name: `${name.trim()} (Panchayat Member)`,
+    phone: (phone || '').trim(),
+    status: 'approved',
+    panchayatId,
+    address: (address || '').trim(),
+    createdAt: now,
+    updatedAt: now
+  };
+
+  db.createUser(newMember);
+
+  db.addActivity({
+    id: `act-${Date.now()}`,
+    type: 'citizen_approved',
+    description: `Sarpanch ${req.user!.name} added Panchayat Member "${newMember.name}".`,
+    actorRole: 'panchayat',
+    actorName: req.user!.name,
+    targetId: newMember.id,
+    panchayatId,
+    timestamp: now
+  });
+
+  const { password: _pw, ...safeMember } = newMember;
+  res.status(201).json({
+    success: true,
+    message: `Panchayat Member "${name}" added successfully. They can create and edit user forms.`,
+    member: safeMember
+  });
 });
 
 export default router;

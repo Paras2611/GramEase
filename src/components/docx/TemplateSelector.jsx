@@ -8,6 +8,7 @@ export default function TemplateSelector({
   onSelectBuiltIn,
   onUploadCustom,
   loading,
+  allowCustomUpload = true,
 }) {
   const fileInputRef = useRef(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -73,40 +74,42 @@ export default function TemplateSelector({
           );
         })}
 
-        {/* Custom .docx Upload Dropzone */}
-        <div
-          onDragOver={(e) => {
-            e.preventDefault();
-            setIsDragging(true);
-          }}
-          onDragLeave={() => setIsDragging(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setIsDragging(false);
-            handleFile(e.dataTransfer.files?.[0]);
-          }}
-          onClick={() => fileInputRef.current?.click()}
-          className={`cursor-pointer p-4 rounded-2xl border-2 border-dashed transition-all flex flex-col items-center justify-center text-center min-h-[140px] ${
-            isDragging
-              ? 'border-indigo-600 bg-indigo-50'
-              : customTemplateName
-              ? 'border-emerald-500 bg-emerald-50/40'
-              : 'border-slate-300 hover:border-indigo-400 bg-slate-50/60'
-          }`}
-        >
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".docx"
-            className="hidden"
-            onChange={(e) => handleFile(e.target.files?.[0])}
-          />
-          <UploadCloud className="w-7 h-7 text-indigo-600 mb-2" />
-          <p className="text-xs font-bold text-slate-800">Upload Custom .docx</p>
-          <p className="text-[11px] text-slate-500 mt-1">
-            Drag & drop or click to test any modified Word template
-          </p>
-        </div>
+        {/* Custom .docx Upload Dropzone (Admin & Sarpanch only) */}
+        {allowCustomUpload && (
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setIsDragging(true);
+            }}
+            onDragLeave={() => setIsDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setIsDragging(false);
+              handleFile(e.dataTransfer.files?.[0]);
+            }}
+            onClick={() => fileInputRef.current?.click()}
+            className={`cursor-pointer p-4 rounded-2xl border-2 border-dashed transition-all flex flex-col items-center justify-center text-center min-h-[140px] ${
+              isDragging
+                ? 'border-indigo-600 bg-indigo-50'
+                : customTemplateName
+                ? 'border-emerald-500 bg-emerald-50/40'
+                : 'border-slate-300 hover:border-indigo-400 bg-slate-50/60'
+            }`}
+          >
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".docx"
+              className="hidden"
+              onChange={(e) => handleFile(e.target.files?.[0])}
+            />
+            <UploadCloud className="w-7 h-7 text-indigo-600 mb-2" />
+            <p className="text-xs font-bold text-slate-800">Upload Custom .docx</p>
+            <p className="text-[11px] text-slate-500 mt-1">
+              Drag &amp; drop or click to test any modified Word template
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );

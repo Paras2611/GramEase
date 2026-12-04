@@ -55,9 +55,9 @@ export default function OfficialCertificateModal({ cert, onClose }: Props) {
           </div>
         </div>
 
-        {/* Scrollable Document Preview */}
-        <div className="flex-1 overflow-auto p-4 sm:p-8 flex justify-center">
-          <div ref={containerRef} className="shadow-xl bg-white h-fit">
+        {/* Scrollable Document Preview (left-aligned on mobile so horizontal scroll never clips left edge) */}
+        <div className="flex-1 overflow-auto p-3 sm:p-8 flex justify-start lg:justify-center">
+          <div ref={containerRef} className="shadow-xl bg-white h-fit shrink-0">
             <OfficialCertificateRenderer cert={cert} />
           </div>
         </div>

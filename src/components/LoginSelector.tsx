@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Building2, User, Shield, Landmark, ArrowRight, FileText } from 'lucide-react';
+import { Building2, User, Shield, Landmark, ArrowRight } from 'lucide-react';
 import LanguageSwitcher from './LanguageSwitcher';
 
 export default function LoginSelector() {
@@ -77,23 +77,6 @@ export default function LoginSelector() {
               </div>
             </div>
             <ArrowRight className="w-5 h-5 text-purple-400 group-hover:text-purple-700 group-hover:translate-x-1 transition-all shrink-0 ml-2" />
-          </Link>
-
-          {/* 4. Offline / Client-Side .docx Certificate Generator */}
-          <Link 
-            to="/docx-generator" 
-            className="group flex items-center justify-between p-5 rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50/50 border-2 border-emerald-100 hover:border-emerald-600 hover:shadow-md transition-all text-left"
-          >
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition-transform">
-                <FileText className="w-6 h-6" />
-              </div>
-              <div>
-                <h4 className="font-bold text-slate-900 text-base group-hover:text-emerald-700 transition-colors">Client-Side .docx Generator</h4>
-                <p className="text-xs text-slate-500 mt-0.5">Populate &amp; download all 7 official Word templates in-browser (No backend needed)</p>
-              </div>
-            </div>
-            <ArrowRight className="w-5 h-5 text-emerald-400 group-hover:text-emerald-700 group-hover:translate-x-1 transition-all shrink-0 ml-2" />
           </Link>
         </div>
 

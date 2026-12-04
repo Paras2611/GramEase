@@ -1,4 +1,5 @@
 export type UserRole = 'admin' | 'panchayat' | 'citizen';
+export type PanchayatSubRole = 'sarpanch' | 'member';
 export type ApprovalStatus = 'pending' | 'approved' | 'rejected';
 export type CertificateType = 
   | 'citizenship' 
@@ -21,6 +22,7 @@ export interface User {
   phone: string;
   status: ApprovalStatus;
   panchayatId?: string; // For citizens: chosen panchayat; for panchayat users: their panchayat
+  panchayatRole?: PanchayatSubRole; // For panchayat users: 'sarpanch' (can approve) or 'member' (can create/edit forms only)
   aadhaar?: string;
   address?: string;
   rejectionReason?: string;

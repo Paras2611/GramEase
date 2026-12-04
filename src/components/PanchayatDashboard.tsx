@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { 
   Landmark, Users, FileText, CheckCircle2, XCircle, Clock, 
   Download, Eye, PlusCircle, Search, UserCheck, AlertTriangle, 
-  Home, Baby, FileSpreadsheet, RefreshCw, Heart, Briefcase
+  Home, Baby, FileSpreadsheet, RefreshCw, Heart, Briefcase, Edit3, Shield
 } from 'lucide-react';
 import { api, getStoredUser } from '../utils/api';
 import { useToast } from './ToastContext';
@@ -14,8 +14,9 @@ export default function PanchayatDashboard() {
   const { t } = useTranslation();
   const { showToast } = useToast();
   const currentUser = getStoredUser();
+  const isSarpanch = (currentUser?.panchayatRole || 'sarpanch') === 'sarpanch';
 
-  const [activeTab, setActiveTab] = useState<'applications' | 'citizens' | 'certificates' | 'direct'>('applications');
+  const [activeTab, setActiveTab] = useState<'applications' | 'citizens' | 'certificates' | 'direct' | 'members'>('applications');
   const [loading, setLoading] = useState(true);
 
   // Data
@@ -23,12 +24,23 @@ export default function PanchayatDashboard() {
   const [citizens, setCitizens] = useState<any[]>([]);
   const [applications, setApplications] = useState<any[]>([]);
   const [certificates, setCertificates] = useState<any[]>([]);
+  const [members, setMembers] = useState<any[]>([]);
 
   // Modals & Action states
   const [selectedApp, setSelectedApp] = useState<any | null>(null);
+  const [editingApp, setEditingApp] = useState<any | null>(null);
+  const [editFormData, setEditFormData] = useState<Record<string, any>>({});
+  const [editRemarks, setEditRemarks] = useState('');
   const [previewCert, setPreviewCert] = useState<CertificateData | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
   const [isAddCitizenOpen, setIsAddCitizenOpen] = useState(false);
+  const [isAddMemberOpen, setIsAddMemberOpen] = useState(false);
+
+  // New Member Form State
+  const [newMName, setNewMName] = useState('');
+  const [newMEmail, setNewMEmail] = useState('');
+  const [newMPhone, setNewMPhone] = useState('');
+  const [newMPassword, setNewMPassword] = useState('member123');
 
   // New Citizen Form State
   const [newCName, setNewCName] = useState('');
@@ -50,11 +62,12 @@ export default function PanchayatDashboard() {
   const loadPanchayatData = async () => {
     try {
       setLoading(true);
-      const [dashRes, citRes, appRes, certRes] = await Promise.all([
+      const [dashRes, citRes, appRes, certRes, memRes] = await Promise.all([
         api.panchayat.getDashboard(),
         api.panchayat.getCitizens(),
         api.panchayat.getApplications(),
-        api.panchayat.getCertificates()
+        api.panchayat.getCertificates(),
+        api.panchayat.getMembers()
       ]);
 
       if (dashRes.success) setDashboardData(dashRes.data);
@@ -66,6 +79,7 @@ export default function PanchayatDashboard() {
       }
       if (appRes.success) setApplications(appRes.applications || []);
       if (certRes.success) setCertificates(certRes.certificates || []);
+      if (memRes.success) setMembers(memRes.members || []);
     } catch (err: any) {
       console.error('Failed to load Panchayat data:', err);
       showToast(err.message || 'Error loading Panchayat records', 'error');
@@ -183,7 +197,7 @@ export default function PanchayatDashboard() {
     }
   };
 
-  // Direct Certificate Allocation Submit
+  // Direct Certificate Allocation (Sarpanch) OR Form Creation (Panchayat Member)
   const handleDirectAllocateSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!directCitizenId) {
@@ -193,22 +207,96 @@ export default function PanchayatDashboard() {
 
     try {
       setActionLoading(true);
-      const res = await api.panchayat.allocateCertificateDirect({
-        citizenId: directCitizenId,
-        type: directType,
-        certificateData: directData,
-        remarks: directRemarks || 'Direct on-desk allocation by Gram Panchayat.'
-      });
+      if (isSarpanch) {
+        const res = await api.panchayat.allocateCertificateDirect({
+          citizenId: directCitizenId,
+          type: directType,
+          certificateData: directData,
+          remarks: directRemarks || 'Direct on-desk allocation by Sarpanch.'
+        });
 
+        if (res.success) {
+          showToast(`Certificate allocated! Certificate No: ${res.certificate?.certificateNumber}`, 'success');
+          setDirectData({});
+          setDirectRemarks('');
+          setActiveTab('certificates');
+          await loadPanchayatData();
+        }
+      } else {
+        const res = await api.panchayat.createApplication({
+          citizenId: directCitizenId,
+          type: directType,
+          data: directData,
+          remarks: directRemarks || `Prepared by ${currentUser?.name} — awaiting Sarpanch approval.`
+        });
+        if (res.success) {
+          showToast('Form created and sent to Sarpanch for approval!', 'success');
+          setDirectData({});
+          setDirectRemarks('');
+          setActiveTab('applications');
+          await loadPanchayatData();
+        }
+      }
+    } catch (err: any) {
+      showToast(err.message || 'Failed to submit form', 'error');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  // Open Edit Application Form Modal (Member & Sarpanch)
+  const handleOpenEditApp = (app: any) => {
+    setEditingApp(app);
+    setEditFormData({ ...(app.data || {}) });
+    setEditRemarks(app.remarks || '');
+  };
+
+  const handleSaveEditApp = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!editingApp) return;
+    try {
+      setActionLoading(true);
+      const res = await api.panchayat.updateApplication(editingApp.id, {
+        data: editFormData,
+        remarks: editRemarks
+      });
       if (res.success) {
-        showToast(`Certificate allocated! Certificate No: ${res.certificate?.certificateNumber}`, 'success');
-        setDirectData({});
-        setDirectRemarks('');
-        setActiveTab('certificates');
+        showToast(`Application ${editingApp.id} updated. Pending Sarpanch approval.`, 'success');
+        setEditingApp(null);
         await loadPanchayatData();
       }
     } catch (err: any) {
-      showToast(err.message || 'Failed to allocate certificate', 'error');
+      showToast(err.message || 'Failed to update application form', 'error');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  // Add Panchayat Member (Sarpanch Only)
+  const handleCreateMemberSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!newMName || !newMEmail) {
+      showToast('Member name and email are required', 'error');
+      return;
+    }
+    try {
+      setActionLoading(true);
+      const res = await api.panchayat.createMember({
+        name: newMName,
+        email: newMEmail,
+        phone: newMPhone,
+        password: newMPassword
+      });
+      if (res.success) {
+        showToast(res.message || 'Panchayat Member added!', 'success');
+        setIsAddMemberOpen(false);
+        setNewMName('');
+        setNewMEmail('');
+        setNewMPhone('');
+        await loadPanchayatData();
+      }
+    } catch (err: any) {
+      showToast(err.message || 'Failed to add Panchayat Member', 'error');
     } finally {
       setActionLoading(false);
     }
@@ -260,23 +348,28 @@ export default function PanchayatDashboard() {
       {/* Header Banner */}
       <div className="bg-gradient-to-r from-amber-900 via-orange-900 to-slate-900 text-white p-6 sm:p-8 rounded-[2rem] shadow-lg flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <div className="flex items-center gap-2 text-amber-300 text-xs font-bold uppercase tracking-wider mb-1">
+          <div className="flex flex-wrap items-center gap-2 text-amber-300 text-xs font-bold uppercase tracking-wider mb-1">
             <Landmark className="w-4 h-4 text-orange-400" />
-            Gram Panchayat Administration Portal
+            <span>Gram Panchayat Portal</span>
+            <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black ${
+              isSarpanch ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-amber-500/20 text-amber-200 border border-amber-400/40'
+            }`}>
+              {isSarpanch ? 'SARPANCH (APPROVAL AUTHORITY)' : 'PANCHAYAT MEMBER (FORM ENTRY ONLY)'}
+            </span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
+          <h2 className="text-xl sm:text-3xl font-black tracking-tight text-white">
             {pDetails.name || currentUser?.panchayatName || 'Gram Panchayat Bhavan'}
           </h2>
           <p className="text-xs sm:text-sm text-amber-200/90 mt-1">
-            District: {pDetails.district || currentUser?.panchayatDistrict || 'Pune'} &bull; Code: {pDetails.code || currentUser?.panchayatCode || 'GP'} &bull; Sarpanch: {pDetails.sarpanchName || 'Hon. Sarpanch'} &bull; Gram Sevak: {pDetails.gramSevakName || currentUser?.name}
+            District: {pDetails.district || currentUser?.panchayatDistrict || 'Pune'} &bull; Code: {pDetails.code || currentUser?.panchayatCode || 'GP'} &bull; Sarpanch: {pDetails.sarpanchName || 'Hon. Sarpanch'}
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full md:w-auto">
           <button
             onClick={loadPanchayatData}
             disabled={loading}
-            className="p-3 bg-white/10 hover:bg-white/20 rounded-xl text-white transition-all flex items-center gap-2 text-sm font-bold"
+            className="p-2.5 sm:p-3 bg-white/10 hover:bg-white/20 rounded-xl text-white transition-all flex items-center gap-2 text-xs sm:text-sm font-bold"
             title="Refresh Data"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -284,10 +377,10 @@ export default function PanchayatDashboard() {
           </button>
           <button
             onClick={() => setActiveTab('direct')}
-            className="px-4 py-3 bg-orange-500 hover:bg-orange-600 rounded-xl text-white font-bold text-sm shadow-md transition-all flex items-center gap-2"
+            className="px-4 py-2.5 sm:py-3 bg-orange-500 hover:bg-orange-600 rounded-xl text-white font-bold text-xs sm:text-sm shadow-md transition-all flex items-center gap-2"
           >
             <FileSpreadsheet className="w-4 h-4" />
-            Allocate Certificate
+            {isSarpanch ? 'Allocate Certificate' : 'Create User Form'}
           </button>
         </div>
       </div>
@@ -412,12 +505,22 @@ export default function PanchayatDashboard() {
 
         <button
           onClick={() => setActiveTab('direct')}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl transition-all ${
+          className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl transition-all text-xs sm:text-sm ${
             activeTab === 'direct' ? 'bg-orange-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
           }`}
         >
           <PlusCircle className="w-4 h-4" />
-          Direct Certificate Allocation
+          {isSarpanch ? 'Direct Certificate Allocation' : 'Create User Form'}
+        </button>
+
+        <button
+          onClick={() => setActiveTab('members')}
+          className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl transition-all text-xs sm:text-sm ${
+            activeTab === 'members' ? 'bg-orange-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+          }`}
+        >
+          <Shield className="w-4 h-4" />
+          Panchayat Members ({members.length})
         </button>
       </div>
 
@@ -505,7 +608,7 @@ export default function PanchayatDashboard() {
                         </span>
                       </td>
                       <td className="py-3 px-4 text-right">
-                        <div className="flex items-center justify-end gap-2">
+                        <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
                           <button
                             onClick={() => setSelectedApp(app)}
                             className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-600 text-xs font-bold flex items-center gap-1 border border-slate-200"
@@ -517,12 +620,29 @@ export default function PanchayatDashboard() {
 
                           {app.status === 'pending' && (
                             <button
+                              onClick={() => handleOpenEditApp(app)}
+                              className="p-1.5 hover:bg-amber-50 rounded-lg text-amber-700 text-xs font-bold flex items-center gap-1 border border-amber-200"
+                              title="Edit Form Data"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                              Edit Form
+                            </button>
+                          )}
+
+                          {app.status === 'pending' && isSarpanch && (
+                            <button
                               onClick={() => handleApproveAndAllocate(app)}
                               disabled={actionLoading}
-                              className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition-all shadow-sm"
+                              className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition-all shadow-sm"
                             >
-                              Allocate Cert
+                              Approve &amp; Allocate
                             </button>
+                          )}
+
+                          {app.status === 'pending' && !isSarpanch && (
+                            <span className="px-2 py-1 bg-slate-100 text-slate-500 text-[10px] font-bold rounded-lg">
+                              Sarpanch Approval Req.
+                            </span>
                           )}
                         </div>
                       </td>
@@ -580,22 +700,30 @@ export default function PanchayatDashboard() {
                     </div>
 
                     <div className="flex gap-2 mt-5 pt-3 border-t border-amber-200/60">
-                      <button
-                        onClick={() => handleApproveCitizen(c.id, c.name)}
-                        disabled={actionLoading}
-                        className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-3 rounded-xl text-xs transition-all flex items-center justify-center gap-1.5 shadow-sm"
-                      >
-                        <CheckCircle2 className="w-4 h-4" />
-                        Approve Citizen
-                      </button>
-                      <button
-                        onClick={() => handleRejectCitizen(c.id, c.name)}
-                        disabled={actionLoading}
-                        className="bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold py-2 px-3 rounded-xl text-xs transition-all flex items-center justify-center gap-1.5"
-                      >
-                        <XCircle className="w-4 h-4" />
-                        Reject
-                      </button>
+                      {isSarpanch ? (
+                        <>
+                          <button
+                            onClick={() => handleApproveCitizen(c.id, c.name)}
+                            disabled={actionLoading}
+                            className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-3 rounded-xl text-xs transition-all flex items-center justify-center gap-1.5 shadow-sm"
+                          >
+                            <CheckCircle2 className="w-4 h-4" />
+                            Approve Citizen
+                          </button>
+                          <button
+                            onClick={() => handleRejectCitizen(c.id, c.name)}
+                            disabled={actionLoading}
+                            className="bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold py-2 px-3 rounded-xl text-xs transition-all flex items-center justify-center gap-1.5"
+                          >
+                            <XCircle className="w-4 h-4" />
+                            Reject
+                          </button>
+                        </>
+                      ) : (
+                        <div className="w-full text-center py-2 px-3 rounded-xl bg-amber-100/80 text-amber-900 text-xs font-bold">
+                          Only Sarpanch can approve or reject citizen registrations
+                        </div>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -1046,9 +1174,75 @@ export default function PanchayatDashboard() {
               className="w-full bg-orange-600 hover:bg-orange-700 text-white p-3.5 rounded-xl font-bold transition-all shadow-md shadow-orange-600/30 flex items-center justify-center gap-2 disabled:opacity-50"
             >
               <CheckCircle2 className="w-4 h-4" />
-              {actionLoading ? 'Allocating Certificate...' : 'Allocate & Issue Official Certificate'}
+              {actionLoading
+                ? 'Submitting...'
+                : isSarpanch
+                  ? 'Allocate & Issue Official Certificate'
+                  : 'Create Form & Submit for Sarpanch Approval'}
             </button>
           </form>
+        </div>
+      )}
+
+      {/* ================= TAB 5: PANCHAYAT MEMBERS ================= */}
+      {activeTab === 'members' && (
+        <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+              <h3 className="font-bold text-lg text-slate-900">Gram Panchayat Officials &amp; Members</h3>
+              <p className="text-xs text-slate-500">
+                Panchayat Members can create &amp; edit citizen forms; only the Sarpanch can approve &amp; allocate certificates.
+              </p>
+            </div>
+            {isSarpanch && (
+              <button
+                onClick={() => setIsAddMemberOpen(true)}
+                className="px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm"
+              >
+                <PlusCircle className="w-4 h-4" />
+                Add Panchayat Member
+              </button>
+            )}
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 text-xs font-bold uppercase text-slate-400 tracking-wider">
+                  <th className="py-3 px-4">Name</th>
+                  <th className="py-3 px-4">Role / Authority</th>
+                  <th className="py-3 px-4">Email &amp; Phone</th>
+                  <th className="py-3 px-4">Permissions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {members.map((m) => {
+                  const sub = m.panchayatRole || 'sarpanch';
+                  return (
+                    <tr key={m.id} className="hover:bg-slate-50">
+                      <td className="py-3 px-4 font-bold text-slate-900">{m.name}</td>
+                      <td className="py-3 px-4">
+                        <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold uppercase ${
+                          sub === 'sarpanch' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                        }`}>
+                          {sub === 'sarpanch' ? 'Sarpanch' : 'Panchayat Member'}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-xs text-slate-600">
+                        <p>{m.email}</p>
+                        <p>{m.phone}</p>
+                      </td>
+                      <td className="py-3 px-4 text-xs text-slate-600">
+                        {sub === 'sarpanch'
+                          ? 'Full Access (Create, Edit, Approve & Allocate)'
+                          : 'Create & Edit User Forms Only (Cannot Approve)'}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
@@ -1118,7 +1312,7 @@ export default function PanchayatDashboard() {
                 Close
               </button>
 
-              {selectedApp.status === 'pending' && (
+              {selectedApp.status === 'pending' && isSarpanch && (
                 <>
                   <button
                     type="button"
@@ -1134,9 +1328,22 @@ export default function PanchayatDashboard() {
                     disabled={actionLoading}
                     className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs transition-all shadow-md shadow-emerald-600/30"
                   >
-                    Approve & Allocate Cert
+                    Approve &amp; Allocate Cert
                   </button>
                 </>
+              )}
+              {selectedApp.status === 'pending' && !isSarpanch && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const app = selectedApp;
+                    setSelectedApp(null);
+                    handleOpenEditApp(app);
+                  }}
+                  className="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 rounded-xl text-xs transition-all"
+                >
+                  Edit Form (Awaiting Sarpanch Approval)
+                </button>
               )}
             </div>
           </div>
@@ -1227,6 +1434,139 @@ export default function PanchayatDashboard() {
           </div>
         </div>
       )}
+      {/* ================= MODAL: EDIT APPLICATION FORM (MEMBER & SARPANCH) ================= */}
+      {editingApp && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-sm">
+          <div className="bg-white rounded-[2rem] p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
+            <h3 className="text-xl font-black text-slate-900 mb-1">Edit Citizen Form ({editingApp.id})</h3>
+            <p className="text-xs text-slate-500 mb-4">
+              Update particulars for {editingApp.applicantName}. Final approval remains with the Sarpanch.
+            </p>
+
+            <form onSubmit={handleSaveEditApp} className="space-y-3">
+              {Object.entries(editFormData).map(([key, val]) => {
+                if (typeof val === 'object') return null;
+                return (
+                  <div key={key}>
+                    <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                      {key.replace(/([A-Z])/g, ' $1')}
+                    </label>
+                    <input
+                      type="text"
+                      value={String(val ?? '')}
+                      onChange={(e) => setEditFormData({ ...editFormData, [key]: e.target.value })}
+                      className="w-full p-2.5 rounded-xl border border-slate-200 text-sm"
+                    />
+                  </div>
+                );
+              })}
+
+              <div>
+                <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Remarks / Verification Notes</label>
+                <input
+                  type="text"
+                  value={editRemarks}
+                  onChange={(e) => setEditRemarks(e.target.value)}
+                  className="w-full p-2.5 rounded-xl border border-slate-200 text-sm"
+                />
+              </div>
+
+              <div className="flex justify-end gap-3 pt-3">
+                <button
+                  type="button"
+                  onClick={() => setEditingApp(null)}
+                  className="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-600"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={actionLoading}
+                  className="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold"
+                >
+                  {actionLoading ? 'Saving...' : 'Save Form Changes'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ================= MODAL: ADD PANCHAYAT MEMBER (SARPANCH ONLY) ================= */}
+      {isAddMemberOpen && isSarpanch && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-sm">
+          <div className="bg-white rounded-[2rem] p-6 sm:p-8 max-w-md w-full shadow-2xl border border-slate-100">
+            <h3 className="text-xl font-black text-slate-900 mb-1">Add Panchayat Member</h3>
+            <p className="text-xs text-slate-500 mb-4">
+              Members can create &amp; edit citizen forms, but only you (Sarpanch) can approve them.
+            </p>
+
+            <form onSubmit={handleCreateMemberSubmit} className="space-y-3.5">
+              <div>
+                <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Member Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={newMName}
+                  onChange={(e) => setNewMName(e.target.value)}
+                  placeholder="Full Name"
+                  className="w-full p-3 rounded-xl border border-slate-200 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Email *</label>
+                <input
+                  type="email"
+                  required
+                  value={newMEmail}
+                  onChange={(e) => setNewMEmail(e.target.value)}
+                  placeholder="member@gramease.gov.in"
+                  className="w-full p-3 rounded-xl border border-slate-200 text-sm"
+                />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Phone</label>
+                  <input
+                    type="tel"
+                    value={newMPhone}
+                    onChange={(e) => setNewMPhone(e.target.value)}
+                    placeholder="+91 98XXXXXXXX"
+                    className="w-full p-3 rounded-xl border border-slate-200 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Password</label>
+                  <input
+                    type="password"
+                    value={newMPassword}
+                    onChange={(e) => setNewMPassword(e.target.value)}
+                    className="w-full p-3 rounded-xl border border-slate-200 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-3 pt-3">
+                <button
+                  type="button"
+                  onClick={() => setIsAddMemberOpen(false)}
+                  className="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-600"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={actionLoading}
+                  className="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold"
+                >
+                  {actionLoading ? 'Adding...' : 'Add Member'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
       {/* Official Certificate Preview & Print/PDF Modal */}
       <OfficialCertificateModal cert={previewCert} onClose={() => setPreviewCert(null)} />
     </div>

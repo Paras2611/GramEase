@@ -5,6 +5,27 @@
   --font-sans: "Inter", "Noto Sans Devanagari", system-ui, sans-serif;
 }
 
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Smooth horizontal scroll for wide tables & A4 previews on mobile */
+.overflow-x-auto,
+.overflow-auto {
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 640px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important; /* Prevents iOS Safari auto-zoom on input focus */
+  }
+}
+
 body.dark {
   background-color: #0f172a !important;
   color: #f1f5f9 !important;

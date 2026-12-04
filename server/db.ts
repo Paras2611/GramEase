@@ -30,6 +30,35 @@ export function loadDatabase(): DatabaseSchema {
     try {
       const data = fs.readFileSync(DB_FILE, 'utf-8');
       cache = JSON.parse(data) as DatabaseSchema;
+      // Ensure panchayatRole defaults & seed demo member if absent
+      let mutated = false;
+      for (const u of cache.users) {
+        if (u.role === 'panchayat' && !u.panchayatRole) {
+          u.panchayatRole = 'sarpanch';
+          mutated = true;
+        }
+      }
+      if (!cache.users.some(u => u.id === 'usr-panchayat-member-01') && cache.panchayats.some(p => p.id === 'panchayat-shivajinagar')) {
+        const now = new Date().toISOString();
+        const salt = bcrypt.genSaltSync(10);
+        cache.users.push({
+          id: 'usr-panchayat-member-01',
+          role: 'panchayat',
+          panchayatRole: 'member',
+          username: 'shivajinagar_member',
+          email: 'member1@gramease.gov.in',
+          password: bcrypt.hashSync('panchayat123', salt),
+          name: 'Suresh Kulkarni (Panchayat Member)',
+          phone: '+91 98231 99887',
+          status: 'approved',
+          panchayatId: 'panchayat-shivajinagar',
+          address: 'Ward 2, Shivaji Nagar Gram Panchayat',
+          createdAt: now,
+          updatedAt: now
+        });
+        mutated = true;
+      }
+      if (mutated) saveDatabase(cache);
       return cache;
     } catch (err) {
       console.error('[DB] Failed to read database file, initializing fresh:', err);
@@ -118,14 +147,15 @@ export function seedInitialData(db: DatabaseSchema): void {
     updatedAt: now
   };
 
-  // Panchayat User for Shivaji Nagar
+  // Panchayat Sarpanch User for Shivaji Nagar
   const panchayatUser1: User = {
     id: 'usr-panchayat-01',
     role: 'panchayat',
+    panchayatRole: 'sarpanch',
     username: 'shivajinagar_gp',
     email: 'panchayat1@gramease.gov.in',
     password: panchayatPasswordHash,
-    name: 'Ramesh Jadhav (Gram Sevak)',
+    name: 'Smt. Sunanda Deshmukh (Sarpanch)',
     phone: '+91 98231 45678',
     status: 'approved',
     panchayatId: panchayat1.id,
@@ -134,14 +164,32 @@ export function seedInitialData(db: DatabaseSchema): void {
     updatedAt: now
   };
 
+  // Panchayat Member User for Shivaji Nagar (can create/edit forms, cannot approve)
+  const panchayatMember1: User = {
+    id: 'usr-panchayat-member-01',
+    role: 'panchayat',
+    panchayatRole: 'member',
+    username: 'shivajinagar_member',
+    email: 'member1@gramease.gov.in',
+    password: panchayatPasswordHash,
+    name: 'Suresh Kulkarni (Panchayat Member)',
+    phone: '+91 98231 99887',
+    status: 'approved',
+    panchayatId: panchayat1.id,
+    address: 'Ward 2, Shivaji Nagar Gram Panchayat',
+    createdAt: now,
+    updatedAt: now
+  };
+
   // Panchayat User for Rampur (Pending)
   const panchayatUser2: User = {
     id: 'usr-panchayat-02',
     role: 'panchayat',
+    panchayatRole: 'sarpanch',
     username: 'rampur_gp',
     email: 'panchayat2@gramease.gov.in',
     password: panchayatPasswordHash,
-    name: 'Vikas Shinde (Gram Sevak)',
+    name: 'Balasaheb Patil (Sarpanch)',
     phone: '+91 98901 23456',
     status: 'pending',
     panchayatId: panchayat2.id,
@@ -340,7 +388,7 @@ export function seedInitialData(db: DatabaseSchema): void {
     }
   ];
 
-  db.users = [adminUser, panchayatUser1, panchayatUser2, citizen1, citizen2];
+  db.users = [adminUser, panchayatUser1, panchayatMember1, panchayatUser2, citizen1, citizen2];
   db.panchayats = [panchayat1, panchayat2];
   db.applications = [app1, app2, app3];
   db.certificates = [cert1];
@@ -364,6 +412,9 @@ export const db = {
   },
   getCitizensByPanchayat(panchayatId: string): User[] {
     return loadDatabase().users.filter(u => u.role === 'citizen' && u.panchayatId === panchayatId);
+  },
+  getMembersByPanchayat(panchayatId: string): User[] {
+    return loadDatabase().users.filter(u => u.role === 'panchayat' && u.panchayatId === panchayatId);
   },
   getAllCitizens(): User[] {
     return loadDatabase().users.filter(u => u.role === 'citizen');

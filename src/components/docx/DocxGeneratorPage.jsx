@@ -10,8 +10,13 @@ import {
   generateAndDownloadDocx,
   getSampleData,
 } from '../../services/docxService';
+import { getStoredUser } from '../../utils/api';
 
 export default function DocxGeneratorPage() {
+  const currentUser = getStoredUser();
+  const canUploadCustomTemplate =
+    currentUser?.role === 'admin' ||
+    (currentUser?.role === 'panchayat' && (currentUser?.panchayatRole || 'sarpanch') === 'sarpanch');
   const [selectedTemplate, setSelectedTemplate] = useState(BUILTIN_TEMPLATES[0]);
   const [customTemplateName, setCustomTemplateName] = useState('');
   const [templateBlob, setTemplateBlob] = useState(null);
@@ -238,6 +243,7 @@ export default function DocxGeneratorPage() {
         onSelectBuiltIn={handleSelectBuiltIn}
         onUploadCustom={handleUploadCustom}
         loading={loadingTemplate}
+        allowCustomUpload={canUploadCustomTemplate}
       />
 
       {/* Loading Indicator */}

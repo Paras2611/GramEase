@@ -146,6 +146,10 @@ export const api = {
     rejectCitizen: (id: string, reason?: string) => request(`/panchayat/citizens/${id}/reject`, { method: 'POST', body: JSON.stringify({ reason }) }),
     createCitizen: (body: any) => request('/panchayat/citizens', { method: 'POST', body: JSON.stringify(body) }),
     getApplications: () => request('/panchayat/applications'),
+    createApplication: (body: any) =>
+      request('/panchayat/applications', { method: 'POST', body: JSON.stringify(body) }),
+    updateApplication: (id: string, body: any) =>
+      request(`/panchayat/applications/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
     approveApplication: (id: string, remarks?: string, validUntil?: string) => 
       request(`/panchayat/applications/${id}/approve`, { method: 'POST', body: JSON.stringify({ remarks, validUntil }) }),
     rejectApplication: (id: string, reason?: string) => 
@@ -153,6 +157,9 @@ export const api = {
     allocateCertificateDirect: (body: any) => 
       request('/panchayat/allocate-certificate', { method: 'POST', body: JSON.stringify(body) }),
     getCertificates: () => request('/panchayat/certificates'),
+    getMembers: () => request('/panchayat/members'),
+    createMember: (body: any) =>
+      request('/panchayat/members', { method: 'POST', body: JSON.stringify(body) }),
   },
 
   // Citizen

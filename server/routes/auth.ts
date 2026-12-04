@@ -91,6 +91,7 @@ router.post('/register-panchayat', (req, res) => {
       phone: contactPhone || '',
       status: 'pending', // PENDING APPROVAL BY ADMIN
       panchayatId: panchayatId,
+      panchayatRole: 'sarpanch',
       address: officeAddress || '',
       createdAt: now,
       updatedAt: now
@@ -294,6 +295,7 @@ router.post('/login', (req, res) => {
         phone: user.phone,
         status: user.status,
         panchayatId: user.panchayatId,
+        panchayatRole: user.panchayatRole || (user.role === 'panchayat' ? 'sarpanch' : undefined),
         panchayatName: panchayat ? panchayat.name : undefined,
         panchayatDistrict: panchayat ? panchayat.district : undefined,
         panchayatCode: panchayat ? panchayat.code : undefined,
@@ -322,6 +324,7 @@ router.get('/me', authenticate, (req: AuthenticatedRequest, res: Response) => {
       phone: user.phone,
       status: user.status,
       panchayatId: user.panchayatId,
+      panchayatRole: user.panchayatRole || (user.role === 'panchayat' ? 'sarpanch' : undefined),
       panchayatName: panchayat ? panchayat.name : undefined,
       panchayatDistrict: panchayat ? panchayat.district : undefined,
       panchayatCode: panchayat ? panchayat.code : undefined,

@@ -81,16 +81,6 @@ export default function App() {
             <Route path="/login/citizen" element={<PageTransition><CitizenLogin onLogin={handleLogin} /></PageTransition>} />
             <Route path="/login/panchayat" element={<PageTransition><PanchayatLogin onLogin={handleLogin} /></PageTransition>} />
             <Route path="/login/admin" element={<PageTransition><AdminLogin onLogin={handleLogin} /></PageTransition>} />
-            <Route path="/docx-generator" element={
-              <PageTransition>
-                <div className="min-h-screen bg-slate-50 p-4 sm:p-8 max-w-7xl mx-auto space-y-6">
-                  <div className="flex items-center justify-between">
-                    <Link to="/" className="text-xs font-bold text-indigo-600 hover:underline">&larr; Back to Portal Selector</Link>
-                  </div>
-                  <DocxGeneratorPage />
-                </div>
-              </PageTransition>
-            } />
             <Route path="*" element={<PageTransition><LoginSelector /></PageTransition>} />
           </Routes>
         </AnimatePresence>
@@ -202,13 +192,15 @@ export default function App() {
                   </Link>
                 )}
 
-                <Link 
-                  to="/docx-generator" 
-                  className="p-3 rounded-2xl bg-indigo-50 text-indigo-900 font-bold text-xs flex items-center gap-2.5 hover:bg-indigo-100 transition-all"
-                >
-                  <FileText className="w-4 h-4 text-indigo-700" />
-                  .docx Certificate Generator
-                </Link>
+                {(userRole === 'admin' || userRole === 'panchayat') && (
+                  <Link 
+                    to="/docx-generator" 
+                    className="p-3 rounded-2xl bg-indigo-50 text-indigo-900 font-bold text-xs flex items-center gap-2.5 hover:bg-indigo-100 transition-all"
+                  >
+                    <FileText className="w-4 h-4 text-indigo-700" />
+                    .docx Certificate Generator
+                  </Link>
+                )}
 
                 <Link 
                   to="/schemes" 
@@ -251,7 +243,7 @@ export default function App() {
             </aside>
 
             {/* Main Content Area */}
-            <section className="flex-1 flex flex-col gap-6 overflow-hidden">
+            <section className="flex-1 min-w-0 flex flex-col gap-5 sm:gap-6">
               <Breadcrumbs />
               <AnimatePresence mode="wait">
                 {/* @ts-expect-error React Router types don't include key but AnimatePresence needs it */}
@@ -266,7 +258,24 @@ export default function App() {
                   <Route path="/admin-dashboard" element={<PageTransition><AdminDashboard /></PageTransition>} />
                   <Route path="/panchayat-dashboard" element={<PageTransition><PanchayatDashboard /></PageTransition>} />
                   <Route path="/citizen-dashboard" element={<PageTransition><CitizenDashboard isLoading={isLoading} /></PageTransition>} />
-                  <Route path="/docx-generator" element={<PageTransition><DocxGeneratorPage /></PageTransition>} />
+                  <Route path="/docx-generator" element={
+                    <PageTransition>
+                      {(userRole === 'admin' || userRole === 'panchayat') ? (
+                        <DocxGeneratorPage />
+                      ) : (
+                        <div className="bg-white p-8 rounded-3xl border border-rose-200 text-center space-y-3 shadow-sm">
+                          <Shield className="w-10 h-10 text-rose-600 mx-auto" />
+                          <h3 className="text-lg font-black text-slate-900">Access Restricted</h3>
+                          <p className="text-sm text-slate-600 max-w-md mx-auto">
+                            Certificate template editing and the .docx Generator are restricted to Gram Panchayat officials and Administrators only.
+                          </p>
+                          <Link to="/" className="inline-block px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-xs font-bold">
+                            Return to Citizen Dashboard
+                          </Link>
+                        </div>
+                      )}
+                    </PageTransition>
+                  } />
                   <Route path="/profile" element={<PageTransition><ProfileSettingsPage /></PageTransition>} />
                   <Route path="/schemes" element={<PageTransition><GovernmentSchemesPage /></PageTransition>} />
                   <Route path="/payment-history" element={<PageTransition><PaymentHistoryPage /></PageTransition>} />
