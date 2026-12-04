@@ -234,7 +234,16 @@ async function prepareTemplateData(formData, schema) {
   return result;
 }
 
-export async function generateAndDownloadDocx(templateBlob, formData, schema, certificateType) {
+export function getPanchayatInitials(panchayatName) {
+  const words = String(panchayatName || 'GP')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (words.length === 0) return 'GP';
+  return words.map((w) => w[0].toUpperCase()).join('');
+}
+
+export async function generateAndDownloadDocx(templateBlob, formData, schema, certificateType, panchayatInitials = '') {
   const handler = new TemplateHandler();
   const data = await prepareTemplateData(formData, schema);
   const outputBlob = await handler.process(templateBlob, data);
@@ -245,10 +254,12 @@ export async function generateAndDownloadDocx(templateBlob, formData, schema, ce
     formData.properties?.[0]?.ownerName ||
     'Citizen';
 
+  const safeInitials = String(panchayatInitials || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
   const safeType = String(certificateType || 'Certificate').replace(/[^a-zA-Z0-9_-]/g, '_');
   const safeApplicant = String(applicantRaw).trim().replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_\u0900-\u097F-]/g, '') || 'Document';
   const today = new Date().toISOString().split('T')[0];
-  const fileName = `${safeType}_${safeApplicant}_${today}.docx`;
+  const prefix = safeInitials ? `${safeInitials}_` : '';
+  const fileName = `${prefix}${safeType}_${safeApplicant}_${today}.docx`;
 
   const url = URL.createObjectURL(outputBlob);
   const link = document.createElement('a');

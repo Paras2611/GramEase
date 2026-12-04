@@ -48,7 +48,16 @@ function getCertificateTitle(type: CertificateType): string {
   }
 }
 
-function generateCertificateNumber(type: CertificateType, panchayatCode: string): string {
+function getPanchayatInitials(panchayatName: string): string {
+  const words = (panchayatName || 'GP')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (words.length === 0) return 'GP';
+  return words.map(w => w[0].toUpperCase()).join('');
+}
+
+function generateCertificateNumber(type: CertificateType, panchayatName: string): string {
   const prefixMap: Record<CertificateType, string> = {
     citizenship: 'RES',
     house_ownership: 'NAM8',
@@ -60,10 +69,11 @@ function generateCertificateNumber(type: CertificateType, panchayatCode: string)
     income: 'INC',
     caste: 'CST'
   };
+  const initials = getPanchayatInitials(panchayatName);
   const typeCode = prefixMap[type] || 'GEN';
   const year = new Date().getFullYear();
   const randomSuffix = Math.floor(100000 + Math.random() * 900000);
-  return `${panchayatCode}-${typeCode}-${year}-${randomSuffix}`;
+  return `${initials}-${typeCode}-${year}-${randomSuffix}`;
 }
 
 function buildIssuedCertificate(params: {
@@ -78,10 +88,11 @@ function buildIssuedCertificate(params: {
 }): IssuedCertificate {
   const { type, panchayat, citizenId, citizenName, certificateData, signatoryFallback, applicationId, validUntil } = params;
   const now = new Date().toISOString();
-  const certId = `CERT-${type.toUpperCase()}-${Date.now().toString().slice(-6)}`;
-  const certNumber = generateCertificateNumber(type, panchayat.code || 'GP');
+  const initials = getPanchayatInitials(panchayat.name);
+  const certId = `CERT-${initials}-${type.toUpperCase()}-${Date.now().toString().slice(-6)}`;
+  const certNumber = generateCertificateNumber(type, panchayat.name);
   const dispatchNo = `${Math.floor(100000000000 + Math.random() * 900000000000)}`;
-  const verificationCode = `VRF-${type.slice(0, 3).toUpperCase()}-${Math.floor(1000 + Math.random() * 9000)}-${Date.now().toString().slice(-4)}`;
+  const verificationCode = `${initials}-VRF-${type.slice(0, 3).toUpperCase()}-${Math.floor(1000 + Math.random() * 9000)}-${Date.now().toString().slice(-4)}`;
 
   const isSarpanchSigned = type === 'citizenship' || type === 'business';
   const signatoryName = isSarpanchSigned
@@ -371,6 +382,12 @@ router.put('/applications/:id', (req: AuthenticatedRequest, res: Response) => {
     return;
   }
 
+  const appCitizen = db.findUserById(app.citizenId);
+  if (!appCitizen || appCitizen.panchayatId !== panchayatId) {
+    res.status(403).json({ success: false, message: 'This citizen belongs to another Gram Panchayat.' });
+    return;
+  }
+
   if (app.status !== 'pending') {
     res.status(400).json({ success: false, message: 'Only pending applications can be edited.' });
     return;
@@ -402,6 +419,17 @@ router.post('/applications/:id/approve', requireSarpanch, (req: AuthenticatedReq
 
   if (app.panchayatId !== panchayatId) {
     res.status(403).json({ success: false, message: 'This application does not belong to your Gram Panchayat.' });
+    return;
+  }
+
+  const citizen = db.findUserById(app.citizenId);
+  if (!citizen || citizen.panchayatId !== panchayatId) {
+    res.status(403).json({ success: false, message: 'Cross-village approval blocked: This citizen belongs to another Gram Panchayat.' });
+    return;
+  }
+
+  if (app.status !== 'pending') {
+    res.status(400).json({ success: false, message: `Application ${id} is already ${app.status}.` });
     return;
   }
 

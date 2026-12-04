@@ -8,6 +8,7 @@ import {
   fetchBuiltInTemplate,
   parseTemplateSchema,
   generateAndDownloadDocx,
+  getPanchayatInitials,
   getSampleData,
 } from '../../services/docxService';
 import { getStoredUser } from '../../utils/api';
@@ -15,6 +16,12 @@ import { compressImageToMaxSize } from '../../utils/imageCompression';
 
 export default function DocxGeneratorPage() {
   const currentUser = getStoredUser();
+  const panchayatInitials = currentUser?.panchayatName
+    ? getPanchayatInitials(currentUser.panchayatName)
+    : 'BGP';
+  const ownVillageName = currentUser?.panchayatName
+    ? currentUser.panchayatName.replace(/Gram Panchayat/i, '').trim()
+    : 'Borgaon';
   const canUploadCustomTemplate =
     currentUser?.role === 'admin' ||
     (currentUser?.role === 'panchayat' && (currentUser?.panchayatRole || 'sarpanch') === 'sarpanch');
@@ -24,6 +31,8 @@ export default function DocxGeneratorPage() {
   const [schema, setSchema] = useState(null);
   const [formData, setFormData] = useState({
     issueDate: new Date().toISOString().split('T')[0],
+    village: ownVillageName,
+    district: currentUser?.panchayatDistrict || 'Sangli',
   });
   const [loadingTemplate, setLoadingTemplate] = useState(false);
   const [generating, setGenerating] = useState(false);
@@ -180,7 +189,7 @@ export default function DocxGeneratorPage() {
       const certTypeLabel = customTemplateName
         ? customTemplateName.replace(/\.docx$/i, '')
         : selectedTemplate.title;
-      const fileName = await generateAndDownloadDocx(templateBlob, formData, schema, certTypeLabel);
+      const fileName = await generateAndDownloadDocx(templateBlob, formData, schema, certTypeLabel, panchayatInitials);
       setStatus({
         type: 'success',
         message: `Generated and downloaded "${fileName}" cleanly in your browser!`,

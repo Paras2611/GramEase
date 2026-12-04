@@ -5,13 +5,13 @@
       "role": "admin",
       "username": "admin",
       "email": "admin@gramease.gov.in",
-      "password": "$2b$10$uQoIhJdHqbRcv8ZcvMi4Y.SC6CWj.8N6AxGPOO8PaaXHAvzhU8FzO",
+      "password": "$2b$10$dLiptgtSXlArWtjH7RtXxOko7AsQ4RvbchsmOLd4dd9tmzAMIGzOm",
       "name": "Chief Administrative Officer",
       "phone": "+91 99220 01100",
       "status": "approved",
       "address": "Zilla Parishad Headquarters, Pune",
-      "createdAt": "2026-12-04T05:59:32.905Z",
-      "updatedAt": "2026-12-04T05:59:32.905Z"
+      "createdAt": "2026-12-04T06:08:51.414Z",
+      "updatedAt": "2026-12-04T06:08:51.414Z"
     },
     {
       "id": "usr-panchayat-01",
@@ -19,14 +19,14 @@
       "panchayatRole": "sarpanch",
       "username": "borgaon_gp",
       "email": "panchayat1@gramease.gov.in",
-      "password": "$2b$10$uQoIhJdHqbRcv8ZcvMi4Y.YPM6R94yuvKT/IE5i2h1G2HeoLC8Jyi",
+      "password": "$2b$10$dLiptgtSXlArWtjH7RtXxOuDZimWAh2QoQKYxIg5Bf8ZruaeHLNFe",
       "name": "Smt. Sunanda Deshmukh (Sarpanch)",
       "phone": "+91 98231 45678",
       "status": "approved",
       "panchayatId": "panchayat-borgaon",
       "address": "Borgaon Gram Panchayat Office",
-      "createdAt": "2026-12-04T05:59:32.905Z",
-      "updatedAt": "2026-12-04T05:59:32.905Z"
+      "createdAt": "2026-12-04T06:08:51.414Z",
+      "updatedAt": "2026-12-04T06:08:51.414Z"
     },
     {
       "id": "usr-panchayat-member-01",
@@ -34,14 +34,14 @@
       "panchayatRole": "member",
       "username": "borgaon_member",
       "email": "member1@gramease.gov.in",
-      "password": "$2b$10$uQoIhJdHqbRcv8ZcvMi4Y.YPM6R94yuvKT/IE5i2h1G2HeoLC8Jyi",
+      "password": "$2b$10$dLiptgtSXlArWtjH7RtXxOuDZimWAh2QoQKYxIg5Bf8ZruaeHLNFe",
       "name": "Suresh Kulkarni (Panchayat Member)",
       "phone": "+91 98231 99887",
       "status": "approved",
       "panchayatId": "panchayat-borgaon",
       "address": "Ward 2, Borgaon Gram Panchayat",
-      "createdAt": "2026-12-04T05:59:32.905Z",
-      "updatedAt": "2026-12-04T05:59:32.905Z"
+      "createdAt": "2026-12-04T06:08:51.414Z",
+      "updatedAt": "2026-12-04T06:08:51.414Z"
     },
     {
       "id": "usr-panchayat-02",
@@ -49,44 +49,44 @@
       "panchayatRole": "sarpanch",
       "username": "rampur_gp",
       "email": "panchayat2@gramease.gov.in",
-      "password": "$2b$10$uQoIhJdHqbRcv8ZcvMi4Y.YPM6R94yuvKT/IE5i2h1G2HeoLC8Jyi",
+      "password": "$2b$10$dLiptgtSXlArWtjH7RtXxOuDZimWAh2QoQKYxIg5Bf8ZruaeHLNFe",
       "name": "Balasaheb Patil (Sarpanch)",
       "phone": "+91 98901 23456",
       "status": "pending",
       "panchayatId": "panchayat-rampur",
       "address": "Rampur Gram Panchayat Office",
-      "createdAt": "2026-12-04T05:59:32.905Z",
-      "updatedAt": "2026-12-04T05:59:32.905Z"
+      "createdAt": "2026-12-04T06:08:51.414Z",
+      "updatedAt": "2026-12-04T06:08:51.414Z"
     },
     {
       "id": "usr-citizen-01",
       "role": "citizen",
       "username": "rahul_gaikwad",
       "email": "rahul@gmail.com",
-      "password": "$2b$10$uQoIhJdHqbRcv8ZcvMi4Y.flHoP3GIRiLoU6ucIoHww5O0tp.5bNu",
+      "password": "$2b$10$dLiptgtSXlArWtjH7RtXxOq0sIOMdyRAs0W1qV0m.chUPVZl1a.uy",
       "name": "Rahul Gaikwad",
       "phone": "+91 98765 43210",
       "status": "approved",
       "panchayatId": "panchayat-borgaon",
       "aadhaar": "4532 8901 7654",
       "address": "House No. 42, Borgaon Ward 2, Tal. Walwa, Sangli",
-      "createdAt": "2026-12-04T05:59:32.905Z",
-      "updatedAt": "2026-12-04T05:59:32.905Z"
+      "createdAt": "2026-12-04T06:08:51.414Z",
+      "updatedAt": "2026-12-04T06:08:51.414Z"
     },
     {
       "id": "usr-citizen-02",
       "role": "citizen",
       "username": "sunita_patil",
       "email": "sunita@gmail.com",
-      "password": "$2b$10$uQoIhJdHqbRcv8ZcvMi4Y.flHoP3GIRiLoU6ucIoHww5O0tp.5bNu",
+      "password": "$2b$10$dLiptgtSXlArWtjH7RtXxOq0sIOMdyRAs0W1qV0m.chUPVZl1a.uy",
       "name": "Sunita Patil",
       "phone": "+91 98221 67890",
       "status": "pending",
       "panchayatId": "panchayat-borgaon",
       "aadhaar": "6789 1234 9876",
       "address": "Gat No. 104, Green Field Road, Borgaon",
-      "createdAt": "2026-12-04T05:59:32.905Z",
-      "updatedAt": "2026-12-04T05:59:32.905Z"
+      "createdAt": "2026-12-04T06:08:51.414Z",
+      "updatedAt": "2026-12-04T06:08:51.414Z"
     }
   ],
   "panchayats": [
@@ -104,9 +104,9 @@
       "contactEmail": "panchayat1@gramease.gov.in",
       "officeAddress": "Main Gram Panchayat Bhavan, Borgaon",
       "status": "approved",
-      "approvedAt": "2026-12-04T05:59:32.905Z",
-      "createdAt": "2026-12-04T05:59:32.905Z",
-      "updatedAt": "2026-12-04T05:59:32.905Z"
+      "approvedAt": "2026-12-04T06:08:51.414Z",
+      "createdAt": "2026-12-04T06:08:51.414Z",
+      "updatedAt": "2026-12-04T06:08:51.414Z"
     },
     {
       "id": "panchayat-shirpur",
@@ -122,9 +122,9 @@
       "officeAddress": "Main Gram Panchayat Bhavan, Shirpur",
       "state": "Maharashtra",
       "status": "approved",
-      "approvedAt": "2026-12-04T05:59:32.905Z",
-      "createdAt": "2026-12-04T05:59:32.905Z",
-      "updatedAt": "2026-12-04T05:59:32.905Z"
+      "approvedAt": "2026-12-04T06:08:51.414Z",
+      "createdAt": "2026-12-04T06:08:51.414Z",
+      "updatedAt": "2026-12-04T06:08:51.414Z"
     },
     {
       "id": "panchayat-khedgaon",
@@ -140,9 +140,9 @@
       "officeAddress": "Near Bazar Peth, Khedgaon",
       "state": "Maharashtra",
       "status": "approved",
-      "approvedAt": "2026-12-04T05:59:32.905Z",
-      "createdAt": "2026-12-04T05:59:32.905Z",
-      "updatedAt": "2026-12-04T05:59:32.905Z"
+      "approvedAt": "2026-12-04T06:08:51.414Z",
+      "createdAt": "2026-12-04T06:08:51.414Z",
+      "updatedAt": "2026-12-04T06:08:51.414Z"
     },
     {
       "id": "panchayat-pimpalgaon",
@@ -158,9 +158,9 @@
       "officeAddress": "Gram Panchayat Karyalaya, Pimpalgaon",
       "state": "Maharashtra",
       "status": "approved",
-      "approvedAt": "2026-12-04T05:59:32.905Z",
-      "createdAt": "2026-12-04T05:59:32.905Z",
-      "updatedAt": "2026-12-04T05:59:32.905Z"
+      "approvedAt": "2026-12-04T06:08:51.414Z",
+      "createdAt": "2026-12-04T06:08:51.414Z",
+      "updatedAt": "2026-12-04T06:08:51.414Z"
     },
     {
       "id": "panchayat-wadgaon",
@@ -176,9 +176,9 @@
       "officeAddress": "Main Road, Wadgaon",
       "state": "Maharashtra",
       "status": "approved",
-      "approvedAt": "2026-12-04T05:59:32.905Z",
-      "createdAt": "2026-12-04T05:59:32.905Z",
-      "updatedAt": "2026-12-04T05:59:32.905Z"
+      "approvedAt": "2026-12-04T06:08:51.414Z",
+      "createdAt": "2026-12-04T06:08:51.414Z",
+      "updatedAt": "2026-12-04T06:08:51.414Z"
     },
     {
       "id": "panchayat-akluj",
@@ -194,9 +194,9 @@
       "officeAddress": "Station Road, Akluj",
       "state": "Maharashtra",
       "status": "approved",
-      "approvedAt": "2026-12-04T05:59:32.905Z",
-      "createdAt": "2026-12-04T05:59:32.905Z",
-      "updatedAt": "2026-12-04T05:59:32.905Z"
+      "approvedAt": "2026-12-04T06:08:51.414Z",
+      "createdAt": "2026-12-04T06:08:51.414Z",
+      "updatedAt": "2026-12-04T06:08:51.414Z"
     },
     {
       "id": "panchayat-kankavli",
@@ -212,9 +212,9 @@
       "officeAddress": "Tilak Chowk, Kankavli",
       "state": "Maharashtra",
       "status": "approved",
-      "approvedAt": "2026-12-04T05:59:32.905Z",
-      "createdAt": "2026-12-04T05:59:32.905Z",
-      "updatedAt": "2026-12-04T05:59:32.905Z"
+      "approvedAt": "2026-12-04T06:08:51.414Z",
+      "createdAt": "2026-12-04T06:08:51.414Z",
+      "updatedAt": "2026-12-04T06:08:51.414Z"
     },
     {
       "id": "panchayat-ralegansiddhi",
@@ -230,9 +230,9 @@
       "officeAddress": "Gram Sabhagruha, Ralegan Siddhi",
       "state": "Maharashtra",
       "status": "approved",
-      "approvedAt": "2026-12-04T05:59:32.905Z",
-      "createdAt": "2026-12-04T05:59:32.905Z",
-      "updatedAt": "2026-12-04T05:59:32.905Z"
+      "approvedAt": "2026-12-04T06:08:51.414Z",
+      "createdAt": "2026-12-04T06:08:51.414Z",
+      "updatedAt": "2026-12-04T06:08:51.414Z"
     },
     {
       "id": "panchayat-hiwarebazar",
@@ -248,9 +248,9 @@
       "officeAddress": "Adarsh Gaon Bhavan, Hiware Bazar",
       "state": "Maharashtra",
       "status": "approved",
-      "approvedAt": "2026-12-04T05:59:32.905Z",
-      "createdAt": "2026-12-04T05:59:32.905Z",
-      "updatedAt": "2026-12-04T05:59:32.905Z"
+      "approvedAt": "2026-12-04T06:08:51.414Z",
+      "createdAt": "2026-12-04T06:08:51.414Z",
+      "updatedAt": "2026-12-04T06:08:51.414Z"
     },
     {
       "id": "panchayat-mendhalekha",
@@ -266,9 +266,9 @@
       "officeAddress": "Gram Sabha Office, Mendha Lekha",
       "state": "Maharashtra",
       "status": "approved",
-      "approvedAt": "2026-12-04T05:59:32.905Z",
-      "createdAt": "2026-12-04T05:59:32.905Z",
-      "updatedAt": "2026-12-04T05:59:32.905Z"
+      "approvedAt": "2026-12-04T06:08:51.414Z",
+      "createdAt": "2026-12-04T06:08:51.414Z",
+      "updatedAt": "2026-12-04T06:08:51.414Z"
     },
     {
       "id": "panchayat-rampur",
@@ -284,8 +284,8 @@
       "contactEmail": "panchayat2@gramease.gov.in",
       "officeAddress": "Near Primary Health Centre, Rampur",
       "status": "pending",
-      "createdAt": "2026-12-04T05:59:32.905Z",
-      "updatedAt": "2026-12-04T05:59:32.905Z"
+      "createdAt": "2026-12-04T06:08:51.414Z",
+      "updatedAt": "2026-12-04T06:08:51.414Z"
     }
   ],
   "applications": [
@@ -321,9 +321,9 @@
         }
       ],
       "reviewedBy": "usr-panchayat-01",
-      "reviewedAt": "2026-12-04T05:59:32.905Z",
+      "reviewedAt": "2026-12-04T06:08:51.414Z",
       "remarks": "Verified resident of Borgaon for over 25 years.",
-      "appliedAt": "2026-11-29T05:59:33.421Z"
+      "appliedAt": "2026-11-29T06:08:51.864Z"
     },
     {
       "id": "APP-2026-0002",
@@ -359,7 +359,7 @@
           "type": "application/pdf"
         }
       ],
-      "appliedAt": "2026-12-02T05:59:33.421Z"
+      "appliedAt": "2026-12-02T06:08:51.864Z"
     },
     {
       "id": "APP-2026-0003",
@@ -389,13 +389,13 @@
           "type": "application/pdf"
         }
       ],
-      "appliedAt": "2026-12-03T05:59:33.421Z"
+      "appliedAt": "2026-12-03T06:08:51.864Z"
     }
   ],
   "certificates": [
     {
       "id": "CERT-CIT-2026-0001",
-      "certificateNumber": "GP-CIT-2026-0042",
+      "certificateNumber": "BGP-CIT-2026-0042",
       "applicationId": "APP-2026-0001",
       "type": "citizenship",
       "title": "Certificate of Citizenship & Gram Domicile",
@@ -410,7 +410,7 @@
       "validUntil": "Lifetime / Permanent",
       "signatoryName": "Shri. Ramesh Jadhav",
       "signatoryDesignation": "Gram Sevak / Executive Officer",
-      "verificationCode": "VRF-CIT-8842-X9K",
+      "verificationCode": "BGP-VRF-CIT-8842-X9K",
       "certificateData": {
         "fullName": "Rahul Gaikwad",
         "fatherOrSpouseName": "Suresh Gaikwad",
@@ -423,7 +423,7 @@
         "purpose": "Government Job Application & Domicile Proof"
       },
       "status": "active",
-      "createdAt": "2026-12-04T05:59:32.905Z"
+      "createdAt": "2026-12-04T06:08:51.414Z"
     }
   ],
   "activities": [
@@ -435,7 +435,7 @@
       "actorName": "Chief Administrative Officer",
       "targetId": "panchayat-borgaon",
       "panchayatId": "panchayat-borgaon",
-      "timestamp": "2026-11-24T05:59:33.421Z"
+      "timestamp": "2026-11-24T06:08:51.864Z"
     },
     {
       "id": "act-002",
@@ -445,7 +445,7 @@
       "actorName": "Rampur Gram Panchayat",
       "targetId": "panchayat-rampur",
       "panchayatId": "panchayat-rampur",
-      "timestamp": "2026-12-01T05:59:33.421Z"
+      "timestamp": "2026-12-01T06:08:51.864Z"
     },
     {
       "id": "act-003",
@@ -455,7 +455,7 @@
       "actorName": "Sunita Patil",
       "targetId": "usr-citizen-02",
       "panchayatId": "panchayat-borgaon",
-      "timestamp": "2026-12-02T05:59:33.421Z"
+      "timestamp": "2026-12-02T06:08:51.864Z"
     },
     {
       "id": "act-004",
@@ -465,7 +465,7 @@
       "actorName": "Shri. Ramesh Jadhav",
       "targetId": "CERT-CIT-2026-0001",
       "panchayatId": "panchayat-borgaon",
-      "timestamp": "2026-12-03T05:59:33.421Z"
+      "timestamp": "2026-12-03T06:08:51.864Z"
     }
   ]
 }

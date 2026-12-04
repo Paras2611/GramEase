@@ -101,6 +101,14 @@ export function loadDatabase(): DatabaseSchema {
           cert.district = 'Sangli';
           mutated = true;
         }
+        if (cert.certificateNumber === 'GP-CIT-2026-0042') {
+          cert.certificateNumber = 'BGP-CIT-2026-0042';
+          mutated = true;
+        }
+        if (cert.verificationCode === 'VRF-CIT-8842-X9K') {
+          cert.verificationCode = 'BGP-VRF-CIT-8842-X9K';
+          mutated = true;
+        }
       }
       // Ensure 10 approved villages exist
       const nowIso = new Date().toISOString();
@@ -318,7 +326,7 @@ export function seedInitialData(db: DatabaseSchema): void {
 
   const cert1: IssuedCertificate = {
     id: 'CERT-CIT-2026-0001',
-    certificateNumber: 'GP-CIT-2026-0042',
+    certificateNumber: 'BGP-CIT-2026-0042',
     applicationId: app1.id,
     type: 'citizenship',
     title: 'Certificate of Citizenship & Gram Domicile',
@@ -333,7 +341,7 @@ export function seedInitialData(db: DatabaseSchema): void {
     validUntil: 'Lifetime / Permanent',
     signatoryName: panchayat1.gramSevakName,
     signatoryDesignation: 'Gram Sevak / Executive Officer',
-    verificationCode: 'VRF-CIT-8842-X9K',
+    verificationCode: 'BGP-VRF-CIT-8842-X9K',
     certificateData: app1.data,
     status: 'active',
     createdAt: now
