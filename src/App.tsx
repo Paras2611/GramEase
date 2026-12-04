@@ -290,16 +290,22 @@ export default function App() {
 
           {/* Footer Bar */}
           <footer className="bg-white border-t border-slate-200 p-4 md:px-8 flex flex-col md:flex-row items-center justify-between text-slate-500 text-xs gap-4">
-            <p>&copy; {new Date().getFullYear()} GramEase &bull; Digital Gram Panchayat E-Governance System &bull; Render Cloud Compatible</p>
+            <p>&copy; {new Date().getFullYear()} {t('appTitle')} &bull; {t('poweredByFooter')}</p>
             <div className="flex flex-wrap justify-center gap-6">
-              <a href="#" className="flex items-center gap-1.5 hover:text-indigo-600">
-                <HelpCircle className="w-4 h-4" />
-                Help & Support
+              <a
+                href="mailto:support@gramease.gov.in?subject=GramEase%20Support%20Query"
+                className="flex items-center gap-1.5 hover:text-indigo-600 font-medium"
+              >
+                <HelpCircle className="w-4 h-4 text-indigo-600" />
+                {t('helpSupport')}
               </a>
-              <span className="flex items-center gap-1.5 text-slate-600 font-medium">
+              <a
+                href="tel:9764638036"
+                className="flex items-center gap-1.5 text-slate-700 hover:text-emerald-700 font-bold"
+              >
                 <Phone className="w-4 h-4 text-emerald-600" />
-                Toll Free: 1800-233-4567
-              </span>
+                9764638036
+              </a>
             </div>
           </footer>
         </div>

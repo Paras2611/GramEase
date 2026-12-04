@@ -1,11 +1,13 @@
+import { useState, useRef, type ChangeEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
-import { X, Upload } from 'lucide-react';
+import { X, Upload, CheckCircle2 } from 'lucide-react';
 import { useToast } from './ToastContext';
 import { addToQueue } from '../lib/offlineQueue';
 import { generateComplaintCopy } from '../utils/pdf';
+import { compressImageToMaxSize } from '../utils/imageCompression';
 
 const complaintSchema = z.object({
   title: z.string().min(1, 'Required'),
@@ -20,9 +22,30 @@ type ComplaintFormValues = z.infer<typeof complaintSchema>;
 export default function FileComplaintModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   const { showToast } = useToast();
-  const { register, handleSubmit, formState: { errors }, reset } = useForm<ComplaintFormValues>({
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [evidenceFile, setEvidenceFile] = useState<File | null>(null);
+  const [isCompressing, setIsCompressing] = useState(false);
+  const { register, handleSubmit, setValue, formState: { errors }, reset } = useForm<ComplaintFormValues>({
     resolver: zodResolver(complaintSchema),
   });
+
+  const handleEvidenceChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsCompressing(true);
+    try {
+      const processed = file.type.startsWith('image/')
+        ? await compressImageToMaxSize(file, 500 * 1024)
+        : file;
+      setEvidenceFile(processed);
+      setValue('evidence', processed);
+    } catch {
+      setEvidenceFile(file);
+      setValue('evidence', file);
+    } finally {
+      setIsCompressing(false);
+    }
+  };
 
   const onSubmit = async (data: ComplaintFormValues) => {
     if (navigator.onLine) {
@@ -35,6 +58,7 @@ export default function FileComplaintModal({ isOpen, onClose }: { isOpen: boolea
       showToast('Saved offline. Will sync when connection is restored.', 'info');
       generateComplaintCopy(data);
     }
+    setEvidenceFile(null);
     reset();
     onClose();
   };
@@ -82,10 +106,31 @@ export default function FileComplaintModal({ isOpen, onClose }: { isOpen: boolea
 
           <div>
             <label className="block text-sm font-bold">{t('evidence')}</label>
-            <div className="border-2 border-dashed border-slate-200 rounded-xl p-6 flex flex-col items-center justify-center text-slate-400">
-                <Upload className="w-8 h-8 mb-2" />
-                <span className="text-sm">Click to upload or drag and drop</span>
-                <input type="file" {...register('evidence')} className="hidden" />
+            <div
+              onClick={() => fileInputRef.current?.click()}
+              className="border-2 border-dashed border-slate-200 hover:border-indigo-400 rounded-xl p-6 flex flex-col items-center justify-center text-slate-400 cursor-pointer transition-colors"
+            >
+              {isCompressing ? (
+                <span className="text-sm font-semibold text-indigo-600">Optimizing image (&le; 500 KB)...</span>
+              ) : evidenceFile ? (
+                <div className="flex items-center gap-2 text-emerald-700 font-semibold text-sm">
+                  <CheckCircle2 className="w-5 h-5 shrink-0" />
+                  <span className="truncate max-w-[240px]">{evidenceFile.name}</span>
+                  <span className="text-xs text-slate-500">({Math.round(evidenceFile.size / 1024)} KB)</span>
+                </div>
+              ) : (
+                <>
+                  <Upload className="w-8 h-8 mb-2" />
+                  <span className="text-sm">Click to upload photo (auto-compressed &le; 500 KB)</span>
+                </>
+              )}
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/png, image/jpeg, image/webp"
+                onChange={handleEvidenceChange}
+                className="hidden"
+              />
             </div>
           </div>
 

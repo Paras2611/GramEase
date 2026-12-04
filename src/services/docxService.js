@@ -280,7 +280,7 @@ export function getSampleData(templateId) {
     gramVikasAdhikariName: 'श्री. आर. पी. राजपूत',
     panchayatEmail: 'panchayat@gramease.gov.in',
     panchayatPhone: '02342-246400',
-    panchayatWebsite: 'https://gramease.onrender.com',
+    panchayatWebsite: 'https://gramease.gov.in',
   };
 
   switch (templateId) {

@@ -11,6 +11,7 @@ import {
   getSampleData,
 } from '../../services/docxService';
 import { getStoredUser } from '../../utils/api';
+import { compressImageToMaxSize } from '../../utils/imageCompression';
 
 export default function DocxGeneratorPage() {
   const currentUser = getStoredUser();
@@ -93,24 +94,39 @@ export default function DocxGeneratorPage() {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleImageChange = (name, file) => {
-    setFormData((prev) => {
-      if (prev[name]?.previewUrl) {
-        URL.revokeObjectURL(prev[name].previewUrl);
-      }
-      if (!file) {
+  const handleImageChange = async (name, file) => {
+    if (!file) {
+      setFormData((prev) => {
+        if (prev[name]?.previewUrl) {
+          URL.revokeObjectURL(prev[name].previewUrl);
+        }
         const next = { ...prev };
         delete next[name];
         return next;
-      }
-      return {
-        ...prev,
-        [name]: {
-          file,
-          previewUrl: URL.createObjectURL(file),
-        },
-      };
-    });
+      });
+      return;
+    }
+
+    try {
+      const compressed = await compressImageToMaxSize(file, 500 * 1024);
+      setFormData((prev) => {
+        if (prev[name]?.previewUrl) {
+          URL.revokeObjectURL(prev[name].previewUrl);
+        }
+        return {
+          ...prev,
+          [name]: {
+            file: compressed,
+            previewUrl: URL.createObjectURL(compressed),
+          },
+        };
+      });
+    } catch (err) {
+      setStatus({
+        type: 'error',
+        message: err.message || 'Image could not be processed (max 500 KB).',
+      });
+    }
   };
 
   const handleAddLoopRow = (loopName) => {

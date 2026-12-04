@@ -29,6 +29,8 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
   const [previewCert, setPreviewCert] = useState<CertificateData | null>(null);
   const [expandedDocsAppId, setExpandedDocsAppId] = useState<string | null>(null);
   const [certTypeFilter, setCertTypeFilter] = useState<string>('all');
+  const [isAppTrackerOpen, setIsAppTrackerOpen] = useState(false);
+  const [isIssuedCertsOpen, setIsIssuedCertsOpen] = useState(false);
 
   // Other modals
   const [isComplaintModalOpen, setIsComplaintModalOpen] = useState(false);
@@ -295,21 +297,30 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
         </div>
       </div>
 
-      {/* Grid: My Applications Tracker & My Issued Certificates */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* Grid: My Applications Tracker & My Issued Certificates (Collapsed by default) */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         {/* Live Application Tracker */}
-        <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col">
-          <div className="flex justify-between items-center mb-4">
+        <div className="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col">
+          <button
+            type="button"
+            onClick={() => setIsAppTrackerOpen(prev => !prev)}
+            className="w-full flex justify-between items-center gap-3 text-left"
+            aria-expanded={isAppTrackerOpen}
+          >
             <div>
               <h3 className="font-bold text-lg text-slate-900">{t('appStatusTracker')}</h3>
               <p className="text-xs text-slate-500">{t('appStatusTrackerDesc')}</p>
             </div>
-            <span className="text-xs font-mono font-bold bg-slate-100 px-2.5 py-1 rounded-lg text-slate-700">
-              {applications.length} {t('submittedCount')}
-            </span>
-          </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="text-xs font-mono font-bold bg-slate-100 px-2.5 py-1 rounded-lg text-slate-700">
+                {applications.length} {t('submittedCount')}
+              </span>
+              <ChevronDown className={`w-5 h-5 text-slate-500 transition-transform ${isAppTrackerOpen ? 'rotate-180' : ''}`} />
+            </div>
+          </button>
 
-          <div className="space-y-3 overflow-y-auto max-h-[360px] pr-1 flex-1">
+          {isAppTrackerOpen && (
+          <div className="space-y-3 overflow-y-auto max-h-[360px] pr-1 flex-1 mt-4 pt-4 border-t border-slate-100">
             {applications.length === 0 ? (
               <div className="text-center py-10 text-slate-400 text-sm">
                 <FileText className="w-8 h-8 mx-auto mb-2 opacity-50" />
@@ -409,16 +420,32 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
               ))
             )}
           </div>
+          )}
         </div>
 
-        {/* Issued Certificates (Download Center) */}
-        <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col">
-          <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
+        {/* Issued Certificates (Download Center - Collapsed by default) */}
+        <div className="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col">
+          <button
+            type="button"
+            onClick={() => setIsIssuedCertsOpen(prev => !prev)}
+            className="w-full flex justify-between items-center gap-3 text-left"
+            aria-expanded={isIssuedCertsOpen}
+          >
             <div>
               <h3 className="font-bold text-lg text-slate-900">{t('myIssuedCerts')}</h3>
               <p className="text-xs text-slate-500">{t('myIssuedCertsDesc')}</p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="text-xs font-mono font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-lg">
+                {certificates.length} {t('approved')}
+              </span>
+              <ChevronDown className={`w-5 h-5 text-slate-500 transition-transform ${isIssuedCertsOpen ? 'rotate-180' : ''}`} />
+            </div>
+          </button>
+
+          {isIssuedCertsOpen && (
+          <div className="mt-4 pt-4 border-t border-slate-100 space-y-3">
+            <div className="flex justify-end">
               <select
                 value={certTypeFilter}
                 onChange={(e) => setCertTypeFilter(e.target.value)}
@@ -435,7 +462,6 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
                 <option value="population">{t('certPopulationTitle')}</option>
               </select>
             </div>
-          </div>
 
           <div className="space-y-3 overflow-y-auto max-h-[360px] pr-1 flex-1">
             {certificates.filter(c => certTypeFilter === 'all' || c.type === certTypeFilter).length === 0 ? (
@@ -473,6 +499,8 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
               ))
             )}
           </div>
+          </div>
+          )}
         </div>
       </div>
 
