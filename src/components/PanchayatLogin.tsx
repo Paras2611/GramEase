@@ -112,27 +112,27 @@ export default function PanchayatLogin({ onLogin }: { onLogin: (role: string) =>
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-900 p-4 sm:p-6">
-      <div className="bg-white text-slate-900 p-6 sm:p-10 rounded-[2.5rem] shadow-xl max-w-xl w-full border border-slate-200">
+    <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-900 p-3 sm:p-6">
+      <div className="bg-white text-slate-900 p-4 sm:p-7 rounded-3xl sm:rounded-[2rem] shadow-xl max-w-md sm:max-w-lg lg:max-w-xl w-full border border-slate-200">
         
         {/* Top Header */}
-        <div className="flex justify-between items-center gap-2 mb-6">
+        <div className="flex flex-wrap justify-between items-center gap-2 mb-4 sm:mb-5">
           <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-amber-600 transition-colors">
             <ArrowLeft className="w-4 h-4" /> {t('backToPortals')}
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <ThemeToggle variant="light" />
             <LanguageSwitcher />
           </div>
         </div>
 
-        <div className="flex items-center gap-4 mb-6">
-          <div className="bg-orange-600 p-4 rounded-2xl text-white shadow-lg shadow-orange-600/30">
-            <Landmark className="w-8 h-8" />
+        <div className="flex items-center gap-3 mb-4 sm:mb-5">
+          <div className="bg-orange-600 p-3 rounded-2xl text-white shadow-md shadow-orange-600/30 shrink-0">
+            <Landmark className="w-6 h-6 sm:w-7 sm:h-7" />
           </div>
           <div>
-            <h2 className="text-2xl font-black text-slate-900">{t('panchayatPortal')}</h2>
-            <p className="text-xs font-bold uppercase tracking-wider text-orange-600">
+            <h2 className="text-xl sm:text-2xl font-black text-slate-900 leading-tight">{t('panchayatPortal')}</h2>
+            <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-orange-600">
               {isRegister ? t('registerNewPanchayat') : t('officialPanchayatSignIn')}
             </p>
           </div>

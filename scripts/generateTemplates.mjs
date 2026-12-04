@@ -27,7 +27,12 @@ const PLACEHOLDER_PNG = Buffer.from(
   'base64'
 );
 
-const FONT = 'Noto Sans Devanagari';
+const FONT = {
+  ascii: 'Nirmala UI',
+  hAnsi: 'Nirmala UI',
+  cs: 'Mangal',
+  eastAsia: 'Nirmala UI',
+};
 
 function txt(text, opts = {}) {
   return new TextRun({
