@@ -38,6 +38,7 @@ export function removeToken(): void {
   sessionStorage.removeItem('user');
   sessionStorage.removeItem('userRole');
   sessionStorage.removeItem('isLoggedIn');
+  sessionStorage.removeItem('sessionExpiresAt');
   localStorage.removeItem('token');
   localStorage.removeItem('user');
   localStorage.removeItem('userRole');
@@ -129,6 +130,7 @@ export const api = {
     login: (identifier: string, password: string, role?: string) => 
       request('/auth/login', { method: 'POST', body: JSON.stringify({ identifier, password, role }) }),
     me: () => request('/auth/me'),
+    extendSession: () => request('/auth/extend-session', { method: 'POST' }),
   },
 
   // Admin

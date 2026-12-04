@@ -335,4 +335,16 @@ router.get('/me', authenticate, (req: AuthenticatedRequest, res: Response) => {
   });
 });
 
+// Extend current user session by 10 minutes
+router.post('/extend-session', authenticate, (req: AuthenticatedRequest, res: Response) => {
+  const user = req.user!;
+  const token = generateToken(user);
+  res.json({
+    success: true,
+    message: 'Session extended by 10 minutes.',
+    token,
+    expiresInSeconds: 600
+  });
+});
+
 export default router;

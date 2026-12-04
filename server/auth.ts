@@ -4,7 +4,8 @@ import { User, UserRole } from './types.js';
 import { db } from './db.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'gramease-super-secret-jwt-key-2026';
-const JWT_EXPIRES_IN = '7d';
+const ADMIN_JWT_EXPIRES_IN = '7d';
+const USER_SESSION_EXPIRES_IN = '10m';
 
 export interface TokenPayload {
   userId: string;
@@ -27,7 +28,11 @@ export function generateToken(user: User): string {
     name: user.name
   };
 
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
+  const expiresIn = (user.role === 'citizen' || user.role === 'panchayat')
+    ? USER_SESSION_EXPIRES_IN
+    : ADMIN_JWT_EXPIRES_IN;
+
+  return jwt.sign(payload, JWT_SECRET, { expiresIn });
 }
 
 export function verifyToken(token: string): TokenPayload | null {

@@ -21,6 +21,7 @@ import NetworkStatus from './components/NetworkStatus';
 import OfflineBanner from './components/OfflineBanner';
 import NotificationDropdown from './components/NotificationDropdown';
 import AndroidInstallPrompt from './components/AndroidInstallPrompt';
+import SessionTimeoutModal from './components/SessionTimeoutModal';
 import Breadcrumbs from './components/Breadcrumbs';
 import CitizenLogin from './components/CitizenLogin';
 import PanchayatLogin from './components/PanchayatLogin';
@@ -54,6 +55,11 @@ export default function App() {
     setUserRole(role);
     sessionStorage.setItem('isLoggedIn', 'true');
     sessionStorage.setItem('userRole', role);
+    if (role === 'citizen' || role === 'panchayat') {
+      sessionStorage.setItem('sessionExpiresAt', String(Date.now() + 10 * 60 * 1000));
+    } else {
+      sessionStorage.removeItem('sessionExpiresAt');
+    }
     if (role === 'admin') window.location.href = '/admin-dashboard';
     else if (role === 'panchayat') window.location.href = '/panchayat-dashboard';
     else window.location.href = '/';
@@ -123,6 +129,7 @@ export default function App() {
             </div>
             
             <div className="flex items-center gap-2.5 sm:gap-4 order-2 md:order-3">
+              <SessionTimeoutModal isLoggedIn={isLoggedIn} userRole={userRole} onLogout={handleLogout} />
               <AndroidInstallPrompt variant="header" />
               <NetworkStatus />
               <NotificationDropdown />
