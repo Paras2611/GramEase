@@ -38,8 +38,8 @@ export default function App() {
   const { showToast } = useToast();
   const location = useLocation();
   const isOnline = useOfflineSync();
-  const [isLoggedIn, setIsLoggedIn] = useState(() => localStorage.getItem('isLoggedIn') === 'true');
-  const [userRole, setUserRole] = useState(() => localStorage.getItem('userRole') || 'citizen');
+  const [isLoggedIn, setIsLoggedIn] = useState(() => sessionStorage.getItem('isLoggedIn') === 'true');
+  const [userRole, setUserRole] = useState(() => sessionStorage.getItem('userRole') || 'citizen');
   const [isLoading, setIsLoading] = useState(true);
   const currentUser = getStoredUser();
 
@@ -49,10 +49,12 @@ export default function App() {
   }, []);
 
   const handleLogin = (role: string = 'citizen') => {
+    localStorage.removeItem('isLoggedIn');
+    localStorage.removeItem('userRole');
     setIsLoggedIn(true);
     setUserRole(role);
-    localStorage.setItem('isLoggedIn', 'true');
-    localStorage.setItem('userRole', role);
+    sessionStorage.setItem('isLoggedIn', 'true');
+    sessionStorage.setItem('userRole', role);
     if (role === 'admin') window.location.href = '/admin-dashboard';
     else if (role === 'panchayat') window.location.href = '/panchayat-dashboard';
     else window.location.href = '/';
@@ -204,43 +206,25 @@ export default function App() {
                   </Link>
                 )}
 
-                <Link 
-                  to="/schemes" 
-                  className="p-3 rounded-2xl text-slate-700 font-semibold text-xs flex items-center gap-2.5 hover:bg-slate-50 transition-all"
-                >
-                  <Building2 className="w-4 h-4 text-slate-500" />
-                  {t('schemes')}
-                </Link>
+                {userRole === 'citizen' && (
+                  <>
+                    <Link 
+                      to="/schemes" 
+                      className="p-3 rounded-2xl text-slate-700 font-semibold text-xs flex items-center gap-2.5 hover:bg-slate-50 transition-all"
+                    >
+                      <Building2 className="w-4 h-4 text-slate-500" />
+                      {t('schemes')}
+                    </Link>
 
-                <Link 
-                  to="/payment-history" 
-                  className="p-3 rounded-2xl text-slate-700 font-semibold text-xs flex items-center gap-2.5 hover:bg-slate-50 transition-all"
-                >
-                  <FileText className="w-4 h-4 text-slate-500" />
-                  {t('paymentHistory')}
-                </Link>
-              </div>
-
-              {/* Village Announcements Widget */}
-              <div className="bg-white flex-1 p-5 rounded-3xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
-                <h3 className="font-bold text-sm mb-3 flex items-center gap-2 text-slate-900">
-                  <span className="w-2.5 h-2.5 bg-red-500 rounded-full animate-ping"></span>
-                  {t('announcements')}
-                </h3>
-                <div className="space-y-3 overflow-y-auto flex-1 pr-1 text-xs">
-                  <div className="p-3 bg-red-50 rounded-xl border-l-4 border-red-500">
-                    <p className="font-bold text-red-900 uppercase text-[10px]">{t('panchayatNotice')}</p>
-                    <p className="text-red-800 mt-1 leading-snug">{t('panchayatNoticeDesc')}</p>
-                  </div>
-                  <div className="p-3 bg-indigo-50 rounded-xl border-l-4 border-indigo-500">
-                    <p className="font-bold text-indigo-900 uppercase text-[10px]">{t('gramSabha')}</p>
-                    <p className="text-indigo-800 mt-1 leading-snug">{t('gramSabhaAlert')}</p>
-                  </div>
-                  <div className="p-3 bg-emerald-50 rounded-xl border-l-4 border-emerald-500">
-                    <p className="font-bold text-emerald-900 uppercase text-[10px]">{t('waterNotice')}</p>
-                    <p className="text-emerald-800 mt-1 leading-snug">{t('waterSupplyAlert')}</p>
-                  </div>
-                </div>
+                    <Link 
+                      to="/payment-history" 
+                      className="p-3 rounded-2xl text-slate-700 font-semibold text-xs flex items-center gap-2.5 hover:bg-slate-50 transition-all"
+                    >
+                      <FileText className="w-4 h-4 text-slate-500" />
+                      {t('paymentHistory')}
+                    </Link>
+                  </>
+                )}
               </div>
             </aside>
 
@@ -257,9 +241,27 @@ export default function App() {
                        <CitizenDashboard isLoading={isLoading} />}
                     </PageTransition>
                   } />
-                  <Route path="/admin-dashboard" element={<PageTransition><AdminDashboard /></PageTransition>} />
-                  <Route path="/panchayat-dashboard" element={<PageTransition><PanchayatDashboard /></PageTransition>} />
-                  <Route path="/citizen-dashboard" element={<PageTransition><CitizenDashboard isLoading={isLoading} /></PageTransition>} />
+                  <Route path="/admin-dashboard" element={
+                    <PageTransition>
+                      {userRole === 'admin' ? <AdminDashboard /> :
+                       userRole === 'panchayat' ? <PanchayatDashboard /> :
+                       <CitizenDashboard isLoading={isLoading} />}
+                    </PageTransition>
+                  } />
+                  <Route path="/panchayat-dashboard" element={
+                    <PageTransition>
+                      {userRole === 'panchayat' ? <PanchayatDashboard /> :
+                       userRole === 'admin' ? <AdminDashboard /> :
+                       <CitizenDashboard isLoading={isLoading} />}
+                    </PageTransition>
+                  } />
+                  <Route path="/citizen-dashboard" element={
+                    <PageTransition>
+                      {userRole === 'citizen' ? <CitizenDashboard isLoading={isLoading} /> :
+                       userRole === 'panchayat' ? <PanchayatDashboard /> :
+                       <AdminDashboard />}
+                    </PageTransition>
+                  } />
                   <Route path="/docx-generator" element={
                     <PageTransition>
                       {(userRole === 'admin' || userRole === 'panchayat') ? (

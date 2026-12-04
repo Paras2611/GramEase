@@ -1,9 +1,10 @@
 import { useState, useEffect, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { 
   Landmark, Users, FileText, CheckCircle2, XCircle, Clock, 
   Download, Eye, PlusCircle, Search, UserCheck, AlertTriangle, 
-  Home, Baby, FileSpreadsheet, RefreshCw, Heart, Briefcase, Edit3, Shield
+  FileSpreadsheet, RefreshCw, Edit3, Shield
 } from 'lucide-react';
 import { api, getStoredUser } from '../utils/api';
 import { useToast } from './ToastContext';
@@ -16,7 +17,7 @@ export default function PanchayatDashboard() {
   const currentUser = getStoredUser();
   const isSarpanch = (currentUser?.panchayatRole || 'sarpanch') === 'sarpanch';
 
-  const [activeTab, setActiveTab] = useState<'applications' | 'citizens' | 'certificates' | 'direct' | 'members'>('applications');
+  const [activeTab, setActiveTab] = useState<'applications' | 'citizens' | 'certificates' | 'members'>('applications');
   const [loading, setLoading] = useState(true);
 
   // Data
@@ -375,13 +376,13 @@ export default function PanchayatDashboard() {
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             {t('refresh')}
           </button>
-          <button
-            onClick={() => setActiveTab('direct')}
+          <Link
+            to="/docx-generator"
             className="px-4 py-2.5 sm:py-3 bg-orange-500 hover:bg-orange-600 rounded-xl text-white font-bold text-xs sm:text-sm shadow-md transition-all flex items-center gap-2"
           >
             <FileSpreadsheet className="w-4 h-4" />
-            {isSarpanch ? t('allocateCertBtn') : t('createUserFormBtn')}
-          </button>
+            {t('docxGeneratorLink')}
+          </Link>
         </div>
       </div>
 
@@ -501,16 +502,6 @@ export default function PanchayatDashboard() {
         >
           <CheckCircle2 className="w-4 h-4" />
           {t('tabIssuedCerts')} ({certificates.length})
-        </button>
-
-        <button
-          onClick={() => setActiveTab('direct')}
-          className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl transition-all text-xs sm:text-sm ${
-            activeTab === 'direct' ? 'bg-orange-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-          }`}
-        >
-          <PlusCircle className="w-4 h-4" />
-          {isSarpanch ? t('tabDirectAlloc') : t('createUserFormBtn')}
         </button>
 
         <button
@@ -837,350 +828,6 @@ export default function PanchayatDashboard() {
               </tbody>
             </table>
           </div>
-        </div>
-      )}
-
-      {/* ================= TAB 4: DIRECT CERTIFICATE ALLOCATION ================= */}
-      {activeTab === 'direct' && (
-        <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm max-w-2xl mx-auto space-y-6">
-          <div>
-            <h3 className="font-bold text-xl text-slate-900 flex items-center gap-2">
-              <FileSpreadsheet className="w-6 h-6 text-orange-600" />
-              Direct On-Desk Certificate Allocation
-            </h3>
-            <p className="text-xs text-slate-500 mt-1">
-              Issue and allocate an official certificate immediately to an enrolled citizen (for in-person walk-ins).
-            </p>
-          </div>
-
-          <form onSubmit={handleDirectAllocateSubmit} className="space-y-4">
-            <div>
-              <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Select Enrolled Citizen *</label>
-              <select
-                value={directCitizenId}
-                onChange={e => setDirectCitizenId(e.target.value)}
-                className="w-full p-3 rounded-xl border border-slate-200 text-sm font-medium bg-white"
-              >
-                {approvedCitizens.length === 0 ? (
-                  <option value="">No approved citizens available</option>
-                ) : (
-                  approvedCitizens.map(c => (
-                    <option key={c.id} value={c.id}>{c.name} ({c.email})</option>
-                  ))
-                )}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Certificate Type *</label>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {[
-                  { id: 'citizenship', label: 'रहिवाशी / Residence', icon: Users },
-                  { id: 'house_ownership', label: 'नमुना ८ / House', icon: Home },
-                  { id: 'birth', label: 'जन्म / Birth', icon: Baby },
-                  { id: 'death', label: 'मृत्यू / Death', icon: AlertTriangle },
-                  { id: 'marriage', label: 'विवाह / Marriage', icon: Heart },
-                  { id: 'business', label: 'व्यवसाय / Business', icon: Briefcase },
-                  { id: 'population', label: 'लोकसंख्या / Population', icon: Users }
-                ].map(item => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => { setDirectType(item.id as any); setDirectData({}); }}
-                    className={`p-3 rounded-xl border-2 flex flex-col items-center gap-1.5 transition-all text-xs font-bold ${
-                      directType === item.id 
-                        ? 'border-orange-600 bg-orange-50 text-orange-800' 
-                        : 'border-slate-200 text-slate-600 hover:border-slate-300'
-                    }`}
-                  >
-                    <item.icon className="w-5 h-5" />
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Dynamic fields based on certificate type */}
-            {directType === 'citizenship' && (
-              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
-                <h4 className="text-xs font-bold uppercase text-slate-700">Citizenship Particulars</h4>
-                <div className="grid grid-cols-2 gap-3">
-                  <input
-                    type="text"
-                    placeholder="Father's / Spouse Name"
-                    value={directData.fatherOrSpouseName || ''}
-                    onChange={e => setDirectData({ ...directData, fatherOrSpouseName: e.target.value })}
-                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
-                  />
-                  <input
-                    type="date"
-                    placeholder="Date of Birth"
-                    value={directData.dob || ''}
-                    onChange={e => setDirectData({ ...directData, dob: e.target.value })}
-                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <input
-                    type="text"
-                    placeholder="Place of Birth"
-                    value={directData.placeOfBirth || ''}
-                    onChange={e => setDirectData({ ...directData, placeOfBirth: e.target.value })}
-                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
-                  />
-                  <input
-                    type="number"
-                    placeholder="Years of Residence (e.g. 25)"
-                    value={directData.residenceYears || ''}
-                    onChange={e => setDirectData({ ...directData, residenceYears: e.target.value })}
-                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
-                  />
-                </div>
-              </div>
-            )}
-
-            {directType === 'house_ownership' && (
-              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
-                <h4 className="text-xs font-bold uppercase text-slate-700">Property & Ghar Patti Particulars</h4>
-                <div className="grid grid-cols-2 gap-3">
-                  <input
-                    type="text"
-                    placeholder="House / Property No. (e.g. Plot 42-B)"
-                    value={directData.houseNo || ''}
-                    onChange={e => setDirectData({ ...directData, houseNo: e.target.value })}
-                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Survey / Gat No. (e.g. Gat 112/3)"
-                    value={directData.surveyGatNo || ''}
-                    onChange={e => setDirectData({ ...directData, surveyGatNo: e.target.value })}
-                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <input
-                    type="text"
-                    placeholder="Built-up Area (e.g. 1,200 sq.ft)"
-                    value={directData.areaSqFt || ''}
-                    onChange={e => setDirectData({ ...directData, areaSqFt: e.target.value })}
-                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Ward / Area No."
-                    value={directData.wardNo || ''}
-                    onChange={e => setDirectData({ ...directData, wardNo: e.target.value })}
-                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
-                  />
-                </div>
-              </div>
-            )}
-
-            {directType === 'birth' && (
-              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
-                <h4 className="text-xs font-bold uppercase text-slate-700">Birth Registration Details</h4>
-                <div className="grid grid-cols-2 gap-3">
-                  <input
-                    type="text"
-                    placeholder="Child's Full Name"
-                    value={directData.childName || ''}
-                    onChange={e => setDirectData({ ...directData, childName: e.target.value })}
-                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
-                  />
-                  <select
-                    value={directData.gender || 'Male'}
-                    onChange={e => setDirectData({ ...directData, gender: e.target.value })}
-                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
-                  >
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    <option value="Other">Other</option>
-                  </select>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <input
-                    type="date"
-                    value={directData.dob || ''}
-                    onChange={e => setDirectData({ ...directData, dob: e.target.value })}
-                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Hospital / PHC / Place of Birth"
-                    value={directData.placeOfBirth || ''}
-                    onChange={e => setDirectData({ ...directData, placeOfBirth: e.target.value })}
-                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
-                  />
-                </div>
-              </div>
-            )}
-
-            {directType === 'death' && (
-              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
-                <h4 className="text-xs font-bold uppercase text-slate-700">Death Registration Details</h4>
-                <div className="grid grid-cols-2 gap-3">
-                  <input
-                    type="text"
-                    placeholder="Deceased Full Name"
-                    value={directData.deceasedName || ''}
-                    onChange={e => setDirectData({ ...directData, deceasedName: e.target.value })}
-                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
-                  />
-                  <input
-                    type="number"
-                    placeholder="Age at Death"
-                    value={directData.age || ''}
-                    onChange={e => setDirectData({ ...directData, age: e.target.value })}
-                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <input
-                    type="date"
-                    value={directData.dateOfDeath || ''}
-                    onChange={e => setDirectData({ ...directData, dateOfDeath: e.target.value })}
-                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Cause of Death"
-                    value={directData.causeOfDeath || ''}
-                    onChange={e => setDirectData({ ...directData, causeOfDeath: e.target.value })}
-                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
-                  />
-                </div>
-              </div>
-            )}
-
-            {directType === 'marriage' && (
-              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
-                <h4 className="text-xs font-bold uppercase text-slate-700">Marriage Registration (Form "E") Details</h4>
-                <div className="grid grid-cols-2 gap-3">
-                  <input
-                    type="text"
-                    placeholder="Husband Full Name"
-                    value={directData.husbandName || ''}
-                    onChange={e => setDirectData({ ...directData, husbandName: e.target.value })}
-                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Husband Aadhaar No."
-                    value={directData.husbandAadhaar || ''}
-                    onChange={e => setDirectData({ ...directData, husbandAadhaar: e.target.value })}
-                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <input
-                    type="text"
-                    placeholder="Wife Full Name"
-                    value={directData.wifeName || ''}
-                    onChange={e => setDirectData({ ...directData, wifeName: e.target.value })}
-                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Wife Aadhaar No."
-                    value={directData.wifeAadhaar || ''}
-                    onChange={e => setDirectData({ ...directData, wifeAadhaar: e.target.value })}
-                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
-                  />
-                </div>
-                <div className="grid grid-cols-3 gap-3">
-                  <input
-                    type="date"
-                    value={directData.marriageDate || ''}
-                    onChange={e => setDirectData({ ...directData, marriageDate: e.target.value })}
-                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Volume No. (e.g. 7)"
-                    value={directData.volumeNo || ''}
-                    onChange={e => setDirectData({ ...directData, volumeNo: e.target.value })}
-                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Serial No. (e.g. 24)"
-                    value={directData.serialNo || ''}
-                    onChange={e => setDirectData({ ...directData, serialNo: e.target.value })}
-                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
-                  />
-                </div>
-              </div>
-            )}
-
-            {directType === 'business' && (
-              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
-                <h4 className="text-xs font-bold uppercase text-slate-700">व्यवसाय दाखला (Business Certificate) Details</h4>
-                <div className="grid grid-cols-2 gap-3">
-                  <input
-                    type="text"
-                    placeholder="Business / Firm Name (e.g. केदार डेअरी फार्म)"
-                    value={directData.businessName || ''}
-                    onChange={e => setDirectData({ ...directData, businessName: e.target.value })}
-                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Business Type (e.g. दुग्ध व्यवसाय)"
-                    value={directData.businessType || ''}
-                    onChange={e => setDirectData({ ...directData, businessType: e.target.value })}
-                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
-                  />
-                </div>
-              </div>
-            )}
-
-            {directType === 'population' && (
-              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
-                <h4 className="text-xs font-bold uppercase text-slate-700">लोकसंख्या दाखला (Population Certificate) Details</h4>
-                <div className="grid grid-cols-2 gap-3">
-                  <input
-                    type="text"
-                    placeholder="2011 Census Population (e.g. १५२२९)"
-                    value={directData.populationCount || ''}
-                    onChange={e => setDirectData({ ...directData, populationCount: e.target.value })}
-                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Applicant Name on Request"
-                    value={directData.applicantName || ''}
-                    onChange={e => setDirectData({ ...directData, applicantName: e.target.value })}
-                    className="p-2.5 rounded-xl border border-slate-200 text-xs bg-white"
-                  />
-                </div>
-              </div>
-            )}
-
-            <div>
-              <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Official Remarks</label>
-              <input
-                type="text"
-                placeholder="e.g. Documents verified from physical records."
-                value={directRemarks}
-                onChange={e => setDirectRemarks(e.target.value)}
-                className="w-full p-3 rounded-xl border border-slate-200 text-xs"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={actionLoading || approvedCitizens.length === 0}
-              className="w-full bg-orange-600 hover:bg-orange-700 text-white p-3.5 rounded-xl font-bold transition-all shadow-md shadow-orange-600/30 flex items-center justify-center gap-2 disabled:opacity-50"
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              {actionLoading
-                ? 'Submitting...'
-                : isSarpanch
-                  ? 'Allocate & Issue Official Certificate'
-                  : 'Create Form & Submit for Sarpanch Approval'}
-            </button>
-          </form>
         </div>
       )}
 

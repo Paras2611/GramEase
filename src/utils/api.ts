@@ -25,14 +25,19 @@ export interface ApiResponse<T = any> {
 }
 
 export function getToken(): string | null {
-  return localStorage.getItem('token');
+  return sessionStorage.getItem('token');
 }
 
 export function setToken(token: string): void {
-  localStorage.setItem('token', token);
+  localStorage.removeItem('token');
+  sessionStorage.setItem('token', token);
 }
 
 export function removeToken(): void {
+  sessionStorage.removeItem('token');
+  sessionStorage.removeItem('user');
+  sessionStorage.removeItem('userRole');
+  sessionStorage.removeItem('isLoggedIn');
   localStorage.removeItem('token');
   localStorage.removeItem('user');
   localStorage.removeItem('userRole');
@@ -41,7 +46,7 @@ export function removeToken(): void {
 
 export function getStoredUser(): any | null {
   try {
-    const raw = localStorage.getItem('user');
+    const raw = sessionStorage.getItem('user');
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
@@ -49,9 +54,12 @@ export function getStoredUser(): any | null {
 }
 
 export function setStoredUser(user: any): void {
-  localStorage.setItem('user', JSON.stringify(user));
-  localStorage.setItem('userRole', user.role);
-  localStorage.setItem('isLoggedIn', 'true');
+  localStorage.removeItem('user');
+  localStorage.removeItem('userRole');
+  localStorage.removeItem('isLoggedIn');
+  sessionStorage.setItem('user', JSON.stringify(user));
+  sessionStorage.setItem('userRole', user.role);
+  sessionStorage.setItem('isLoggedIn', 'true');
 }
 
 async function request<T = any>(endpoint: string, options: RequestInit = {}): Promise<ApiResponse<T>> {

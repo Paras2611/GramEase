@@ -13,26 +13,7 @@ interface Notification {
   status: 'pending' | 'approved' | 'rejected';
 }
 
-const mockNotifications: Notification[] = [
-  {
-    id: 'n1',
-    type: 'status_update',
-    title: 'Income Certificate',
-    message: 'Your request has been approved.',
-    timestamp: new Date(Date.now() - 1000 * 60 * 5).toISOString(),
-    read: false,
-    status: 'approved'
-  },
-  {
-    id: 'n2',
-    type: 'status_update',
-    title: 'Birth Certificate',
-    message: 'Your request is currently under review.',
-    timestamp: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
-    read: true,
-    status: 'pending'
-  }
-];
+const initialNotifications: Notification[] = [];
 
 function formatTimeRelative(dateString: string) {
   const date = new Date(dateString);
@@ -48,7 +29,7 @@ function formatTimeRelative(dateString: string) {
 export default function NotificationDropdown() {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
-  const [notifications, setNotifications] = useState(mockNotifications);
+  const [notifications, setNotifications] = useState<Notification[]>(initialNotifications);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const unreadCount = notifications.filter(n => !n.read).length;
@@ -102,7 +83,7 @@ export default function NotificationDropdown() {
         onKeyDown={(e) => {
           if (e.key === 'Escape') setIsOpen(false);
         }}
-        className="relative p-2 text-indigo-200 hover:text-white hover:bg-indigo-800 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-white"
+        className="relative p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500"
         aria-label={unreadCount > 0 ? `${unreadCount} unread notifications` : 'Notifications'}
         aria-expanded={isOpen}
         aria-haspopup="true"
