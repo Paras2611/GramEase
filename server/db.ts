@@ -11,6 +11,29 @@ if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
 }
 
+function buildExtraVillages(now: string): Panchayat[] {
+  const specs = [
+    { id: 'panchayat-shirpur', name: 'Shirpur Gram Panchayat', code: 'GP-MH-DHL-002', district: 'Dhule', taluka: 'Shirpur', pincode: '425405', sarpanchName: 'Shri. Pravin Borse', gramSevakName: 'Shri. Manoj Patil', contactPhone: '+91 98232 11002', contactEmail: 'shirpur@gramease.gov.in', officeAddress: 'Main Gram Panchayat Bhavan, Shirpur' },
+    { id: 'panchayat-khedgaon', name: 'Khedgaon Gram Panchayat', code: 'GP-MH-NSK-003', district: 'Nashik', taluka: 'Dindori', pincode: '422205', sarpanchName: 'Smt. Kavita Pawar', gramSevakName: 'Shri. Nitin Aher', contactPhone: '+91 98233 11003', contactEmail: 'khedgaon@gramease.gov.in', officeAddress: 'Near Bazar Peth, Khedgaon' },
+    { id: 'panchayat-pimpalgaon', name: 'Pimpalgaon Gram Panchayat', code: 'GP-MH-PUN-004', district: 'Pune', taluka: 'Junnar', pincode: '410502', sarpanchName: 'Shri. Ganesh Thorat', gramSevakName: 'Smt. Snehal Kulkarni', contactPhone: '+91 98234 11004', contactEmail: 'pimpalgaon@gramease.gov.in', officeAddress: 'Gram Panchayat Karyalaya, Pimpalgaon' },
+    { id: 'panchayat-wadgaon', name: 'Wadgaon Gram Panchayat', code: 'GP-MH-SAT-005', district: 'Satara', taluka: 'Karad', pincode: '415110', sarpanchName: 'Smt. Vandana Chavan', gramSevakName: 'Shri. Amol Salunkhe', contactPhone: '+91 98235 11005', contactEmail: 'wadgaon@gramease.gov.in', officeAddress: 'Main Road, Wadgaon' },
+    { id: 'panchayat-akluj', name: 'Akluj Gram Panchayat', code: 'GP-MH-SOL-006', district: 'Solapur', taluka: 'Malshiras', pincode: '413101', sarpanchName: 'Shri. Vijayrao Deshmukh', gramSevakName: 'Shri. Deepak Kale', contactPhone: '+91 98236 11006', contactEmail: 'akluj@gramease.gov.in', officeAddress: 'Station Road, Akluj' },
+    { id: 'panchayat-kankavli', name: 'Kankavli Gram Panchayat', code: 'GP-MH-SND-007', district: 'Sindhudurg', taluka: 'Kankavli', pincode: '416602', sarpanchName: 'Smt. Prajakta Sawant', gramSevakName: 'Shri. Mahesh Rane', contactPhone: '+91 98237 11007', contactEmail: 'kankavli@gramease.gov.in', officeAddress: 'Tilak Chowk, Kankavli' },
+    { id: 'panchayat-ralegansiddhi', name: 'Ralegan Siddhi Gram Panchayat', code: 'GP-MH-AHM-008', district: 'Ahilyanagar', taluka: 'Parner', pincode: '414302', sarpanchName: 'Shri. Jaisingh Mapari', gramSevakName: 'Shri. Santosh Shinde', contactPhone: '+91 98238 11008', contactEmail: 'ralegansiddhi@gramease.gov.in', officeAddress: 'Gram Sabhagruha, Ralegan Siddhi' },
+    { id: 'panchayat-hiwarebazar', name: 'Hiware Bazar Gram Panchayat', code: 'GP-MH-AHM-009', district: 'Ahilyanagar', taluka: 'Nagar', pincode: '414005', sarpanchName: 'Shri. Popatrao Pawar', gramSevakName: 'Smt. Rohini Shelke', contactPhone: '+91 98239 11009', contactEmail: 'hiwarebazar@gramease.gov.in', officeAddress: 'Adarsh Gaon Bhavan, Hiware Bazar' },
+    { id: 'panchayat-mendhalekha', name: 'Mendha Lekha Gram Panchayat', code: 'GP-MH-GAD-010', district: 'Gadchiroli', taluka: 'Dhanora', pincode: '442606', sarpanchName: 'Shri. Devaji Tofa', gramSevakName: 'Shri. Prakash Madavi', contactPhone: '+91 98240 11010', contactEmail: 'mendhalekha@gramease.gov.in', officeAddress: 'Gram Sabha Office, Mendha Lekha' }
+  ];
+
+  return specs.map(s => ({
+    ...s,
+    state: 'Maharashtra',
+    status: 'approved',
+    approvedAt: now,
+    createdAt: now,
+    updatedAt: now
+  }));
+}
+
 let cache: DatabaseSchema | null = null;
 
 function getEmptySchema(): DatabaseSchema {
@@ -38,25 +61,54 @@ export function loadDatabase(): DatabaseSchema {
           mutated = true;
         }
       }
-      if (!cache.users.some(u => u.id === 'usr-panchayat-member-01') && cache.panchayats.some(p => p.id === 'panchayat-shivajinagar')) {
+      if (!cache.users.some(u => u.id === 'usr-panchayat-member-01') && cache.panchayats.some(p => p.id === 'panchayat-shivajinagar' || p.id === 'panchayat-borgaon')) {
         const now = new Date().toISOString();
         const salt = bcrypt.genSaltSync(10);
+        const defaultP = cache.panchayats.find(p => p.id === 'panchayat-borgaon' || p.id === 'panchayat-shivajinagar');
         cache.users.push({
           id: 'usr-panchayat-member-01',
           role: 'panchayat',
           panchayatRole: 'member',
-          username: 'shivajinagar_member',
+          username: 'borgaon_member',
           email: 'member1@gramease.gov.in',
           password: bcrypt.hashSync('panchayat123', salt),
           name: 'Suresh Kulkarni (Panchayat Member)',
           phone: '+91 98231 99887',
           status: 'approved',
-          panchayatId: 'panchayat-shivajinagar',
-          address: 'Ward 2, Shivaji Nagar Gram Panchayat',
+          panchayatId: defaultP?.id || 'panchayat-borgaon',
+          address: 'Ward 2, Borgaon Gram Panchayat',
           createdAt: now,
           updatedAt: now
         });
         mutated = true;
+      }
+      // Migrate legacy Shivaji Nagar demo village to Borgaon
+      for (const p of cache.panchayats) {
+        if (p.id === 'panchayat-shivajinagar' || p.name === 'Shivaji Nagar Gram Panchayat') {
+          p.name = 'Borgaon Gram Panchayat';
+          p.code = 'GP-MH-SGL-001';
+          p.taluka = 'Walwa';
+          p.district = 'Sangli';
+          p.pincode = '415413';
+          p.officeAddress = 'Main Gram Panchayat Bhavan, Borgaon';
+          mutated = true;
+        }
+      }
+      for (const cert of cache.certificates) {
+        if (cert.panchayatName === 'Shivaji Nagar Gram Panchayat') {
+          cert.panchayatName = 'Borgaon Gram Panchayat';
+          cert.taluka = 'Walwa';
+          cert.district = 'Sangli';
+          mutated = true;
+        }
+      }
+      // Ensure 10 approved villages exist
+      const nowIso = new Date().toISOString();
+      for (const v of buildExtraVillages(nowIso)) {
+        if (!cache.panchayats.some(p => p.id === v.id || p.name.toLowerCase() === v.name.toLowerCase())) {
+          cache.panchayats.push(v);
+          mutated = true;
+        }
       }
       if (mutated) saveDatabase(cache);
       return cache;
@@ -108,20 +160,20 @@ export function seedInitialData(db: DatabaseSchema): void {
     updatedAt: now
   };
 
-  // Default Approved Panchayat
+  // Default Approved Panchayat (Demo Village: Borgaon)
   const panchayat1: Panchayat = {
-    id: 'panchayat-shivajinagar',
-    name: 'Shivaji Nagar Gram Panchayat',
-    code: 'GP-MH-PUN-001',
-    district: 'Pune',
-    taluka: 'Haveli',
+    id: 'panchayat-borgaon',
+    name: 'Borgaon Gram Panchayat',
+    code: 'GP-MH-SGL-001',
+    district: 'Sangli',
+    taluka: 'Walwa',
     state: 'Maharashtra',
-    pincode: '411005',
+    pincode: '415413',
     sarpanchName: 'Smt. Sunanda Deshmukh',
     gramSevakName: 'Shri. Ramesh Jadhav',
     contactPhone: '+91 98231 45678',
     contactEmail: 'panchayat1@gramease.gov.in',
-    officeAddress: 'Main Gram Panchayat Bhavan, Shivaji Nagar',
+    officeAddress: 'Main Gram Panchayat Bhavan, Borgaon',
     status: 'approved',
     approvedAt: now,
     createdAt: now,
@@ -147,36 +199,36 @@ export function seedInitialData(db: DatabaseSchema): void {
     updatedAt: now
   };
 
-  // Panchayat Sarpanch User for Shivaji Nagar
+  // Panchayat Sarpanch User for Borgaon
   const panchayatUser1: User = {
     id: 'usr-panchayat-01',
     role: 'panchayat',
     panchayatRole: 'sarpanch',
-    username: 'shivajinagar_gp',
+    username: 'borgaon_gp',
     email: 'panchayat1@gramease.gov.in',
     password: panchayatPasswordHash,
     name: 'Smt. Sunanda Deshmukh (Sarpanch)',
     phone: '+91 98231 45678',
     status: 'approved',
     panchayatId: panchayat1.id,
-    address: 'Shivaji Nagar Gram Panchayat Office',
+    address: 'Borgaon Gram Panchayat Office',
     createdAt: now,
     updatedAt: now
   };
 
-  // Panchayat Member User for Shivaji Nagar (can create/edit forms, cannot approve)
+  // Panchayat Member User for Borgaon (can create/edit forms, cannot approve)
   const panchayatMember1: User = {
     id: 'usr-panchayat-member-01',
     role: 'panchayat',
     panchayatRole: 'member',
-    username: 'shivajinagar_member',
+    username: 'borgaon_member',
     email: 'member1@gramease.gov.in',
     password: panchayatPasswordHash,
     name: 'Suresh Kulkarni (Panchayat Member)',
     phone: '+91 98231 99887',
     status: 'approved',
     panchayatId: panchayat1.id,
-    address: 'Ward 2, Shivaji Nagar Gram Panchayat',
+    address: 'Ward 2, Borgaon Gram Panchayat',
     createdAt: now,
     updatedAt: now
   };
@@ -198,7 +250,7 @@ export function seedInitialData(db: DatabaseSchema): void {
     updatedAt: now
   };
 
-  // Approved Citizen under Shivaji Nagar
+  // Approved Citizen under Borgaon
   const citizen1: User = {
     id: 'usr-citizen-01',
     role: 'citizen',
@@ -210,12 +262,12 @@ export function seedInitialData(db: DatabaseSchema): void {
     status: 'approved',
     panchayatId: panchayat1.id,
     aadhaar: '4532 8901 7654',
-    address: 'House No. 42, Shivaji Nagar Ward 2, Pune',
+    address: 'House No. 42, Borgaon Ward 2, Tal. Walwa, Sangli',
     createdAt: now,
     updatedAt: now
   };
 
-  // Pending Citizen under Shivaji Nagar (waiting for Panchayat approval)
+  // Pending Citizen under Borgaon (waiting for Panchayat approval)
   const citizen2: User = {
     id: 'usr-citizen-02',
     role: 'citizen',
@@ -227,7 +279,7 @@ export function seedInitialData(db: DatabaseSchema): void {
     status: 'pending',
     panchayatId: panchayat1.id,
     aadhaar: '6789 1234 9876',
-    address: 'Gat No. 104, Green Field Road, Shivaji Nagar',
+    address: 'Gat No. 104, Green Field Road, Borgaon',
     createdAt: now,
     updatedAt: now
   };
@@ -247,9 +299,9 @@ export function seedInitialData(db: DatabaseSchema): void {
       fullName: 'Rahul Gaikwad',
       fatherOrSpouseName: 'Suresh Gaikwad',
       dob: '1996-05-14',
-      placeOfBirth: 'Pune, Maharashtra',
+      placeOfBirth: 'Sangli, Maharashtra',
       residenceYears: 28,
-      address: 'House No. 42, Shivaji Nagar Ward 2, Pune',
+      address: 'House No. 42, Borgaon Ward 2, Tal. Walwa, Sangli',
       idProofType: 'Aadhaar Card',
       idProofNumber: '4532 8901 7654',
       purpose: 'Government Job Application & Domicile Proof'
@@ -260,7 +312,7 @@ export function seedInitialData(db: DatabaseSchema): void {
     ],
     reviewedBy: panchayatUser1.id,
     reviewedAt: now,
-    remarks: 'Verified resident of Shivaji Nagar for over 25 years.',
+    remarks: 'Verified resident of Borgaon for over 25 years.',
     appliedAt: new Date(Date.now() - 5 * 86400000).toISOString()
   };
 
@@ -274,6 +326,7 @@ export function seedInitialData(db: DatabaseSchema): void {
     citizenName: citizen1.name,
     panchayatId: panchayat1.id,
     panchayatName: panchayat1.name,
+    taluka: panchayat1.taluka,
     district: panchayat1.district,
     state: panchayat1.state,
     issueDate: new Date().toISOString().split('T')[0],
@@ -331,7 +384,7 @@ export function seedInitialData(db: DatabaseSchema): void {
       gender: 'Male',
       dob: '2026-01-15',
       tob: '09:45 AM',
-      placeOfBirth: 'Primary Health Centre, Shivaji Nagar',
+      placeOfBirth: 'Primary Health Centre, Borgaon',
       fatherName: 'Rahul Suresh Gaikwad',
       fatherAadhaar: '4532 8901 7654',
       motherName: 'Pooja Rahul Gaikwad',
@@ -349,7 +402,7 @@ export function seedInitialData(db: DatabaseSchema): void {
     {
       id: 'act-001',
       type: 'panchayat_created',
-      description: 'Shivaji Nagar Gram Panchayat registered and was approved by Admin',
+      description: 'Borgaon Gram Panchayat registered and was approved by Admin',
       actorRole: 'admin',
       actorName: 'Chief Administrative Officer',
       targetId: panchayat1.id,
@@ -369,7 +422,7 @@ export function seedInitialData(db: DatabaseSchema): void {
     {
       id: 'act-003',
       type: 'citizen_registered',
-      description: 'Sunita Patil registered for Shivaji Nagar Gram Panchayat (Pending Panchayat Approval)',
+      description: 'Sunita Patil registered for Borgaon Gram Panchayat (Pending Panchayat Approval)',
       actorRole: 'citizen',
       actorName: 'Sunita Patil',
       targetId: citizen2.id,
@@ -389,7 +442,7 @@ export function seedInitialData(db: DatabaseSchema): void {
   ];
 
   db.users = [adminUser, panchayatUser1, panchayatMember1, panchayatUser2, citizen1, citizen2];
-  db.panchayats = [panchayat1, panchayat2];
+  db.panchayats = [panchayat1, ...buildExtraVillages(now), panchayat2];
   db.applications = [app1, app2, app3];
   db.certificates = [cert1];
   db.activities = activities;

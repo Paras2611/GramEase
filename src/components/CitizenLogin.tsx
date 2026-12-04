@@ -29,18 +29,36 @@ export default function CitizenLogin({ onLogin }: { onLogin: (role: string) => v
   const [regAadhaar, setRegAadhaar] = useState('');
   const [regAddress, setRegAddress] = useState('');
 
+  const FALLBACK_VILLAGES = [
+    { id: 'panchayat-borgaon', name: 'Borgaon Gram Panchayat', code: 'GP-MH-SGL-001', district: 'Sangli', taluka: 'Walwa', state: 'Maharashtra' },
+    { id: 'panchayat-shirpur', name: 'Shirpur Gram Panchayat', code: 'GP-MH-DHL-002', district: 'Dhule', taluka: 'Shirpur', state: 'Maharashtra' },
+    { id: 'panchayat-khedgaon', name: 'Khedgaon Gram Panchayat', code: 'GP-MH-NSK-003', district: 'Nashik', taluka: 'Dindori', state: 'Maharashtra' },
+    { id: 'panchayat-pimpalgaon', name: 'Pimpalgaon Gram Panchayat', code: 'GP-MH-PUN-004', district: 'Pune', taluka: 'Junnar', state: 'Maharashtra' },
+    { id: 'panchayat-wadgaon', name: 'Wadgaon Gram Panchayat', code: 'GP-MH-SAT-005', district: 'Satara', taluka: 'Karad', state: 'Maharashtra' },
+    { id: 'panchayat-akluj', name: 'Akluj Gram Panchayat', code: 'GP-MH-SOL-006', district: 'Solapur', taluka: 'Malshiras', state: 'Maharashtra' },
+    { id: 'panchayat-kankavli', name: 'Kankavli Gram Panchayat', code: 'GP-MH-SND-007', district: 'Sindhudurg', taluka: 'Kankavli', state: 'Maharashtra' },
+    { id: 'panchayat-ralegansiddhi', name: 'Ralegan Siddhi Gram Panchayat', code: 'GP-MH-AHM-008', district: 'Ahilyanagar', taluka: 'Parner', state: 'Maharashtra' },
+    { id: 'panchayat-hiwarebazar', name: 'Hiware Bazar Gram Panchayat', code: 'GP-MH-AHM-009', district: 'Ahilyanagar', taluka: 'Nagar', state: 'Maharashtra' },
+    { id: 'panchayat-mendhalekha', name: 'Mendha Lekha Gram Panchayat', code: 'GP-MH-GAD-010', district: 'Gadchiroli', taluka: 'Dhanora', state: 'Maharashtra' },
+  ];
+
   const loadVillages = () => {
     setLoadingPanchayats(true);
     api.auth.getPublicPanchayats()
       .then(res => {
-        if (res.success && res.panchayats) {
+        if (res.success && res.panchayats && res.panchayats.length > 0) {
           setPanchayats(res.panchayats);
           if (res.panchayats.length === 1) {
             setRegPanchayatId(res.panchayats[0].id);
           }
+        } else {
+          setPanchayats(FALLBACK_VILLAGES);
         }
       })
-      .catch(err => console.error('Failed to load Villages/Panchayats:', err))
+      .catch(err => {
+        console.error('Failed to load Villages/Panchayats:', err);
+        setPanchayats(FALLBACK_VILLAGES);
+      })
       .finally(() => setLoadingPanchayats(false));
   };
 

@@ -99,10 +99,10 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
       type: cert.type,
       title: cert.title,
       citizenName: cert.citizenName,
-      panchayatName: cert.panchayatName,
-      taluka: cert.taluka,
-      district: cert.district,
-      state: cert.state,
+      panchayatName: cert.panchayatName || pInfo?.name || currentUser?.panchayatName || 'Borgaon Gram Panchayat',
+      taluka: cert.taluka || pInfo?.taluka || 'Walwa',
+      district: cert.district || pInfo?.district || 'Sangli',
+      state: cert.state || pInfo?.state || 'Maharashtra',
       sarpanchName: cert.sarpanchName,
       upSarpanchName: cert.upSarpanchName,
       panchayatEstDate: cert.panchayatEstDate,
@@ -130,13 +130,13 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
         <div>
           <div className="flex items-center gap-2 text-blue-300 text-xs font-bold uppercase tracking-wider mb-1">
             <Landmark className="w-4 h-4 text-orange-400" />
-            Gram Panchayat: {pInfo?.name || currentUser?.panchayatName || 'Shivaji Nagar Gram Panchayat'}
+            Gram Panchayat: {pInfo?.name || currentUser?.panchayatName || 'Borgaon Gram Panchayat'}
           </div>
           <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
             {t('welcome')}, {overviewData?.citizen?.name || currentUser?.name || 'Rahul Gaikwad'}
           </h2>
           <p className="text-xs sm:text-sm text-blue-200/90 mt-1">
-            {t('residentOf')} {overviewData?.citizen?.address || currentUser?.address || 'Ward No. 2'} &bull; {pInfo?.district || 'Pune'}
+            {t('residentOf')} {overviewData?.citizen?.address || currentUser?.address || 'Ward No. 2'} &bull; {pInfo?.district || 'Sangli'}
           </p>
         </div>
 

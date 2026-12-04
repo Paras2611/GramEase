@@ -31,6 +31,7 @@ router.get('/overview', (req: AuthenticatedRequest, res: Response) => {
         id: panchayat.id,
         name: panchayat.name,
         code: panchayat.code,
+        taluka: panchayat.taluka,
         district: panchayat.district,
         state: panchayat.state,
         sarpanchName: panchayat.sarpanchName,

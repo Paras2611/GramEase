@@ -313,10 +313,10 @@ export default function PanchayatDashboard() {
       type: cert.type,
       title: cert.title,
       citizenName: cert.citizenName,
-      panchayatName: cert.panchayatName,
-      taluka: cert.taluka,
-      district: cert.district,
-      state: cert.state,
+      panchayatName: cert.panchayatName || pDetails.name || currentUser?.panchayatName || 'Borgaon Gram Panchayat',
+      taluka: cert.taluka || pDetails.taluka || 'Walwa',
+      district: cert.district || pDetails.district || 'Sangli',
+      state: cert.state || pDetails.state || 'Maharashtra',
       sarpanchName: cert.sarpanchName,
       upSarpanchName: cert.upSarpanchName,
       panchayatEstDate: cert.panchayatEstDate,
@@ -364,7 +364,7 @@ export default function PanchayatDashboard() {
             {pDetails.name || currentUser?.panchayatName || 'Gram Panchayat Bhavan'}
           </h2>
           <p className="text-xs sm:text-sm text-amber-200/90 mt-1">
-            District: {pDetails.district || currentUser?.panchayatDistrict || 'Pune'} &bull; Code: {pDetails.code || currentUser?.panchayatCode || 'GP'} &bull; Sarpanch: {pDetails.sarpanchName || 'Hon. Sarpanch'}
+            District: {pDetails.district || currentUser?.panchayatDistrict || 'Sangli'} &bull; Code: {pDetails.code || currentUser?.panchayatCode || 'GP'} &bull; Sarpanch: {pDetails.sarpanchName || 'Hon. Sarpanch'}
           </p>
         </div>
 
