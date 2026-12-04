@@ -350,11 +350,11 @@ export default function PanchayatDashboard() {
         <div>
           <div className="flex flex-wrap items-center gap-2 text-amber-300 text-xs font-bold uppercase tracking-wider mb-1">
             <Landmark className="w-4 h-4 text-orange-400" />
-            <span>Gram Panchayat Portal</span>
+            <span>{t('panchayatPortal')}</span>
             <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black ${
               isSarpanch ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-amber-500/20 text-amber-200 border border-amber-400/40'
             }`}>
-              {isSarpanch ? 'SARPANCH (APPROVAL AUTHORITY)' : 'PANCHAYAT MEMBER (FORM ENTRY ONLY)'}
+              {isSarpanch ? t('sarpanchBadge') : t('memberBadge')}
             </span>
           </div>
           <h2 className="text-xl sm:text-3xl font-black tracking-tight text-white">
@@ -373,14 +373,14 @@ export default function PanchayatDashboard() {
             title="Refresh Data"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
+            {t('refresh')}
           </button>
           <button
             onClick={() => setActiveTab('direct')}
             className="px-4 py-2.5 sm:py-3 bg-orange-500 hover:bg-orange-600 rounded-xl text-white font-bold text-xs sm:text-sm shadow-md transition-all flex items-center gap-2"
           >
             <FileSpreadsheet className="w-4 h-4" />
-            {isSarpanch ? 'Allocate Certificate' : 'Create User Form'}
+            {isSarpanch ? t('allocateCertBtn') : t('createUserFormBtn')}
           </button>
         </div>
       </div>
@@ -389,10 +389,10 @@ export default function PanchayatDashboard() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm flex items-center justify-between">
           <div>
-            <p className="text-xs uppercase font-bold text-slate-500 tracking-wider">Registered Citizens</p>
+            <p className="text-xs uppercase font-bold text-slate-500 tracking-wider">{t('registeredCitizens')}</p>
             <h3 className="text-3xl font-black text-slate-900 mt-1">{dashboardData?.stats?.totalCitizens || citizens.length}</h3>
             <p className="text-xs font-semibold text-emerald-600 mt-1">
-              {dashboardData?.stats?.approvedCitizens || approvedCitizens.length} Approved &bull; {dashboardData?.stats?.pendingCitizens || pendingCitizens.length} Pending
+              {dashboardData?.stats?.approvedCitizens || approvedCitizens.length} {t('approved')} &bull; {dashboardData?.stats?.pendingCitizens || pendingCitizens.length} {t('pending')}
             </p>
           </div>
           <div className="w-12 h-12 bg-blue-100 text-blue-700 rounded-2xl flex items-center justify-center font-bold">
@@ -402,9 +402,9 @@ export default function PanchayatDashboard() {
 
         <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm flex items-center justify-between">
           <div>
-            <p className="text-xs uppercase font-bold text-slate-500 tracking-wider">Citizen Approvals</p>
+            <p className="text-xs uppercase font-bold text-slate-500 tracking-wider">{t('citizenApprovals')}</p>
             <h3 className="text-3xl font-black text-slate-900 mt-1">{pendingCitizens.length}</h3>
-            <p className="text-xs font-semibold text-amber-600 mt-1">Require Panchayat Approval</p>
+            <p className="text-xs font-semibold text-amber-600 mt-1">{t('requirePanchayatApproval')}</p>
           </div>
           <div className="w-12 h-12 bg-amber-100 text-amber-700 rounded-2xl flex items-center justify-center font-bold">
             <UserCheck className="w-6 h-6" />
@@ -413,11 +413,11 @@ export default function PanchayatDashboard() {
 
         <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm flex items-center justify-between">
           <div>
-            <p className="text-xs uppercase font-bold text-slate-500 tracking-wider">Pending Cert Requests</p>
+            <p className="text-xs uppercase font-bold text-slate-500 tracking-wider">{t('pendingCertRequests')}</p>
             <h3 className="text-3xl font-black text-slate-900 mt-1">
               {applications.filter(a => a.status === 'pending').length}
             </h3>
-            <p className="text-xs font-semibold text-orange-600 mt-1">Awaiting Verification</p>
+            <p className="text-xs font-semibold text-orange-600 mt-1">{t('awaitingVerification')}</p>
           </div>
           <div className="w-12 h-12 bg-orange-100 text-orange-700 rounded-2xl flex items-center justify-center font-bold">
             <Clock className="w-6 h-6" />
@@ -426,9 +426,9 @@ export default function PanchayatDashboard() {
 
         <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm flex items-center justify-between">
           <div>
-            <p className="text-xs uppercase font-bold text-slate-500 tracking-wider">Issued Certificates</p>
+            <p className="text-xs uppercase font-bold text-slate-500 tracking-wider">{t('issuedCertificates')}</p>
             <h3 className="text-3xl font-black text-slate-900 mt-1">{certificates.length}</h3>
-            <p className="text-xs font-semibold text-emerald-600 mt-1">Officially Allocated</p>
+            <p className="text-xs font-semibold text-emerald-600 mt-1">{t('officiallyAllocated')}</p>
           </div>
           <div className="w-12 h-12 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center font-bold">
             <CheckCircle2 className="w-6 h-6" />
@@ -470,7 +470,7 @@ export default function PanchayatDashboard() {
           }`}
         >
           <FileText className="w-4 h-4" />
-          Certificate Applications
+          {t('tabCertApps')}
           {applications.filter(a => a.status === 'pending').length > 0 && (
             <span className="bg-amber-400 text-slate-900 text-xs px-2 py-0.5 rounded-full font-black">
               {applications.filter(a => a.status === 'pending').length}
@@ -485,7 +485,7 @@ export default function PanchayatDashboard() {
           }`}
         >
           <Users className="w-4 h-4" />
-          Citizen Directory & Approvals
+          {t('tabCitizenDir')}
           {pendingCitizens.length > 0 && (
             <span className="bg-rose-500 text-white text-xs px-2 py-0.5 rounded-full font-black animate-pulse">
               {pendingCitizens.length}
@@ -500,7 +500,7 @@ export default function PanchayatDashboard() {
           }`}
         >
           <CheckCircle2 className="w-4 h-4" />
-          Issued Certificates ({certificates.length})
+          {t('tabIssuedCerts')} ({certificates.length})
         </button>
 
         <button
@@ -510,7 +510,7 @@ export default function PanchayatDashboard() {
           }`}
         >
           <PlusCircle className="w-4 h-4" />
-          {isSarpanch ? 'Direct Certificate Allocation' : 'Create User Form'}
+          {isSarpanch ? t('tabDirectAlloc') : t('createUserFormBtn')}
         </button>
 
         <button
@@ -520,7 +520,7 @@ export default function PanchayatDashboard() {
           }`}
         >
           <Shield className="w-4 h-4" />
-          Panchayat Members ({members.length})
+          {t('tabPanchayatMembers')} ({members.length})
         </button>
       </div>
 
@@ -615,17 +615,17 @@ export default function PanchayatDashboard() {
                             title="Inspect Details"
                           >
                             <Eye className="w-3.5 h-3.5" />
-                            Review
+                            {t('reviewBtn')}
                           </button>
 
                           {app.status === 'pending' && (
                             <button
                               onClick={() => handleOpenEditApp(app)}
                               className="p-1.5 hover:bg-amber-50 rounded-lg text-amber-700 text-xs font-bold flex items-center gap-1 border border-amber-200"
-                              title="Edit Form Data"
+                              title={t('editFormBtn')}
                             >
                               <Edit3 className="w-3.5 h-3.5" />
-                              Edit Form
+                              {t('editFormBtn')}
                             </button>
                           )}
 
@@ -635,13 +635,13 @@ export default function PanchayatDashboard() {
                               disabled={actionLoading}
                               className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition-all shadow-sm"
                             >
-                              Approve &amp; Allocate
+                              {t('approveAllocateBtn')}
                             </button>
                           )}
 
                           {app.status === 'pending' && !isSarpanch && (
                             <span className="px-2 py-1 bg-slate-100 text-slate-500 text-[10px] font-bold rounded-lg">
-                              Sarpanch Approval Req.
+                              {t('sarpanchApprovalReq')}
                             </span>
                           )}
                         </div>

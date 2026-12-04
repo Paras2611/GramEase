@@ -53,7 +53,7 @@ export default function AdminLogin({ onLogin }: { onLogin: (role: string) => voi
         {/* Top Header */}
         <div className="flex justify-between items-center gap-2 mb-6">
           <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-purple-600 transition-colors">
-            <ArrowLeft className="w-4 h-4" /> Back to Portals
+            <ArrowLeft className="w-4 h-4" /> {t('backToPortals')}
           </Link>
           <div className="flex items-center gap-2">
             <ThemeToggle variant="light" />
@@ -66,8 +66,8 @@ export default function AdminLogin({ onLogin }: { onLogin: (role: string) => voi
             <Shield className="w-8 h-8" />
           </div>
           <div>
-            <h2 className="text-2xl font-black text-slate-900">Admin Portal</h2>
-            <p className="text-xs font-bold uppercase tracking-wider text-purple-700">Chief System Administrator</p>
+            <h2 className="text-2xl font-black text-slate-900">{t('adminPortal')}</h2>
+            <p className="text-xs font-bold uppercase tracking-wider text-purple-700">{t('chiefSysAdmin')}</p>
           </div>
         </div>
 
@@ -81,7 +81,7 @@ export default function AdminLogin({ onLogin }: { onLogin: (role: string) => voi
         <form onSubmit={handleLoginSubmit} className="space-y-4">
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-              Admin Username / Email
+              {t('adminUserOrEmail')}
             </label>
             <div className="relative">
               <input
@@ -97,7 +97,7 @@ export default function AdminLogin({ onLogin }: { onLogin: (role: string) => voi
 
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-              Password
+              {t('password')}
             </label>
             <div className="relative">
               <input
@@ -117,7 +117,7 @@ export default function AdminLogin({ onLogin }: { onLogin: (role: string) => voi
             className="w-full bg-purple-700 hover:bg-purple-800 text-white p-3.5 rounded-xl font-bold transition-all shadow-md shadow-purple-700/30 flex items-center justify-center gap-2 mt-2 disabled:opacity-50"
           >
             <Shield className="w-4 h-4" />
-            {loading ? 'Authenticating System...' : 'Sign In as Administrator'}
+            {loading ? t('authenticating') : t('signInAdminBtn')}
           </button>
 
           <button
@@ -125,7 +125,7 @@ export default function AdminLogin({ onLogin }: { onLogin: (role: string) => voi
             onClick={handleDemoFill}
             className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 p-2.5 rounded-xl text-xs font-bold transition-all"
           >
-            ⚡ Fill Chief Admin Credentials
+            {t('demoAdminBtn')}
           </button>
         </form>
       </div>

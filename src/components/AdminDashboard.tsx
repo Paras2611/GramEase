@@ -240,35 +240,35 @@ export default function AdminDashboard() {
         <div>
           <div className="flex items-center gap-2 text-purple-300 text-xs font-bold uppercase tracking-wider mb-1">
             <Shield className="w-4 h-4 text-purple-400" />
-            Central E-Governance Administration
+            {t('centralGovAdmin')}
           </div>
-          <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">Chief Administrator Control Center</h2>
-          <p className="text-sm text-purple-200/80 mt-1">Full-system oversight: approve Panchayats, citizens, and monitor village activity.</p>
+          <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">{t('adminControlCenter')}</h2>
+          <p className="text-sm text-purple-200/80 mt-1">{t('adminControlDesc')}</p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <button
             onClick={loadAllData}
             disabled={loading}
             className="p-3 bg-white/10 hover:bg-white/20 rounded-xl text-white transition-all flex items-center gap-2 text-sm font-bold"
-            title="Refresh Data"
+            title={t('refresh')}
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
+            {t('refresh')}
           </button>
           <button
             onClick={() => setIsAddPanchayatOpen(true)}
             className="px-4 py-3 bg-purple-500 hover:bg-purple-600 rounded-xl text-white transition-all shadow-md font-bold text-sm flex items-center gap-2"
           >
             <PlusCircle className="w-4 h-4" />
-            Add Panchayat
+            {t('addPanchayat')}
           </button>
           <button
             onClick={() => setIsAddCitizenOpen(true)}
             className="px-4 py-3 bg-indigo-500 hover:bg-indigo-600 rounded-xl text-white transition-all shadow-md font-bold text-sm flex items-center gap-2"
           >
             <PlusCircle className="w-4 h-4" />
-            Add Citizen
+            {t('addCitizen')}
           </button>
         </div>
       </div>
@@ -282,7 +282,7 @@ export default function AdminDashboard() {
           }`}
         >
           <BarChart3 className="w-4 h-4" />
-          Analysis Dashboard
+          {t('tabAnalysis')}
         </button>
 
         <button
@@ -292,7 +292,7 @@ export default function AdminDashboard() {
           }`}
         >
           <Building2 className="w-4 h-4" />
-          Panchayats & Approvals
+          {t('tabPanchayatsApprovals')}
           {pendingPanchayats.length > 0 && (
             <span className="bg-amber-500 text-white text-xs px-2 py-0.5 rounded-full font-black animate-pulse">
               {pendingPanchayats.length}
@@ -307,7 +307,7 @@ export default function AdminDashboard() {
           }`}
         >
           <Users className="w-4 h-4" />
-          Citizens Directory
+          {t('tabCitizensDir')}
         </button>
 
         <button
@@ -317,7 +317,7 @@ export default function AdminDashboard() {
           }`}
         >
           <FileText className="w-4 h-4" />
-          Applications & Certificates
+          {t('tabAppsCerts')}
         </button>
       </div>
 
@@ -328,10 +328,10 @@ export default function AdminDashboard() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex items-center justify-between">
               <div>
-                <p className="text-xs uppercase font-bold text-slate-500 tracking-wider">Total Panchayats</p>
+                <p className="text-xs uppercase font-bold text-slate-500 tracking-wider">{t('totalPanchayats')}</p>
                 <h3 className="text-3xl font-black text-slate-900 mt-1">{analysisData?.summary?.totalPanchayats || 0}</h3>
                 <p className="text-xs font-semibold text-emerald-600 mt-1">
-                  {analysisData?.summary?.approvedPanchayats || 0} Approved &bull; {analysisData?.summary?.pendingPanchayats || 0} Pending
+                  {analysisData?.summary?.approvedPanchayats || 0} {t('approved')} &bull; {analysisData?.summary?.pendingPanchayats || 0} {t('pending')}
                 </p>
               </div>
               <div className="w-12 h-12 bg-amber-100 text-amber-700 rounded-2xl flex items-center justify-center font-bold">
@@ -341,10 +341,10 @@ export default function AdminDashboard() {
 
             <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex items-center justify-between">
               <div>
-                <p className="text-xs uppercase font-bold text-slate-500 tracking-wider">Total Citizens</p>
+                <p className="text-xs uppercase font-bold text-slate-500 tracking-wider">{t('totalCitizens')}</p>
                 <h3 className="text-3xl font-black text-slate-900 mt-1">{analysisData?.summary?.totalCitizens || 0}</h3>
                 <p className="text-xs font-semibold text-indigo-600 mt-1">
-                  {analysisData?.summary?.approvedCitizens || 0} Approved &bull; {analysisData?.summary?.pendingCitizens || 0} Pending
+                  {analysisData?.summary?.approvedCitizens || 0} {t('approved')} &bull; {analysisData?.summary?.pendingCitizens || 0} {t('pending')}
                 </p>
               </div>
               <div className="w-12 h-12 bg-indigo-100 text-indigo-700 rounded-2xl flex items-center justify-center font-bold">
@@ -354,10 +354,10 @@ export default function AdminDashboard() {
 
             <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex items-center justify-between">
               <div>
-                <p className="text-xs uppercase font-bold text-slate-500 tracking-wider">Total Applications</p>
+                <p className="text-xs uppercase font-bold text-slate-500 tracking-wider">{t('totalApplications')}</p>
                 <h3 className="text-3xl font-black text-slate-900 mt-1">{analysisData?.summary?.totalApplications || 0}</h3>
                 <p className="text-xs font-semibold text-orange-600 mt-1">
-                  {analysisData?.summary?.pendingApplications || 0} Pending Review
+                  {analysisData?.summary?.pendingApplications || 0} {t('pending')}
                 </p>
               </div>
               <div className="w-12 h-12 bg-orange-100 text-orange-700 rounded-2xl flex items-center justify-center font-bold">
@@ -367,9 +367,9 @@ export default function AdminDashboard() {
 
             <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex items-center justify-between">
               <div>
-                <p className="text-xs uppercase font-bold text-slate-500 tracking-wider">Issued Certificates</p>
+                <p className="text-xs uppercase font-bold text-slate-500 tracking-wider">{t('issuedCertificates')}</p>
                 <h3 className="text-3xl font-black text-slate-900 mt-1">{analysisData?.summary?.totalIssuedCertificates || 0}</h3>
-                <p className="text-xs font-semibold text-emerald-600 mt-1">Verified & Digitally Signed</p>
+                <p className="text-xs font-semibold text-emerald-600 mt-1">{t('officiallyAllocated')}</p>
               </div>
               <div className="w-12 h-12 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center font-bold">
                 <CheckCircle2 className="w-6 h-6" />

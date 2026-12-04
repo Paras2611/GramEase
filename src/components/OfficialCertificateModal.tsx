@@ -1,5 +1,6 @@
 import { useRef } from 'react';
-import { Printer, Download, X, ShieldCheck } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Printer, X, ShieldCheck } from 'lucide-react';
 import OfficialCertificateRenderer from './OfficialCertificateRenderer';
 import { CertificateData, printCertificateElement } from '../utils/certificatePdf';
 
@@ -9,6 +10,7 @@ interface Props {
 }
 
 export default function OfficialCertificateModal({ cert, onClose }: Props) {
+  const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
 
   if (!cert) return null;
@@ -43,7 +45,7 @@ export default function OfficialCertificateModal({ cert, onClose }: Props) {
               className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all flex items-center gap-1.5"
             >
               <Printer className="w-4 h-4" />
-              Print / Save Official PDF
+              {t('printSavePdf')}
             </button>
             <button
               onClick={onClose}

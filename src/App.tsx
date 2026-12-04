@@ -99,11 +99,11 @@ export default function App() {
                     userRole === 'admin' ? 'bg-purple-100 text-purple-800' :
                     userRole === 'panchayat' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'
                   }`}>
-                    {userRole.toUpperCase()}
+                    {userRole === 'admin' ? t('roleAdmin') : userRole === 'panchayat' ? t('rolePanchayat') : t('roleCitizen')}
                   </span>
                 </h1>
                 <p className="text-[11px] tracking-wider text-slate-500 hidden sm:block">
-                  {currentUser?.panchayatName || 'Digital Rural Governance System'}
+                  {currentUser?.panchayatName || t('ruralGovSubtitle')}
                 </p>
               </div>
             </Link>
@@ -128,10 +128,10 @@ export default function App() {
               <button
                 onClick={handleLogout}
                 className="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5"
-                title="Logout"
+                title={t('logout')}
               >
                 <LogOut className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Logout</span>
+                <span className="hidden sm:inline">{t('logout')}</span>
               </button>
             </div>
           </nav>
@@ -155,7 +155,9 @@ export default function App() {
                     <h2 className="text-base font-bold text-slate-900 leading-tight">
                       {currentUser?.name || (userRole === 'admin' ? 'Chief Administrator' : userRole === 'panchayat' ? 'Gram Panchayat' : 'Citizen')}
                     </h2>
-                    <span className="text-[11px] font-bold text-indigo-600 capitalize">{userRole} Portal</span>
+                    <span className="text-[11px] font-bold text-indigo-600 capitalize">
+                      {userRole === 'admin' ? t('adminPortal') : userRole === 'panchayat' ? t('panchayatPortal') : t('citizenPortal')}
+                    </span>
                   </div>
                 </div>
               </Link>
@@ -168,7 +170,7 @@ export default function App() {
                     className="p-3 rounded-2xl bg-purple-50 text-purple-900 font-bold text-xs flex items-center gap-2.5 hover:bg-purple-100 transition-all"
                   >
                     <Shield className="w-4 h-4 text-purple-700" />
-                    Admin Control Panel
+                    {t('adminControlPanel')}
                   </Link>
                 )}
 
@@ -178,7 +180,7 @@ export default function App() {
                     className="p-3 rounded-2xl bg-orange-50 text-orange-900 font-bold text-xs flex items-center gap-2.5 hover:bg-orange-100 transition-all"
                   >
                     <Landmark className="w-4 h-4 text-orange-700" />
-                    Panchayat Allocation Desk
+                    {t('panchayatAllocationDesk')}
                   </Link>
                 )}
 
@@ -188,7 +190,7 @@ export default function App() {
                     className="p-3 rounded-2xl bg-blue-50 text-blue-900 font-bold text-xs flex items-center gap-2.5 hover:bg-blue-100 transition-all"
                   >
                     <User className="w-4 h-4 text-blue-700" />
-                    Citizen Certificate Center
+                    {t('citizenCertificateCenter')}
                   </Link>
                 )}
 
@@ -198,7 +200,7 @@ export default function App() {
                     className="p-3 rounded-2xl bg-indigo-50 text-indigo-900 font-bold text-xs flex items-center gap-2.5 hover:bg-indigo-100 transition-all"
                   >
                     <FileText className="w-4 h-4 text-indigo-700" />
-                    .docx Certificate Generator
+                    {t('docxGeneratorLink')}
                   </Link>
                 )}
 
@@ -207,7 +209,7 @@ export default function App() {
                   className="p-3 rounded-2xl text-slate-700 font-semibold text-xs flex items-center gap-2.5 hover:bg-slate-50 transition-all"
                 >
                   <Building2 className="w-4 h-4 text-slate-500" />
-                  Government Schemes
+                  {t('schemes')}
                 </Link>
 
                 <Link 
@@ -215,7 +217,7 @@ export default function App() {
                   className="p-3 rounded-2xl text-slate-700 font-semibold text-xs flex items-center gap-2.5 hover:bg-slate-50 transition-all"
                 >
                   <FileText className="w-4 h-4 text-slate-500" />
-                  Payment & Tax History
+                  {t('paymentHistory')}
                 </Link>
               </div>
 
@@ -223,20 +225,20 @@ export default function App() {
               <div className="bg-white flex-1 p-5 rounded-3xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
                 <h3 className="font-bold text-sm mb-3 flex items-center gap-2 text-slate-900">
                   <span className="w-2.5 h-2.5 bg-red-500 rounded-full animate-ping"></span>
-                  {t('announcements', 'Village Notices & Alerts')}
+                  {t('announcements')}
                 </h3>
                 <div className="space-y-3 overflow-y-auto flex-1 pr-1 text-xs">
                   <div className="p-3 bg-red-50 rounded-xl border-l-4 border-red-500">
-                    <p className="font-bold text-red-900 uppercase text-[10px]">Panchayat Notice</p>
-                    <p className="text-red-800 mt-1 leading-snug">Digital issuance of Citizenship, House Ownership & Birth certificates is now live.</p>
+                    <p className="font-bold text-red-900 uppercase text-[10px]">{t('panchayatNotice')}</p>
+                    <p className="text-red-800 mt-1 leading-snug">{t('panchayatNoticeDesc')}</p>
                   </div>
                   <div className="p-3 bg-indigo-50 rounded-xl border-l-4 border-indigo-500">
-                    <p className="font-bold text-indigo-900 uppercase text-[10px]">Gram Sabha Agenda</p>
-                    <p className="text-indigo-800 mt-1 leading-snug">Annual Village Development & Budget Sabha scheduled for 15th of this month.</p>
+                    <p className="font-bold text-indigo-900 uppercase text-[10px]">{t('gramSabha')}</p>
+                    <p className="text-indigo-800 mt-1 leading-snug">{t('gramSabhaAlert')}</p>
                   </div>
                   <div className="p-3 bg-emerald-50 rounded-xl border-l-4 border-emerald-500">
-                    <p className="font-bold text-emerald-900 uppercase text-[10px]">Water Supply Notice</p>
-                    <p className="text-emerald-800 mt-1 leading-snug">Drinking water pipeline maintenance completed. Regular supply resumed.</p>
+                    <p className="font-bold text-emerald-900 uppercase text-[10px]">{t('waterNotice')}</p>
+                    <p className="text-emerald-800 mt-1 leading-snug">{t('waterSupplyAlert')}</p>
                   </div>
                 </div>
               </div>

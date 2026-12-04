@@ -129,28 +129,28 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
             Gram Panchayat: {pInfo?.name || currentUser?.panchayatName || 'Shivaji Nagar Gram Panchayat'}
           </div>
           <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-            Welcome, {overviewData?.citizen?.name || currentUser?.name || 'Rahul Gaikwad'}
+            {t('welcome')}, {overviewData?.citizen?.name || currentUser?.name || 'Rahul Gaikwad'}
           </h2>
           <p className="text-xs sm:text-sm text-blue-200/90 mt-1">
-            Resident of {overviewData?.citizen?.address || currentUser?.address || 'Ward No. 2'} &bull; District: {pInfo?.district || 'Pune'} &bull; Aadhaar: {overviewData?.citizen?.aadhaar || currentUser?.aadhaar || 'Verified'}
+            {t('residentOf')} {overviewData?.citizen?.address || currentUser?.address || 'Ward No. 2'} &bull; {pInfo?.district || 'Pune'}
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={loadCitizenData}
             disabled={loading}
             className="p-3 bg-white/10 hover:bg-white/20 rounded-xl text-white transition-all flex items-center gap-2 text-sm font-bold"
-            title="Refresh"
+            title={t('refresh')}
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
+            {t('refresh')}
           </button>
           <span className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 ${
             isApproved ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
           }`}>
             {isApproved ? <CheckCircle2 className="w-4 h-4 text-emerald-400" /> : <Clock className="w-4 h-4 text-amber-400" />}
-            {isApproved ? 'Approved Citizen' : 'Pending Panchayat Approval'}
+            {isApproved ? t('approvedCitizen') : t('pendingPanchayatApproval')}
           </span>
         </div>
       </div>
@@ -159,8 +159,8 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
       <div>
         <div className="flex justify-between items-center mb-4">
           <div>
-            <h3 className="text-xl font-black text-slate-900">Gram Panchayat Certificate Services</h3>
-            <p className="text-xs text-slate-500">Apply for official digital certificates issued directly by your Panchayat</p>
+            <h3 className="text-xl font-black text-slate-900">{t('gpCertServices')}</h3>
+            <p className="text-xs text-slate-500">{t('gpCertServicesDesc')}</p>
           </div>
         </div>
 
@@ -171,17 +171,15 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
               <div className="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                 <Users className="w-6 h-6" />
               </div>
-              <h4 className="font-bold text-slate-900 text-base">Citizenship & Domicile</h4>
-              <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                Proof of village residence, native origin and Indian citizenship for official identification.
-              </p>
+              <h4 className="font-bold text-slate-900 text-base">{t('certCitizenshipTitle')}</h4>
+              <p className="text-xs text-slate-500 mt-1 leading-relaxed">{t('certCitizenshipDesc')}</p>
             </div>
             <button
               onClick={() => handleOpenApplyModal('citizenship')}
               className="mt-5 w-full py-2.5 px-4 bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5"
             >
               <PlusCircle className="w-4 h-4" />
-              Apply Now
+              {t('applyNow')}
             </button>
           </div>
 
@@ -191,17 +189,15 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
               <div className="w-12 h-12 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                 <Home className="w-6 h-6" />
               </div>
-              <h4 className="font-bold text-slate-900 text-base">House Ownership (Ghar Patti)</h4>
-              <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                Property Assessment & Ownership Certificate (Form 8) for bank loans and utility connections.
-              </p>
+              <h4 className="font-bold text-slate-900 text-base">{t('certHouseTitle')}</h4>
+              <p className="text-xs text-slate-500 mt-1 leading-relaxed">{t('certHouseDesc')}</p>
             </div>
             <button
               onClick={() => handleOpenApplyModal('house_ownership')}
               className="mt-5 w-full py-2.5 px-4 bg-orange-50 hover:bg-orange-600 text-orange-700 hover:text-white rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5"
             >
               <PlusCircle className="w-4 h-4" />
-              Apply Now
+              {t('applyNow')}
             </button>
           </div>
 
@@ -211,17 +207,15 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
               <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                 <Baby className="w-6 h-6" />
               </div>
-              <h4 className="font-bold text-slate-900 text-base">Birth Certificate</h4>
-              <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                Official certificate issued under Registration of Births and Deaths Act for child admission.
-              </p>
+              <h4 className="font-bold text-slate-900 text-base">{t('certBirthTitle')}</h4>
+              <p className="text-xs text-slate-500 mt-1 leading-relaxed">{t('certBirthDesc')}</p>
             </div>
             <button
               onClick={() => handleOpenApplyModal('birth')}
               className="mt-5 w-full py-2.5 px-4 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5"
             >
               <PlusCircle className="w-4 h-4" />
-              Apply Now
+              {t('applyNow')}
             </button>
           </div>
 
@@ -231,17 +225,15 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
               <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                 <FileText className="w-6 h-6" />
               </div>
-              <h4 className="font-bold text-slate-900 text-base">Death Certificate (Form-6)</h4>
-              <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                Permanent official death registration certificate for inheritance and insurance settlements.
-              </p>
+              <h4 className="font-bold text-slate-900 text-base">{t('certDeathTitle')}</h4>
+              <p className="text-xs text-slate-500 mt-1 leading-relaxed">{t('certDeathDesc')}</p>
             </div>
             <button
               onClick={() => handleOpenApplyModal('death')}
               className="mt-5 w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-700 text-slate-700 hover:text-white rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5"
             >
               <PlusCircle className="w-4 h-4" />
-              Apply Now
+              {t('applyNow')}
             </button>
           </div>
 
@@ -251,57 +243,51 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
               <div className="w-12 h-12 rounded-2xl bg-pink-100 text-pink-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                 <Heart className="w-6 h-6" />
               </div>
-              <h4 className="font-bold text-slate-900 text-base">Marriage Certificate (Form-E)</h4>
-              <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                विवाह नोंदणीचे प्रमाणपत्र under Maharashtra Regulation of Marriage Bureaus Act 1998.
-              </p>
+              <h4 className="font-bold text-slate-900 text-base">{t('certMarriageTitle')}</h4>
+              <p className="text-xs text-slate-500 mt-1 leading-relaxed">{t('certMarriageDesc')}</p>
             </div>
             <button
               onClick={() => handleOpenApplyModal('marriage')}
               className="mt-5 w-full py-2.5 px-4 bg-pink-50 hover:bg-pink-600 text-pink-700 hover:text-white rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5"
             >
               <PlusCircle className="w-4 h-4" />
-              Apply Now
+              {t('applyNow')}
             </button>
           </div>
 
-          {/* 6. Business Certificate (व्यवसाय दाखला) */}
+          {/* 6. Business Certificate */}
           <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm hover:border-amber-400 hover:shadow-md transition-all flex flex-col justify-between group">
             <div>
               <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                 <Briefcase className="w-6 h-6" />
               </div>
-              <h4 className="font-bold text-slate-900 text-base">Business Certificate (व्यवसाय)</h4>
-              <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                Official Sarpanch-signed व्यवसाय दाखला verifying local dairy, trade, or shop operations.
-              </p>
+              <h4 className="font-bold text-slate-900 text-base">{t('certBusinessTitle')}</h4>
+              <p className="text-xs text-slate-500 mt-1 leading-relaxed">{t('certBusinessDesc')}</p>
             </div>
             <button
               onClick={() => handleOpenApplyModal('business')}
               className="mt-5 w-full py-2.5 px-4 bg-amber-50 hover:bg-amber-600 text-amber-800 hover:text-white rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5"
             >
               <PlusCircle className="w-4 h-4" />
-              Apply Now
+              {t('applyNow')}
             </button>
           </div>
 
-          {/* 7. Population Certificate (लोकसंख्या दाखला) */}
+          {/* 7. Population Certificate */}
           <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm hover:border-purple-400 hover:shadow-md transition-all flex flex-col justify-between group">
             <div>
               <div className="w-12 h-12 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                 <Users className="w-6 h-6" />
               </div>
-              <h4 className="font-bold text-slate-900 text-base">Population Certificate (लोकसंख्या)</h4>
-              <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                Official Gram Vikas Adhikari लोकसंख्या दाखला certifying village census population.
-              </p>
+              <h4 className="font-bold text-slate-900 text-base">{t('certPopulationTitle')}</h4>
+              <p className="text-xs text-slate-500 mt-1 leading-relaxed">{t('certPopulationDesc')}</p>
             </div>
             <button
               onClick={() => handleOpenApplyModal('population')}
               className="mt-5 w-full py-2.5 px-4 bg-purple-50 hover:bg-purple-600 text-purple-700 hover:text-white rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5"
             >
               <PlusCircle className="w-4 h-4" />
-              Apply Now
+              {t('applyNow')}
             </button>
           </div>
         </div>
@@ -313,11 +299,11 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
         <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col">
           <div className="flex justify-between items-center mb-4">
             <div>
-              <h3 className="font-bold text-lg text-slate-900">Application Status Tracker</h3>
-              <p className="text-xs text-slate-500">Live review status from your Gram Panchayat</p>
+              <h3 className="font-bold text-lg text-slate-900">{t('appStatusTracker')}</h3>
+              <p className="text-xs text-slate-500">{t('appStatusTrackerDesc')}</p>
             </div>
             <span className="text-xs font-mono font-bold bg-slate-100 px-2.5 py-1 rounded-lg text-slate-700">
-              {applications.length} Submitted
+              {applications.length} {t('submittedCount')}
             </span>
           </div>
 
@@ -325,41 +311,41 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
             {applications.length === 0 ? (
               <div className="text-center py-10 text-slate-400 text-sm">
                 <FileText className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                <p>You haven't submitted any certificate applications yet.</p>
-                <p className="text-xs mt-1">Choose a certificate above to apply.</p>
+                <p>{t('noApplicationsYet')}</p>
+                <p className="text-xs mt-1">{t('chooseCertAbove')}</p>
               </div>
             ) : (
               applications.map(app => (
                 <div key={app.id} className="p-4 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:bg-slate-50 transition-colors">
-                  <div className="flex justify-between items-start">
+                  <div className="flex justify-between items-start gap-2">
                     <div>
                       <span className="text-[10px] font-mono font-bold text-slate-500 bg-slate-200/60 px-2 py-0.5 rounded">
                         {app.id}
                       </span>
                       <h4 className="font-bold text-slate-900 text-sm mt-1 capitalize">
-                        {app.type.replace('_', ' ')} Certificate
+                        {app.type.replace('_', ' ')}
                       </h4>
                     </div>
 
-                    <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                    <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
                       app.status === 'approved' ? 'bg-emerald-100 text-emerald-800' :
                       app.status === 'pending' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'
                     }`}>
                       {app.status === 'approved' && <CheckCircle2 className="w-3 h-3 text-emerald-600" />}
                       {app.status === 'pending' && <Clock className="w-3 h-3 text-amber-600 animate-pulse" />}
                       {app.status === 'rejected' && <XCircle className="w-3 h-3 text-rose-600" />}
-                      {app.status === 'approved' ? 'APPROVED & ALLOCATED' :
-                       app.status === 'pending' ? 'PENDING PANCHAYAT REVIEW' : 'REJECTED'}
+                      {app.status === 'approved' ? t('approvedAndAllocated') :
+                       app.status === 'pending' ? t('pendingReviewStatus') : t('rejectedStatus')}
                     </span>
                   </div>
 
                   <p className="text-xs text-slate-500 mt-2">
-                    Submitted: {new Date(app.appliedAt).toLocaleDateString()}
+                    {t('date')}: {new Date(app.appliedAt).toLocaleDateString()}
                   </p>
 
                   {app.remarks && (
                     <p className="text-xs text-slate-600 bg-white p-2 rounded-xl border border-slate-100 mt-2 font-medium">
-                      Panchayat Note: {app.remarks}
+                      {t('panchayatNoteLabel')} {app.remarks}
                     </p>
                   )}
                 </div>
@@ -372,11 +358,11 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
         <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col">
           <div className="flex justify-between items-center mb-4">
             <div>
-              <h3 className="font-bold text-lg text-slate-900">My Issued Certificates</h3>
-              <p className="text-xs text-slate-500">Official digitally signed certificates ready for download</p>
+              <h3 className="font-bold text-lg text-slate-900">{t('myIssuedCerts')}</h3>
+              <p className="text-xs text-slate-500">{t('myIssuedCertsDesc')}</p>
             </div>
             <span className="text-xs font-mono font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-lg">
-              {certificates.length} Available
+              {certificates.length} {t('availableCount')}
             </span>
           </div>
 
@@ -384,12 +370,12 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
             {certificates.length === 0 ? (
               <div className="text-center py-10 text-slate-400 text-sm">
                 <CheckCircle2 className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                <p>No certificates allocated yet.</p>
-                <p className="text-xs mt-1">Once your Gram Panchayat approves an application, your certificate will appear here.</p>
+                <p>{t('noCertsYet')}</p>
+                <p className="text-xs mt-1">{t('noCertsDesc')}</p>
               </div>
             ) : (
               certificates.map(cert => (
-                <div key={cert.id} className="p-4 rounded-2xl border-2 border-emerald-100 bg-emerald-50/30 flex items-center justify-between gap-4">
+                <div key={cert.id} className="p-4 rounded-2xl border-2 border-emerald-100 bg-emerald-50/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="font-mono text-xs font-bold text-emerald-800 bg-emerald-200/60 px-2 py-0.5 rounded">
@@ -399,16 +385,16 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
                     </div>
                     <h4 className="font-bold text-slate-900 text-sm mt-1">{cert.title}</h4>
                     <p className="text-[11px] text-slate-500 mt-0.5">
-                      Issued by: {cert.signatoryName} ({cert.signatoryDesignation})
+                      {t('issuedBy')} {cert.signatoryName} ({cert.signatoryDesignation})
                     </p>
                   </div>
 
                   <button
                     onClick={() => handleDownloadPDF(cert)}
-                    className="shrink-0 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm transition-all flex items-center gap-1.5"
+                    className="shrink-0 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm transition-all flex items-center justify-center gap-1.5"
                   >
                     <Download className="w-3.5 h-3.5" />
-                    Download PDF
+                    {t('downloadPdf')}
                   </button>
                 </div>
               ))
@@ -427,8 +413,8 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
             <AlertTriangle className="w-6 h-6" />
           </div>
           <div>
-            <h5 className="font-bold text-slate-900 text-sm">Register Complaint</h5>
-            <p className="text-xs text-slate-500">File civic issue to Gram Panchayat</p>
+            <h5 className="font-bold text-slate-900 text-sm">{t('registerComplaint')}</h5>
+            <p className="text-xs text-slate-500">{t('registerComplaintDesc')}</p>
           </div>
         </button>
 
@@ -440,8 +426,8 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
             <Wallet className="w-6 h-6" />
           </div>
           <div>
-            <h5 className="font-bold text-slate-900 text-sm">Download Tax Receipt</h5>
-            <p className="text-xs text-slate-500">Property & water tax assessment</p>
+            <h5 className="font-bold text-slate-900 text-sm">{t('downloadTaxReceipt')}</h5>
+            <p className="text-xs text-slate-500">{t('downloadTaxReceiptDesc')}</p>
           </div>
         </button>
 
@@ -453,8 +439,8 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
             <Shield className="w-6 h-6" />
           </div>
           <div>
-            <h5 className="font-bold text-slate-900 text-sm">Emergency Alert</h5>
-            <p className="text-xs text-slate-500">Broadcast urgent village incident</p>
+            <h5 className="font-bold text-slate-900 text-sm">{t('emergencyAlert')}</h5>
+            <p className="text-xs text-slate-500">{t('emergencyAlertDesc')}</p>
           </div>
         </button>
       </div>
@@ -901,14 +887,14 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
                   onClick={() => setActiveApplyModal(null)}
                   className="px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-600 text-xs"
                 >
-                  Cancel
+                  {t('cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
                   className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-600/30 flex items-center gap-1.5"
                 >
-                  {submitting ? 'Submitting Application...' : 'Send Application to Panchayat'}
+                  {submitting ? t('submittingApp') : t('sendAppToPanchayat')}
                 </button>
               </div>
             </form>

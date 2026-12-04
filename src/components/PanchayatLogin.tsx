@@ -118,7 +118,7 @@ export default function PanchayatLogin({ onLogin }: { onLogin: (role: string) =>
         {/* Top Header */}
         <div className="flex justify-between items-center gap-2 mb-6">
           <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-amber-600 transition-colors">
-            <ArrowLeft className="w-4 h-4" /> Back to Portals
+            <ArrowLeft className="w-4 h-4" /> {t('backToPortals')}
           </Link>
           <div className="flex items-center gap-2">
             <ThemeToggle variant="light" />
@@ -131,9 +131,9 @@ export default function PanchayatLogin({ onLogin }: { onLogin: (role: string) =>
             <Landmark className="w-8 h-8" />
           </div>
           <div>
-            <h2 className="text-2xl font-black text-slate-900">Gram Panchayat Portal</h2>
+            <h2 className="text-2xl font-black text-slate-900">{t('panchayatPortal')}</h2>
             <p className="text-xs font-bold uppercase tracking-wider text-orange-600">
-              {isRegister ? 'Register New Gram Panchayat' : 'Official Panchayat Sign In'}
+              {isRegister ? t('registerNewPanchayat') : t('officialPanchayatSignIn')}
             </p>
           </div>
         </div>
@@ -163,7 +163,7 @@ export default function PanchayatLogin({ onLogin }: { onLogin: (role: string) =>
               !isRegister ? 'bg-white text-orange-700 shadow-sm' : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            Panchayat Sign In
+            {t('panchayatSignIn')}
           </button>
           <button
             type="button"
@@ -172,7 +172,7 @@ export default function PanchayatLogin({ onLogin }: { onLogin: (role: string) =>
               isRegister ? 'bg-white text-orange-700 shadow-sm' : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            Register New Panchayat
+            {t('registerNewPanchayat')}
           </button>
         </div>
 
@@ -181,7 +181,7 @@ export default function PanchayatLogin({ onLogin }: { onLogin: (role: string) =>
           <form onSubmit={handleLoginSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                Official Email / Username
+                {t('officialEmailOrUser')}
               </label>
               <div className="relative">
                 <input
@@ -197,14 +197,14 @@ export default function PanchayatLogin({ onLogin }: { onLogin: (role: string) =>
 
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                Official Password
+                {t('password')}
               </label>
               <div className="relative">
                 <input
                   type="password"
                   value={password}
                   onChange={e => setPassword(e.target.value)}
-                  placeholder="Enter secure password"
+                  placeholder="••••••••"
                   className="w-full p-3.5 pl-11 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500 text-slate-800 text-sm font-medium"
                 />
                 <Lock className="w-5 h-5 text-slate-400 absolute left-3.5 top-3.5" />
@@ -217,7 +217,7 @@ export default function PanchayatLogin({ onLogin }: { onLogin: (role: string) =>
               className="w-full bg-orange-600 hover:bg-orange-700 text-white p-3.5 rounded-xl font-bold transition-all shadow-md shadow-orange-600/30 flex items-center justify-center gap-2 mt-2 disabled:opacity-50"
             >
               <Lock className="w-4 h-4" />
-              {loading ? 'Authenticating...' : 'Sign In to Panchayat Portal'}
+              {loading ? t('authenticating') : t('signInPanchayatBtn')}
             </button>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -226,14 +226,14 @@ export default function PanchayatLogin({ onLogin }: { onLogin: (role: string) =>
                 onClick={() => handleDemoFill('sarpanch')}
                 className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 p-2.5 rounded-xl text-xs font-bold transition-all"
               >
-                ⚡ Demo Sarpanch (Approver)
+                {t('demoSarpanchBtn')}
               </button>
               <button
                 type="button"
                 onClick={() => handleDemoFill('member')}
                 className="w-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 p-2.5 rounded-xl text-xs font-bold transition-all"
               >
-                ⚡ Demo Panchayat Member
+                {t('demoMemberBtn')}
               </button>
             </div>
           </form>

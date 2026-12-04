@@ -116,7 +116,7 @@ export default function CitizenLogin({ onLogin }: { onLogin: (role: string) => v
         {/* Top Header */}
         <div className="flex justify-between items-center gap-2 mb-6">
           <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-indigo-600 transition-colors">
-            <ArrowLeft className="w-4 h-4" /> Back to Portals
+            <ArrowLeft className="w-4 h-4" /> {t('backToPortals')}
           </Link>
           <div className="flex items-center gap-2">
             <ThemeToggle variant="light" />
@@ -129,9 +129,9 @@ export default function CitizenLogin({ onLogin }: { onLogin: (role: string) => v
             <User className="w-8 h-8" />
           </div>
           <div>
-            <h2 className="text-2xl font-black text-slate-900">Citizen Portal</h2>
+            <h2 className="text-2xl font-black text-slate-900">{t('citizenPortal')}</h2>
             <p className="text-xs font-bold uppercase tracking-wider text-blue-600">
-              {isRegister ? 'New Citizen Enrollment' : 'Citizen Sign In'}
+              {isRegister ? t('newCitizenEnrollment') : t('citizenSignIn')}
             </p>
           </div>
         </div>
@@ -161,7 +161,7 @@ export default function CitizenLogin({ onLogin }: { onLogin: (role: string) => v
               !isRegister ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            Sign In
+            {t('signIn')}
           </button>
           <button
             type="button"
@@ -170,7 +170,7 @@ export default function CitizenLogin({ onLogin }: { onLogin: (role: string) => v
               isRegister ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            Register with Panchayat
+            {t('registerWithPanchayat')}
           </button>
         </div>
 
@@ -179,7 +179,7 @@ export default function CitizenLogin({ onLogin }: { onLogin: (role: string) => v
           <form onSubmit={handleLoginSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                Email / Mobile / Username
+                {t('emailOrMobileOrUser')}
               </label>
               <div className="relative">
                 <input
@@ -195,14 +195,14 @@ export default function CitizenLogin({ onLogin }: { onLogin: (role: string) => v
 
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                Password
+                {t('password')}
               </label>
               <div className="relative">
                 <input
                   type="password"
                   value={password}
                   onChange={e => setPassword(e.target.value)}
-                  placeholder="Enter password"
+                  placeholder="••••••••"
                   className="w-full p-3.5 pl-11 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-slate-800 text-sm font-medium"
                 />
                 <Lock className="w-5 h-5 text-slate-400 absolute left-3.5 top-3.5" />
@@ -215,7 +215,7 @@ export default function CitizenLogin({ onLogin }: { onLogin: (role: string) => v
               className="w-full bg-blue-600 hover:bg-blue-700 text-white p-3.5 rounded-xl font-bold transition-all shadow-md shadow-blue-600/30 flex items-center justify-center gap-2 mt-2 disabled:opacity-50"
             >
               <Lock className="w-4 h-4" />
-              {loading ? 'Authenticating...' : 'Sign In as Citizen'}
+              {loading ? t('authenticating') : t('signInCitizenBtn')}
             </button>
 
             <button
@@ -223,7 +223,7 @@ export default function CitizenLogin({ onLogin }: { onLogin: (role: string) => v
               onClick={handleDemoFill}
               className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 p-2.5 rounded-xl text-xs font-bold transition-all"
             >
-              ⚡ Fill Demo Citizen (Rahul Gaikwad - Shivaji Nagar)
+              {t('demoCitizenBtn')}
             </button>
           </form>
         ) : (
@@ -231,7 +231,7 @@ export default function CitizenLogin({ onLogin }: { onLogin: (role: string) => v
           <form onSubmit={handleRegisterSubmit} className="space-y-3.5 max-h-[460px] overflow-y-auto pr-1">
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                Select Your Gram Panchayat *
+                {t('selectGramPanchayat')}
               </label>
               <select
                 value={regPanchayatId}
@@ -249,13 +249,13 @@ export default function CitizenLogin({ onLogin }: { onLogin: (role: string) => v
                 )}
               </select>
               <p className="text-[11px] text-slate-400 mt-1">
-                Your registration will be sent directly to this Panchayat for verification and approval.
+                {t('citizenApprovalNote')}
               </p>
             </div>
 
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                Full Name *
+                {t('fullName')}
               </label>
               <input
                 type="text"
@@ -269,7 +269,7 @@ export default function CitizenLogin({ onLogin }: { onLogin: (role: string) => v
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                  Email Address *
+                  {t('emailAddress')}
                 </label>
                 <input
                   type="email"
@@ -281,7 +281,7 @@ export default function CitizenLogin({ onLogin }: { onLogin: (role: string) => v
               </div>
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                  Phone Number *
+                  {t('mobileNumber')}
                 </label>
                 <input
                   type="tel"
@@ -296,7 +296,7 @@ export default function CitizenLogin({ onLogin }: { onLogin: (role: string) => v
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                  Aadhaar / ID No.
+                  {t('aadhaarNo')}
                 </label>
                 <input
                   type="text"
@@ -308,7 +308,7 @@ export default function CitizenLogin({ onLogin }: { onLogin: (role: string) => v
               </div>
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                  Create Password *
+                  {t('createPassword')} *
                 </label>
                 <input
                   type="password"
@@ -322,7 +322,7 @@ export default function CitizenLogin({ onLogin }: { onLogin: (role: string) => v
 
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                Village Residential Address
+                {t('villageAddress')}
               </label>
               <textarea
                 value={regAddress}
@@ -339,7 +339,7 @@ export default function CitizenLogin({ onLogin }: { onLogin: (role: string) => v
               className="w-full bg-blue-600 hover:bg-blue-700 text-white p-3.5 rounded-xl font-bold transition-all shadow-md shadow-blue-600/30 flex items-center justify-center gap-2 disabled:opacity-50"
             >
               <UserPlus className="w-4 h-4" />
-              {loading ? 'Submitting Application...' : 'Send Registration to Panchayat'}
+              {loading ? t('submittingApp') : t('sendRegistrationToPanchayat')}
             </button>
           </form>
         )}
