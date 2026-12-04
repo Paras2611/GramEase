@@ -20,8 +20,7 @@ import ProfileDropdown from './components/ProfileDropdown';
 import NetworkStatus from './components/NetworkStatus';
 import OfflineBanner from './components/OfflineBanner';
 import NotificationDropdown from './components/NotificationDropdown';
-import GovernmentSchemesPage from './components/GovernmentSchemesPage';
-import PaymentHistoryPage from './components/PaymentHistoryPage';
+import AndroidInstallPrompt from './components/AndroidInstallPrompt';
 import Breadcrumbs from './components/Breadcrumbs';
 import CitizenLogin from './components/CitizenLogin';
 import PanchayatLogin from './components/PanchayatLogin';
@@ -76,6 +75,7 @@ export default function App() {
 
   return (
     <>
+      <AndroidInstallPrompt variant="banner" />
       {!isLoggedIn ? (
         <AnimatePresence mode="wait">
           {/* @ts-expect-error React Router types don't include key but AnimatePresence needs it */}
@@ -123,6 +123,7 @@ export default function App() {
             </div>
             
             <div className="flex items-center gap-2.5 sm:gap-4 order-2 md:order-3">
+              <AndroidInstallPrompt variant="header" />
               <NetworkStatus />
               <NotificationDropdown />
               <ThemeToggle variant="light" />
@@ -205,26 +206,6 @@ export default function App() {
                     {t('docxGeneratorLink')}
                   </Link>
                 )}
-
-                {userRole === 'citizen' && (
-                  <>
-                    <Link 
-                      to="/schemes" 
-                      className="p-3 rounded-2xl text-slate-700 font-semibold text-xs flex items-center gap-2.5 hover:bg-slate-50 transition-all"
-                    >
-                      <Building2 className="w-4 h-4 text-slate-500" />
-                      {t('schemes')}
-                    </Link>
-
-                    <Link 
-                      to="/payment-history" 
-                      className="p-3 rounded-2xl text-slate-700 font-semibold text-xs flex items-center gap-2.5 hover:bg-slate-50 transition-all"
-                    >
-                      <FileText className="w-4 h-4 text-slate-500" />
-                      {t('paymentHistory')}
-                    </Link>
-                  </>
-                )}
               </div>
             </aside>
 
@@ -281,8 +262,6 @@ export default function App() {
                     </PageTransition>
                   } />
                   <Route path="/profile" element={<PageTransition><ProfileSettingsPage /></PageTransition>} />
-                  <Route path="/schemes" element={<PageTransition><GovernmentSchemesPage /></PageTransition>} />
-                  <Route path="/payment-history" element={<PageTransition><PaymentHistoryPage /></PageTransition>} />
                 </Routes>
               </AnimatePresence>
             </section>

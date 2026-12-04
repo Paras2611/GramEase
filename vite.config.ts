@@ -11,8 +11,43 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
+        includeAssets: ['icons/icon-192x192.png', 'icons/icon-512x512.png', 'icons/icon-maskable-512x512.png', 'icons/apple-touch-icon.png'],
+        manifest: {
+          id: '/',
+          name: 'GramEase — Digital Gram Panchayat Portal',
+          short_name: 'GramEase',
+          description: 'Enterprise Gram Panchayat e-Governance & Official Certificate Platform',
+          start_url: '/?source=pwa',
+          scope: '/',
+          display: 'standalone',
+          orientation: 'portrait-primary',
+          theme_color: '#1e3a8a',
+          background_color: '#ffffff',
+          categories: ['government', 'utilities'],
+          icons: [
+            {
+              src: '/icons/icon-192x192.png',
+              sizes: '192x192',
+              type: 'image/png',
+              purpose: 'any'
+            },
+            {
+              src: '/icons/icon-512x512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any'
+            },
+            {
+              src: '/icons/icon-maskable-512x512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'maskable'
+            }
+          ]
+        },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,ico,png,svg}']
+          globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+          navigateFallback: '/index.html'
         }
       })
     ],

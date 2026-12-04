@@ -505,7 +505,7 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
       </div>
 
       {/* Quick Village Action Buttons */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <button
           onClick={() => setIsComplaintModalOpen(true)}
           className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-red-400 hover:shadow-sm transition-all flex items-center gap-3 text-left"
@@ -516,19 +516,6 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
           <div>
             <h5 className="font-bold text-slate-900 text-sm">{t('registerComplaint')}</h5>
             <p className="text-xs text-slate-500">{t('registerComplaintDesc')}</p>
-          </div>
-        </button>
-
-        <button
-          onClick={() => showToast('Online property tax receipt downloaded', 'info')}
-          className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-blue-400 hover:shadow-sm transition-all flex items-center gap-3 text-left"
-        >
-          <div className="p-3 bg-blue-100 text-blue-600 rounded-xl">
-            <Wallet className="w-6 h-6" />
-          </div>
-          <div>
-            <h5 className="font-bold text-slate-900 text-sm">{t('downloadTaxReceipt')}</h5>
-            <p className="text-xs text-slate-500">{t('downloadTaxReceiptDesc')}</p>
           </div>
         </button>
 
