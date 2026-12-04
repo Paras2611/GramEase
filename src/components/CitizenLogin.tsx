@@ -12,6 +12,7 @@ export default function CitizenLogin({ onLogin }: { onLogin: (role: string) => v
   const { showToast } = useToast();
   const [isRegister, setIsRegister] = useState(false);
   const [panchayats, setPanchayats] = useState<any[]>([]);
+  const [loadingPanchayats, setLoadingPanchayats] = useState(false);
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
@@ -28,18 +29,24 @@ export default function CitizenLogin({ onLogin }: { onLogin: (role: string) => v
   const [regAadhaar, setRegAadhaar] = useState('');
   const [regAddress, setRegAddress] = useState('');
 
-  useEffect(() => {
-    // Fetch approved Panchayats for citizen selection
+  const loadVillages = () => {
+    setLoadingPanchayats(true);
     api.auth.getPublicPanchayats()
       .then(res => {
         if (res.success && res.panchayats) {
           setPanchayats(res.panchayats);
-          if (res.panchayats.length > 0) {
+          if (res.panchayats.length === 1) {
             setRegPanchayatId(res.panchayats[0].id);
           }
         }
       })
-      .catch(err => console.error('Failed to load Panchayats:', err));
+      .catch(err => console.error('Failed to load Villages/Panchayats:', err))
+      .finally(() => setLoadingPanchayats(false));
+  };
+
+  useEffect(() => {
+    // Fetch all approved villages / Gram Panchayats using this software
+    loadVillages();
   }, []);
 
   const handleDemoFill = () => {
@@ -225,27 +232,54 @@ export default function CitizenLogin({ onLogin }: { onLogin: (role: string) => v
             >
               {t('demoCitizenBtn')}
             </button>
+
+            <div className="pt-2 border-t border-slate-100 text-center">
+              <button
+                type="button"
+                onClick={() => { setIsRegister(true); setNotice(null); }}
+                className="text-xs font-bold text-blue-600 hover:text-blue-800 hover:underline transition-colors"
+              >
+                {t('newCitizenCta')}
+              </button>
+            </div>
           </form>
         ) : (
           /* REGISTRATION FORM */
           <form onSubmit={handleRegisterSubmit} className="space-y-3.5 max-h-[460px] overflow-y-auto pr-1">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                {t('selectGramPanchayat')}
-              </label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
+                  {t('selectGramPanchayat')}
+                </label>
+                {panchayats.length === 0 && !loadingPanchayats && (
+                  <button
+                    type="button"
+                    onClick={loadVillages}
+                    className="text-[11px] font-bold text-blue-600 hover:underline"
+                  >
+                    {t('retryLoadVillages')}
+                  </button>
+                )}
+              </div>
               <select
                 value={regPanchayatId}
                 onChange={e => setRegPanchayatId(e.target.value)}
+                required
                 className="w-full p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-800 text-sm font-medium bg-white"
               >
-                {panchayats.length === 0 ? (
-                  <option value="">No approved Panchayats available</option>
+                {loadingPanchayats ? (
+                  <option value="">{t('loadingVillages')}</option>
+                ) : panchayats.length === 0 ? (
+                  <option value="">No approved villages available</option>
                 ) : (
-                  panchayats.map(p => (
-                    <option key={p.id} value={p.id}>
-                      {p.name} ({p.district}, {p.state})
-                    </option>
-                  ))
+                  <>
+                    <option value="">{t('selectVillagePlaceholder')}</option>
+                    {panchayats.map(p => (
+                      <option key={p.id} value={p.id}>
+                        {p.name} — {p.taluka ? `${p.taluka}, ` : ''}{p.district} ({p.state})
+                      </option>
+                    ))}
+                  </>
                 )}
               </select>
               <p className="text-[11px] text-slate-400 mt-1">
