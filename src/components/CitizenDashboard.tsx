@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { 
   FileText, Wallet, AlertTriangle, Download, Calendar, UploadCloud, 
   CheckCircle2, Clock, XCircle, Home, Baby, Users, Shield, 
-  Landmark, ArrowRight, PlusCircle, RefreshCw, Heart, Briefcase, Eye
+  Landmark, ArrowRight, PlusCircle, RefreshCw, Heart, Briefcase, Eye, ChevronDown
 } from 'lucide-react';
 import { api, getStoredUser } from '../utils/api';
 import { useToast } from './ToastContext';
@@ -27,6 +27,8 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
   const [applyData, setApplyData] = useState<Record<string, any>>({});
   const [submitting, setSubmitting] = useState(false);
   const [previewCert, setPreviewCert] = useState<CertificateData | null>(null);
+  const [expandedDocsAppId, setExpandedDocsAppId] = useState<string | null>(null);
+  const [certTypeFilter, setCertTypeFilter] = useState<string>('all');
 
   // Other modals
   const [isComplaintModalOpen, setIsComplaintModalOpen] = useState(false);
@@ -348,6 +350,61 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
                       {t('panchayatNoteLabel')} {app.remarks}
                     </p>
                   )}
+
+                  {/* Documents Dropdown for Approved / Issued Applications */}
+                  {app.status === 'approved' && (
+                    <div className="mt-2.5 pt-2 border-t border-slate-200/70">
+                      <button
+                        type="button"
+                        onClick={() => setExpandedDocsAppId(expandedDocsAppId === app.id ? null : app.id)}
+                        className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold transition-all"
+                      >
+                        <span className="flex items-center gap-1.5">
+                          <FileText className="w-3.5 h-3.5 text-emerald-600" />
+                          {expandedDocsAppId === app.id ? t('hideDocumentsList') : t('viewDocumentsList')}
+                        </span>
+                        <ChevronDown className={`w-4 h-4 transition-transform ${expandedDocsAppId === app.id ? 'rotate-180' : ''}`} />
+                      </button>
+
+                      {expandedDocsAppId === app.id && (
+                        <div className="mt-2 space-y-1.5 bg-white p-2.5 rounded-xl border border-slate-200">
+                          {(() => {
+                            const linkedCert = certificates.find(
+                              c => c.id === app.issuedCertificateId || c.applicationId === app.id
+                            );
+                            return linkedCert ? (
+                              <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-emerald-50 border border-emerald-100">
+                                <div className="min-w-0">
+                                  <p className="text-[10px] font-bold uppercase text-emerald-700">{t('officialIssuedCert')}</p>
+                                  <p className="text-xs font-bold text-slate-900 truncate">{linkedCert.certificateNumber} — {linkedCert.title}</p>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDownloadPDF(linkedCert)}
+                                  className="shrink-0 px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold flex items-center gap-1"
+                                >
+                                  <Download className="w-3 h-3" />
+                                  PDF
+                                </button>
+                              </div>
+                            ) : null;
+                          })()}
+
+                          {Array.isArray(app.documents) && app.documents.length > 0 && (
+                            <div className="space-y-1 pt-1">
+                              <p className="text-[10px] font-bold uppercase text-slate-500">{t('supportingDocs')}</p>
+                              {app.documents.map((doc: any, idx: number) => (
+                                <div key={idx} className="text-xs text-slate-700 flex items-center gap-1.5 px-2 py-1 bg-slate-50 rounded-md">
+                                  <FileText className="w-3 h-3 text-slate-400" />
+                                  <span className="truncate">{doc.name}</span>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               ))
             )}
@@ -356,25 +413,41 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
 
         {/* Issued Certificates (Download Center) */}
         <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col">
-          <div className="flex justify-between items-center mb-4">
+          <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
             <div>
               <h3 className="font-bold text-lg text-slate-900">{t('myIssuedCerts')}</h3>
               <p className="text-xs text-slate-500">{t('myIssuedCertsDesc')}</p>
             </div>
-            <span className="text-xs font-mono font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-lg">
-              {certificates.length} {t('availableCount')}
-            </span>
+            <div className="flex items-center gap-2">
+              <select
+                value={certTypeFilter}
+                onChange={(e) => setCertTypeFilter(e.target.value)}
+                aria-label={t('allDocumentsFilter')}
+                className="p-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 bg-white"
+              >
+                <option value="all">{t('allDocumentsFilter')} ({certificates.length})</option>
+                <option value="citizenship">{t('certCitizenshipTitle')}</option>
+                <option value="house_ownership">{t('certHouseTitle')}</option>
+                <option value="birth">{t('certBirthTitle')}</option>
+                <option value="death">{t('certDeathTitle')}</option>
+                <option value="marriage">{t('certMarriageTitle')}</option>
+                <option value="business">{t('certBusinessTitle')}</option>
+                <option value="population">{t('certPopulationTitle')}</option>
+              </select>
+            </div>
           </div>
 
           <div className="space-y-3 overflow-y-auto max-h-[360px] pr-1 flex-1">
-            {certificates.length === 0 ? (
+            {certificates.filter(c => certTypeFilter === 'all' || c.type === certTypeFilter).length === 0 ? (
               <div className="text-center py-10 text-slate-400 text-sm">
                 <CheckCircle2 className="w-8 h-8 mx-auto mb-2 opacity-50" />
                 <p>{t('noCertsYet')}</p>
                 <p className="text-xs mt-1">{t('noCertsDesc')}</p>
               </div>
             ) : (
-              certificates.map(cert => (
+              certificates
+                .filter(c => certTypeFilter === 'all' || c.type === certTypeFilter)
+                .map(cert => (
                 <div key={cert.id} className="p-4 rounded-2xl border-2 border-emerald-100 bg-emerald-50/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">

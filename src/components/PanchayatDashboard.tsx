@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { 
   Landmark, Users, FileText, CheckCircle2, XCircle, Clock, 
   Download, Eye, PlusCircle, Search, UserCheck, AlertTriangle, 
-  FileSpreadsheet, RefreshCw, Edit3, Shield
+  FileSpreadsheet, RefreshCw, Edit3, Shield, ChevronDown
 } from 'lucide-react';
 import { api, getStoredUser } from '../utils/api';
 import { useToast } from './ToastContext';
@@ -59,6 +59,8 @@ export default function PanchayatDashboard() {
   // Filters
   const [appTypeFilter, setAppTypeFilter] = useState('all');
   const [appSearch, setAppSearch] = useState('');
+  const [certTypeFilter, setCertTypeFilter] = useState('all');
+  const [expandedAppDocsId, setExpandedAppDocsId] = useState<string | null>(null);
 
   const loadPanchayatData = async () => {
     try {
@@ -635,7 +637,55 @@ export default function PanchayatDashboard() {
                               {t('sarpanchApprovalReq')}
                             </span>
                           )}
+
+                          {app.status === 'approved' && (
+                            <button
+                              type="button"
+                              onClick={() => setExpandedAppDocsId(expandedAppDocsId === app.id ? null : app.id)}
+                              className="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-lg text-xs font-bold flex items-center gap-1"
+                            >
+                              <FileText className="w-3.5 h-3.5" />
+                              {expandedAppDocsId === app.id ? t('hideDocumentsList') : t('viewDocumentsList')}
+                              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${expandedAppDocsId === app.id ? 'rotate-180' : ''}`} />
+                            </button>
+                          )}
                         </div>
+
+                        {app.status === 'approved' && expandedAppDocsId === app.id && (
+                          <div className="mt-2 p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-left space-y-1.5 min-w-[240px]">
+                            {(() => {
+                              const linkedCert = certificates.find(
+                                c => c.id === app.issuedCertificateId || c.applicationId === app.id
+                              );
+                              return linkedCert ? (
+                                <div className="flex items-center justify-between gap-2 bg-white p-2 rounded-lg border border-emerald-100">
+                                  <div className="min-w-0">
+                                    <p className="text-[10px] font-bold uppercase text-emerald-700">{t('officialIssuedCert')}</p>
+                                    <p className="text-xs font-bold text-slate-900 truncate">{linkedCert.certificateNumber}</p>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDownloadPDF(linkedCert)}
+                                    className="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[11px] font-bold flex items-center gap-1 shrink-0"
+                                  >
+                                    <Download className="w-3 h-3" />
+                                    PDF
+                                  </button>
+                                </div>
+                              ) : null;
+                            })()}
+                            {Array.isArray(app.documents) && app.documents.length > 0 && (
+                              <div className="space-y-1">
+                                <p className="text-[10px] font-bold uppercase text-slate-500">{t('supportingDocs')}</p>
+                                {app.documents.map((doc: any, i: number) => (
+                                  <p key={i} className="text-[11px] text-slate-700 bg-white px-2 py-1 rounded truncate">
+                                    {doc.name}
+                                  </p>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </td>
                     </tr>
                   ))
@@ -783,9 +833,26 @@ export default function PanchayatDashboard() {
       {/* ================= TAB 3: ISSUED CERTIFICATES ================= */}
       {activeTab === 'certificates' && (
         <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
-          <div>
-            <h3 className="font-bold text-lg text-slate-900">Official Certificates Repository</h3>
-            <p className="text-xs text-slate-500">All certificates generated and digitally allocated by this Gram Panchayat</p>
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+            <div>
+              <h3 className="font-bold text-lg text-slate-900">Official Certificates Repository</h3>
+              <p className="text-xs text-slate-500">All certificates generated and digitally allocated by this Gram Panchayat</p>
+            </div>
+            <select
+              value={certTypeFilter}
+              onChange={(e) => setCertTypeFilter(e.target.value)}
+              aria-label={t('allDocumentsFilter')}
+              className="p-2 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 bg-white"
+            >
+              <option value="all">{t('allDocumentsFilter')} ({certificates.length})</option>
+              <option value="citizenship">{t('certCitizenshipTitle')}</option>
+              <option value="house_ownership">{t('certHouseTitle')}</option>
+              <option value="birth">{t('certBirthTitle')}</option>
+              <option value="death">{t('certDeathTitle')}</option>
+              <option value="marriage">{t('certMarriageTitle')}</option>
+              <option value="business">{t('certBusinessTitle')}</option>
+              <option value="population">{t('certPopulationTitle')}</option>
+            </select>
           </div>
 
           <div className="overflow-x-auto">
@@ -801,12 +868,14 @@ export default function PanchayatDashboard() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {certificates.length === 0 ? (
+                {certificates.filter(c => certTypeFilter === 'all' || c.type === certTypeFilter).length === 0 ? (
                   <tr>
                     <td colSpan={6} className="text-center py-8 text-slate-400 text-sm">No certificates issued yet.</td>
                   </tr>
                 ) : (
-                  certificates.map(cert => (
+                  certificates
+                    .filter(c => certTypeFilter === 'all' || c.type === certTypeFilter)
+                    .map(cert => (
                     <tr key={cert.id} className="hover:bg-slate-50">
                       <td className="py-3 px-4 font-mono text-xs font-bold text-orange-700">{cert.certificateNumber}</td>
                       <td className="py-3 px-4 font-bold text-slate-800 text-xs">{cert.title}</td>
