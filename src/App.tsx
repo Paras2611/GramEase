@@ -87,22 +87,22 @@ export default function App() {
       ) : (
         <div className="bg-slate-50 min-h-screen font-sans flex flex-col text-slate-900">
           {/* Top Navigation Bar */}
-          <nav aria-label="Main Navigation" className="bg-indigo-950 text-white p-4 md:h-20 md:px-8 flex flex-wrap items-center justify-between shadow-lg gap-4">
-            <Link to="/" aria-label="Home" className="flex items-center gap-3 text-left focus:outline-none focus:ring-2 focus:ring-white rounded-lg px-2 py-1 -ml-2">
-              <div className="bg-orange-500 p-2 rounded-xl" aria-hidden="true">
+          <nav aria-label="Main Navigation" className="bg-white text-slate-900 border-b border-slate-200 p-4 md:h-20 md:px-8 flex flex-wrap items-center justify-between shadow-sm gap-4">
+            <Link to="/" aria-label="Home" className="flex items-center gap-3 text-left focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-lg px-2 py-1 -ml-2">
+              <div className="bg-orange-500 text-white p-2 rounded-xl" aria-hidden="true">
                 <Building2 className="w-7 h-7" />
               </div>
               <div>
-                <h1 className="text-2xl font-black leading-none tracking-tight text-white flex items-center gap-2">
+                <h1 className="text-2xl font-black leading-none tracking-tight text-slate-900 flex items-center gap-2">
                   {t('appTitle', 'GramEase')}
                   <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
-                    userRole === 'admin' ? 'bg-purple-600 text-purple-100' :
-                    userRole === 'panchayat' ? 'bg-amber-600 text-amber-100' : 'bg-blue-600 text-blue-100'
+                    userRole === 'admin' ? 'bg-purple-100 text-purple-800' :
+                    userRole === 'panchayat' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'
                   }`}>
                     {userRole.toUpperCase()}
                   </span>
                 </h1>
-                <p className="text-[11px] tracking-wider text-indigo-200 hidden sm:block">
+                <p className="text-[11px] tracking-wider text-slate-500 hidden sm:block">
                   {currentUser?.panchayatName || 'Digital Rural Governance System'}
                 </p>
               </div>
@@ -114,20 +114,20 @@ export default function App() {
                   type="search" 
                   aria-label={t('searchPlaceholder', 'Search services, certificates...')}
                   placeholder={t('searchPlaceholder', 'Search services, certificates...')}
-                  className="w-full bg-indigo-900/80 text-white placeholder-indigo-300 rounded-full py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-orange-400 text-sm border border-indigo-800"
+                  className="w-full bg-slate-100 text-slate-900 placeholder-slate-400 rounded-full py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm border border-slate-200"
                 />
-                <Search className="absolute left-3 top-2.5 w-4 h-4 text-indigo-300" aria-hidden="true" />
+                <Search className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" aria-hidden="true" />
               </div>
             </div>
             
-            <div className="flex items-center gap-3 sm:gap-5 order-2 md:order-3">
+            <div className="flex items-center gap-2.5 sm:gap-4 order-2 md:order-3">
               <NetworkStatus />
               <NotificationDropdown />
-              <ThemeToggle />
+              <ThemeToggle variant="light" />
               <LanguageSwitcher />
               <button
                 onClick={handleLogout}
-                className="px-3 py-1.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5"
+                className="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5"
                 title="Logout"
               >
                 <LogOut className="w-3.5 h-3.5" />

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { User, Lock, Mail, Phone, MapPin, CreditCard, ArrowLeft, CheckCircle2, AlertCircle, Building2, UserPlus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import LanguageSwitcher from './LanguageSwitcher';
+import ThemeToggle from './ThemeToggle';
 import { api, setToken, setStoredUser } from '../utils/api';
 import { useToast } from './ToastContext';
 
@@ -109,15 +110,18 @@ export default function CitizenLogin({ onLogin }: { onLogin: (role: string) => v
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 text-white p-4 sm:p-6">
-      <div className="bg-white text-slate-900 p-6 sm:p-10 rounded-[2.5rem] shadow-2xl max-w-lg w-full border border-slate-100">
+    <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-900 p-4 sm:p-6">
+      <div className="bg-white text-slate-900 p-6 sm:p-10 rounded-[2.5rem] shadow-xl max-w-lg w-full border border-slate-200">
         
         {/* Top Header */}
-        <div className="flex justify-between items-start mb-6">
+        <div className="flex justify-between items-center gap-2 mb-6">
           <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-indigo-600 transition-colors">
             <ArrowLeft className="w-4 h-4" /> Back to Portals
           </Link>
-          <LanguageSwitcher />
+          <div className="flex items-center gap-2">
+            <ThemeToggle variant="light" />
+            <LanguageSwitcher />
+          </div>
         </div>
 
         <div className="flex items-center gap-4 mb-6">

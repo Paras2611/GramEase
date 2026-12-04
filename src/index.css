@@ -9,6 +9,8 @@ html,
 body {
   max-width: 100%;
   overflow-x: hidden;
+  background-color: #ffffff;
+  color: #0f172a;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -40,7 +42,8 @@ body.dark .bg-white {
   color: #f1f5f9 !important;
 }
 
-body.dark .bg-slate-50 {
+body.dark .bg-slate-50,
+body.dark .bg-slate-100 {
   background-color: #0f172a !important;
 }
 
@@ -49,8 +52,17 @@ body.dark .text-slate-800 {
   color: #f8fafc !important;
 }
 
+body.dark .text-slate-700,
+body.dark .text-slate-600,
 body.dark .text-slate-500 {
   color: #94a3b8 !important;
+}
+
+body.dark input,
+body.dark select,
+body.dark textarea {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
 }
 
 body.dark .border-slate-200 {

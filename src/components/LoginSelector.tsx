@@ -2,14 +2,15 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Building2, User, Shield, Landmark, ArrowRight } from 'lucide-react';
 import LanguageSwitcher from './LanguageSwitcher';
+import ThemeToggle from './ThemeToggle';
 
 export default function LoginSelector() {
   const { t } = useTranslation();
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 text-white p-4 sm:p-6">
-      <div className="bg-white text-slate-900 p-6 sm:p-10 rounded-[2.5rem] shadow-2xl max-w-xl w-full border border-slate-100">
-        <div className="flex justify-between items-start mb-8">
+    <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-900 p-4 sm:p-6">
+      <div className="bg-white text-slate-900 p-6 sm:p-10 rounded-[2.5rem] shadow-xl max-w-xl w-full border border-slate-200">
+        <div className="flex justify-between items-start gap-2 mb-8">
           <div className="flex items-center gap-3">
             <div className="bg-orange-500 p-3.5 rounded-2xl text-white shadow-lg shadow-orange-500/30">
               <Building2 className="w-9 h-9" />
@@ -19,7 +20,10 @@ export default function LoginSelector() {
               <p className="text-xs font-bold uppercase tracking-wider text-orange-600">Digital Gram Panchayat System</p>
             </div>
           </div>
-          <LanguageSwitcher />
+          <div className="flex items-center gap-2">
+            <ThemeToggle variant="light" />
+            <LanguageSwitcher />
+          </div>
         </div>
 
         <div className="text-center mb-8">
