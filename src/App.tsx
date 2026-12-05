@@ -95,7 +95,7 @@ export default function App() {
       ) : (
         <div className="bg-slate-50 min-h-screen font-sans flex flex-col text-slate-900">
           {/* Top Navigation Bar */}
-          <nav aria-label="Main Navigation" className="bg-white text-slate-900 border-b border-slate-200 p-4 md:h-20 md:px-8 flex flex-wrap items-center justify-between shadow-sm gap-4">
+          <nav aria-label="Main Navigation" className="bg-white text-slate-900 border-b border-slate-200 p-4 md:h-20 md:px-8 flex flex-wrap items-center justify-around md:justify-between shadow-sm gap-4">
             <Link to="/" aria-label="Home" className="flex items-center gap-3 text-left focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-lg px-2 py-1 -ml-2">
               <div className="bg-orange-500 text-white p-2 rounded-xl" aria-hidden="true">
                 <Building2 className="w-7 h-7" />
@@ -128,7 +128,7 @@ export default function App() {
               </div>
             </div>
             
-            <div className="flex items-center gap-2.5 sm:gap-4 order-2 md:order-3">
+            <div className="flex items-center justify-around md:justify-end w-full md:w-auto gap-2.5 sm:gap-4 order-2 md:order-3">
               <SessionTimeoutModal isLoggedIn={isLoggedIn} userRole={userRole} onLogout={handleLogout} />
               <AndroidInstallPrompt variant="header" />
               <NetworkStatus />

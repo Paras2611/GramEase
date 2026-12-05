@@ -744,7 +744,11 @@ export default function OfficialCertificateRenderer({ cert }: { cert: Certificat
                 <strong>{panchayatShort}</strong>, ता. <strong>{taluka}</strong>, जि. <strong>{district}</strong> येथील रहिवाशी आहेत.
               </p>
               <p className="indent-12">
-                म्हणून सदरचा दाखला आधारकार्ड नं. <strong>{toDevanagariDigits(d.idProofNumber || d.aadhaar || '४८२२१७८२४९१६')}</strong> वरुन दिला असे.
+                म्हणून सदरचा दाखला आधारकार्ड नं. <strong>{toDevanagariDigits(d.idProofNumber || d.aadhaar || '४८२२ १७८२ ४९१६')}</strong>{' '}
+                <span className="text-sm text-slate-700 font-mono">
+                  (Aadhaar No.: {d.idProofNumber || d.aadhaar || '4822 1782 4916'})
+                </span>{' '}
+                वरुन दिला असे.
               </p>
             </>
           )}

@@ -63,10 +63,13 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
   const handleOpenApplyModal = (type: string) => {
     setActiveApplyModal(type);
     // Initialize defaults based on user profile
+    const citizenAadhaar = overviewData?.citizen?.aadhaar || currentUser?.aadhaar || '';
     setApplyData({
       fullName: currentUser?.name || '',
       applicantPhone: currentUser?.phone || '',
       address: currentUser?.address || '',
+      aadhaar: citizenAadhaar,
+      idProofNumber: citizenAadhaar,
       dob: '1998-05-15',
       gender: 'Male'
     });
@@ -612,15 +615,28 @@ export default function CitizenDashboard({ isLoading: initialLoading = false }: 
                       />
                     </div>
                   </div>
-                  <div>
-                    <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Purpose of Certificate</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Employment / Higher Education / Passport"
-                      value={applyData.purpose || ''}
-                      onChange={e => setApplyData({ ...applyData, purpose: e.target.value })}
-                      className="w-full p-2.5 rounded-xl border border-slate-200 text-xs"
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Aadhaar Card Number *</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. 4532 8901 7654"
+                        value={applyData.idProofNumber || applyData.aadhaar || ''}
+                        onChange={e => setApplyData({ ...applyData, idProofNumber: e.target.value, aadhaar: e.target.value })}
+                        className="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-mono"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold uppercase text-slate-600 mb-1">Purpose of Certificate</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Employment / Higher Education / Passport"
+                        value={applyData.purpose || ''}
+                        onChange={e => setApplyData({ ...applyData, purpose: e.target.value })}
+                        className="w-full p-2.5 rounded-xl border border-slate-200 text-xs"
+                      />
+                    </div>
                   </div>
                 </>
               )}
