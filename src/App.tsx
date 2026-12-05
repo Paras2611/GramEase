@@ -98,13 +98,18 @@ export default function App() {
         <div className="bg-slate-50 min-h-screen font-sans flex flex-col text-slate-900">
           {/* Top Navigation Bar */}
           <nav aria-label="Main Navigation" className="bg-white text-slate-900 border-b border-slate-200 p-4 md:h-20 md:px-8 flex flex-wrap items-center justify-around md:justify-between shadow-sm gap-4">
-            <Link to="/" aria-label="Home" className="flex items-center gap-3 text-left focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-lg px-2 py-1 -ml-2">
-              <div className="bg-orange-500 text-white p-2 rounded-xl" aria-hidden="true">
-                <Building2 className="w-7 h-7" />
-              </div>
+            <Link to="/" aria-label="Home" className="flex items-center gap-2.5 text-left focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-lg px-2 py-1 -ml-2">
+              <img
+                src="/icons/gramease-logo.webp"
+                alt="GramEase Logo"
+                className="w-10 h-10 object-contain shrink-0"
+              />
               <div>
-                <h1 className="text-2xl font-black leading-none tracking-tight text-slate-900 flex items-center gap-2">
-                  {t('appTitle', 'GramEase')}
+                <h1 className="text-2xl font-black leading-none tracking-tight text-[#0f2544] flex items-center gap-2">
+                  <span>
+                    {i18n.language === 'mr' ? 'ग्राम' : 'Gram'}
+                    <span className="text-orange-600">{i18n.language === 'mr' ? 'ईझ' : 'Ease'}</span>
+                  </span>
                   <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
                     userRole === 'admin' ? 'bg-purple-100 text-purple-800' :
                     userRole === 'panchayat' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'

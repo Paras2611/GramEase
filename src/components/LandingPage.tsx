@@ -22,6 +22,7 @@ import {
 import LanguageSwitcher from './LanguageSwitcher';
 import ThemeToggle from './ThemeToggle';
 import AndroidInstallPrompt from './AndroidInstallPrompt';
+import BrandLogo from './BrandLogo';
 
 interface ServiceTile {
   id: string;
@@ -129,7 +130,6 @@ export default function LandingPage() {
   const isMarathi = i18n.language === 'mr';
   const [searchQuery, setSearchQuery] = useState('');
   const [loginOpen, setLoginOpen] = useState(false);
-  const [accentColor, setAccentColor] = useState<'orange' | 'navy' | 'crimson' | 'slate'>('orange');
   const loginDropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -157,24 +157,17 @@ export default function LandingPage() {
     );
   });
 
-  const accentBadgeClass =
-    accentColor === 'navy'
-      ? 'bg-blue-800 hover:bg-blue-900'
-      : accentColor === 'crimson'
-        ? 'bg-rose-700 hover:bg-rose-800'
-        : accentColor === 'slate'
-          ? 'bg-slate-900 hover:bg-slate-800'
-          : 'bg-orange-500 hover:bg-orange-600';
-
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 font-sans">
       {/* 1. Top Government Accessibility Utility Bar */}
       <div className="bg-[#0f2544] text-white text-xs px-3 sm:px-8 py-2 border-b border-white/10">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="w-6 h-6 rounded-full bg-amber-400 text-[#0f2544] font-black text-[11px] flex items-center justify-center shrink-0">
-              GE
-            </span>
+            <img
+              src="/icons/gramease-logo.webp"
+              alt="GramEase"
+              className="w-6 h-6 rounded-full bg-white p-0.5 object-contain shrink-0"
+            />
             <span className="font-bold tracking-wide">
               {isMarathi ? 'महाराष्ट्र ग्रामपंचायत ई-प्रशासन' : 'Maharashtra Gram Panchayat e-Governance'}
             </span>
@@ -222,32 +215,6 @@ export default function LandingPage() {
               </button>
             </div>
             <span className="text-white/30">|</span>
-            <div className="hidden sm:flex items-center gap-1" aria-label="Accent color selector">
-              <button
-                type="button"
-                onClick={() => setAccentColor('orange')}
-                aria-label="Saffron accent"
-                className="w-4 h-4 rounded-sm bg-orange-500 border border-white/70"
-              />
-              <button
-                type="button"
-                onClick={() => setAccentColor('navy')}
-                aria-label="Navy accent"
-                className="w-4 h-4 rounded-sm bg-blue-700 border border-white/70"
-              />
-              <button
-                type="button"
-                onClick={() => setAccentColor('crimson')}
-                aria-label="Crimson accent"
-                className="w-4 h-4 rounded-sm bg-rose-700 border border-white/70"
-              />
-              <button
-                type="button"
-                onClick={() => setAccentColor('slate')}
-                aria-label="Dark accent"
-                className="w-4 h-4 rounded-sm bg-slate-900 border border-white/70"
-              />
-            </div>
             <LanguageSwitcher />
             <ThemeToggle variant="navbar" />
           </div>
@@ -258,24 +225,12 @@ export default function LandingPage() {
       <header className="bg-white border-b border-slate-200 px-3 sm:px-8 py-3 shadow-sm sticky top-0 z-40">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
           {/* Brand Logo */}
-          <Link to="/" className="flex items-center gap-3 shrink-0">
-            <div className="w-11 h-11 rounded-2xl bg-[#0f2544] text-amber-400 flex items-center justify-center shadow-sm border border-amber-400/30">
-              <Landmark className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-xl sm:text-2xl font-black tracking-tight text-[#0f2544]">
-                  {isMarathi ? 'ग्राम' : 'Gram'}
-                  <span className="text-orange-600">{isMarathi ? 'ईझ' : 'Ease'}</span>
-                </span>
-                <span className="text-[10px] font-mono font-bold bg-blue-50 text-blue-800 border border-blue-200 px-1.5 py-0.5 rounded">
-                  gramease.site
-                </span>
-              </div>
-              <p className="text-[11px] font-semibold text-slate-500 leading-tight">
-                {isMarathi ? 'डिजिटल ग्रामपंचायत व नागरिक सेवा पोर्टल' : 'Digital Gram Panchayat & Citizen Portal'}
-              </p>
-            </div>
+          <Link to="/" className="shrink-0">
+            <BrandLogo
+              size="md"
+              showDomainBadge
+              subtitle={isMarathi ? 'डिजिटल ग्रामपंचायत व नागरिक सेवा पोर्टल' : 'Smart Digital Gram Panchayat'}
+            />
           </Link>
 
           {/* Search Bar */}
@@ -301,7 +256,7 @@ export default function LandingPage() {
               <button
                 type="button"
                 onClick={() => setLoginOpen((prev) => !prev)}
-                className={`px-4 py-2 rounded-lg text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition-colors ${accentBadgeClass}`}
+                className="px-4 py-2 rounded-lg bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition-colors"
               >
                 <span>{isMarathi ? 'लॉगिन' : 'Login'}</span>
                 <ChevronDown className={`w-4 h-4 transition-transform ${loginOpen ? 'rotate-180' : ''}`} />

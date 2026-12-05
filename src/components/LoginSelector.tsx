@@ -12,12 +12,16 @@ export default function LoginSelector() {
       <div className="bg-white text-slate-900 p-4 sm:p-7 lg:p-8 rounded-3xl sm:rounded-[2rem] shadow-xl max-w-md sm:max-w-lg lg:max-w-xl w-full border border-slate-200">
         <div className="flex flex-wrap justify-between items-center gap-2.5 mb-5 sm:mb-6">
           <div className="flex items-center gap-2.5 sm:gap-3">
-            <div className="bg-orange-500 p-2.5 sm:p-3 rounded-xl sm:rounded-2xl text-white shadow-md shadow-orange-500/30 shrink-0">
-              <Building2 className="w-6 h-6 sm:w-8 sm:h-8" />
-            </div>
+            <img
+              src="/icons/gramease-logo.webp"
+              alt="GramEase Logo"
+              className="w-11 h-11 sm:w-12 sm:h-12 object-contain shrink-0"
+            />
             <div>
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-none">{t('appTitle')}</h2>
-              <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-orange-600 mt-0.5">{t('portalTitle')}</p>
+              <h2 className="text-xl sm:text-2xl font-black text-[#0f2544] tracking-tight leading-none">
+                Gram<span className="text-orange-600">Ease</span>
+              </h2>
+              <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 mt-0.5">{t('portalTitle')}</p>
             </div>
           </div>
           <div className="flex items-center gap-1.5 sm:gap-2">

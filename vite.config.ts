@@ -11,7 +11,7 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['icons/icon-192x192.png', 'icons/icon-512x512.png', 'icons/icon-maskable-512x512.png', 'icons/apple-touch-icon.png'],
+        includeAssets: ['icons/gramease-logo.webp', 'icons/icon-192x192.png', 'icons/icon-512x512.png', 'icons/icon-maskable-512x512.png', 'icons/apple-touch-icon.png'],
         manifest: {
           id: '/',
           name: 'GramEase — Digital Gram Panchayat Portal',
@@ -46,7 +46,7 @@ export default defineConfig(() => {
           ]
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,webp}'],
           navigateFallback: '/index.html'
         }
       })
