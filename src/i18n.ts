@@ -19,7 +19,7 @@ const resources = {
       submit: 'Submit',
       saveChanges: 'Save Changes',
       tollFree: '9764638036',
-      helpSupport: 'Help & Support: support@gramease.gov.in',
+      helpSupport: 'Help & Support: support@gramease.site',
 
       // Roles
       roleAdmin: 'ADMIN',
@@ -215,7 +215,7 @@ const resources = {
       submit: 'सबमिट करा',
       saveChanges: 'बदल जतन करा',
       tollFree: '९७६४६३८०३६',
-      helpSupport: 'मदत व तक्रार (ईमेल): support@gramease.gov.in',
+      helpSupport: 'मदत व तक्रार (ईमेल): support@gramease.site',
 
       // Roles
       roleAdmin: 'प्रशासक',

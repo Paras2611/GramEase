@@ -289,9 +289,9 @@ export function getSampleData(templateId) {
     sarpanchName: 'श्री. जितेंद्र पाटील',
     upSarpanchName: 'श्री. सचिन देसाई',
     gramVikasAdhikariName: 'श्री. आर. पी. राजपूत',
-    panchayatEmail: 'panchayat@gramease.gov.in',
-    panchayatPhone: '02342-246400',
-    panchayatWebsite: 'https://gramease.gov.in',
+    panchayatEmail: 'support@gramease.site',
+    panchayatPhone: '9764638036',
+    panchayatWebsite: 'https://gramease.site',
   };
 
   switch (templateId) {

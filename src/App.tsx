@@ -27,6 +27,7 @@ import CitizenLogin from './components/CitizenLogin';
 import PanchayatLogin from './components/PanchayatLogin';
 import AdminLogin from './components/AdminLogin';
 import LoginSelector from './components/LoginSelector';
+import LandingPage from './components/LandingPage';
 import DocxGeneratorPage from './components/docx/DocxGeneratorPage';
 import { formatDate } from './utils/date';
 import { useToast } from './components/ToastContext';
@@ -89,7 +90,8 @@ export default function App() {
             <Route path="/login/citizen" element={<PageTransition><CitizenLogin onLogin={handleLogin} /></PageTransition>} />
             <Route path="/login/panchayat" element={<PageTransition><PanchayatLogin onLogin={handleLogin} /></PageTransition>} />
             <Route path="/login/admin" element={<PageTransition><AdminLogin onLogin={handleLogin} /></PageTransition>} />
-            <Route path="*" element={<PageTransition><LoginSelector /></PageTransition>} />
+            <Route path="/portals" element={<PageTransition><LoginSelector /></PageTransition>} />
+            <Route path="*" element={<PageTransition><LandingPage /></PageTransition>} />
           </Routes>
         </AnimatePresence>
       ) : (
@@ -279,7 +281,7 @@ export default function App() {
             <p>&copy; {new Date().getFullYear()} {t('appTitle')} &bull; {t('poweredByFooter')}</p>
             <div className="flex flex-wrap justify-center gap-6">
               <a
-                href="mailto:support@gramease.gov.in?subject=GramEase%20Support%20Query"
+                href="mailto:support@gramease.site?subject=GramEase%20Support%20Query"
                 className="flex items-center gap-1.5 hover:text-indigo-600 font-medium"
               >
                 <HelpCircle className="w-4 h-4 text-indigo-600" />
