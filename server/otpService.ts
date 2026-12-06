@@ -22,25 +22,25 @@ function generateSixDigitOtp(): string {
 }
 
 async function getTransporter() {
-  if (process.env.SMTP_USER && process.env.SMTP_PASS) {
-    return {
-      mode: 'smtp' as const,
-      transporter: nodemailer.createTransport({
-        host: process.env.SMTP_HOST || 'smtp.gmail.com',
-        port: Number(process.env.SMTP_PORT || 587),
-        secure: process.env.SMTP_SECURE === 'true',
-        connectionTimeout: 8000,
-        greetingTimeout: 8000,
-        socketTimeout: 10000,
-        auth: {
-          user: process.env.SMTP_USER,
-          pass: process.env.SMTP_PASS,
-        },
-      }),
-    };
+  const user = process.env.SMTP_USER || 'paras.jagadish.patil@gmail.com';
+  const pass = process.env.SMTP_PASS;
+  if (user && pass) {
+    return nodemailer.createTransport({
+      service: 'gmail',
+      host: process.env.SMTP_HOST || 'smtp.gmail.com',
+      port: Number(process.env.SMTP_PORT || 465),
+      secure: process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : true,
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 12000,
+      auth: {
+        user,
+        pass,
+      },
+    });
   }
 
-  return { mode: 'none' as const, transporter: null };
+  return null;
 }
 
 function buildOtpHtml(code: string, purposeLabel: string): string {
@@ -56,72 +56,10 @@ function buildOtpHtml(code: string, purposeLabel: string): string {
   `;
 }
 
-async function sendViaHttpsProvider(
-  to: string,
-  subject: string,
-  text: string,
-  html: string,
-  code: string
-): Promise<'brevo' | 'resend' | 'gas' | null> {
-  // 1. Brevo HTTP API (Port 443, 300 free emails/day, works with Gmail sender)
-  if (process.env.BREVO_API_KEY) {
-    const senderEmail = process.env.SMTP_USER || 'paras.jagadish.patil@gmail.com';
-    const r = await fetch('https://api.brevo.com/v3/smtp/email', {
-      method: 'POST',
-      headers: {
-        'api-key': process.env.BREVO_API_KEY,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        sender: { name: 'GramEase Verification', email: senderEmail },
-        to: [{ email: to }],
-        subject,
-        htmlContent: html,
-        textContent: text,
-      }),
-    });
-    if (r.ok) return 'brevo';
-    console.warn('[OTP] Brevo API failed:', r.status, await r.text());
-  }
-
-  // 2. Resend HTTP API (Port 443, 3000 free emails/month)
-  if (process.env.RESEND_API_KEY) {
-    const r = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from: process.env.RESEND_FROM || 'GramEase <onboarding@resend.dev>',
-        to: [to],
-        subject,
-        html,
-        text,
-      }),
-    });
-    if (r.ok) return 'resend';
-    console.warn('[OTP] Resend API failed:', r.status, await r.text());
-  }
-
-  // 3. Google Apps Script HTTPS Mail Webhook (Port 443, free via your own Gmail)
-  if (process.env.GAS_MAIL_WEBHOOK_URL) {
-    const r = await fetch(process.env.GAS_MAIL_WEBHOOK_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ to, subject, text, html, code }),
-    });
-    if (r.ok) return 'gas';
-    console.warn('[OTP] GAS webhook failed:', r.status, await r.text());
-  }
-
-  return null;
-}
-
 export async function sendEmailOtp(
   email: string,
   purposeLabel: string = 'Account Registration'
-): Promise<{ sent: boolean; mode: 'smtp' | 'brevo' | 'resend' | 'gas' | 'failed'; error?: string }> {
+): Promise<{ sent: boolean; mode: 'smtp' | 'failed'; error?: string }> {
   const code = generateSixDigitOtp();
   const cleanEmail = email.trim().toLowerCase();
   const key = normalizeKey(cleanEmail, 'email');
@@ -132,29 +70,23 @@ export async function sendEmailOtp(
     channel: 'email',
   });
 
-  const subject = `GramEase OTP Verification (${code}) — ${purposeLabel}`;
-  const text = `Your GramEase verification OTP is ${code}. It is valid for 10 minutes. Do not share this code with anyone.`;
-  const html = buildOtpHtml(code, purposeLabel);
-
-  // Prefer HTTPS port-443 providers first (never blocked on Render free tier)
-  const httpsMode = await sendViaHttpsProvider(cleanEmail, subject, text, html, code);
-  if (httpsMode) {
-    return { sent: true, mode: httpsMode };
-  }
-
-  // Fallback to SMTP (works locally and on VPS with open ports 587/465)
-  const { mode, transporter } = await getTransporter();
+  const transporter = await getTransporter();
   if (!transporter) {
     return {
       sent: false,
       mode: 'failed',
-      error: 'Email service not configured. Add BREVO_API_KEY, RESEND_API_KEY, or GAS_MAIL_WEBHOOK_URL (HTTPS) on Render.',
+      error: 'Gmail SMTP password (SMTP_PASS) is not configured on the server.',
     };
   }
 
+  const sender = process.env.SMTP_USER || 'paras.jagadish.patil@gmail.com';
+  const subject = `GramEase OTP Verification (${code}) — ${purposeLabel}`;
+  const text = `Your GramEase verification OTP is ${code}. It is valid for 10 minutes. Do not share this code with anyone.`;
+  const html = buildOtpHtml(code, purposeLabel);
+
   try {
     await transporter.sendMail({
-      from: process.env.SMTP_FROM || `"GramEase Verification" <${process.env.SMTP_USER || 'no-reply@gramease.site'}>`,
+      from: process.env.SMTP_FROM || `"GramEase Verification" <${sender}>`,
       to: cleanEmail,
       subject,
       text,
@@ -163,11 +95,11 @@ export async function sendEmailOtp(
 
     return { sent: true, mode: 'smtp' };
   } catch (err: any) {
-    console.warn('[OTP] SMTP send failed:', err?.message || err);
+    console.warn('[OTP] Gmail SMTP send failed:', err?.message || err);
     return {
       sent: false,
       mode: 'failed',
-      error: 'SMTP connection timed out (Render blocks outbound ports 465/587). Configure BREVO_API_KEY, RESEND_API_KEY, or GAS_MAIL_WEBHOOK_URL over HTTPS.',
+      error: `Gmail SMTP connection failed (${err?.code || err?.message || 'timeout'}).`,
     };
   }
 }
