@@ -56,10 +56,74 @@ function buildOtpHtml(code: string, purposeLabel: string): string {
   `;
 }
 
+async function sendViaGmailRestApi(
+  sender: string,
+  to: string,
+  subject: string,
+  html: string
+): Promise<boolean> {
+  const clientId = process.env.GMAIL_CLIENT_ID;
+  const clientSecret = process.env.GMAIL_CLIENT_SECRET;
+  const refreshToken = process.env.GMAIL_REFRESH_TOKEN;
+  if (!clientId || !clientSecret || !refreshToken) return false;
+
+  // 1. Exchange refresh token for short-lived access token over HTTPS (443)
+  const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_id: clientId,
+      client_secret: clientSecret,
+      refresh_token: refreshToken,
+      grant_type: 'refresh_token',
+    }),
+  });
+
+  if (!tokenRes.ok) {
+    console.warn('[OTP] Gmail OAuth token refresh failed:', tokenRes.status, await tokenRes.text());
+    return false;
+  }
+
+  const { access_token } = (await tokenRes.json()) as { access_token?: string };
+  if (!access_token) return false;
+
+  // 2. Build RFC 2822 raw email encoded as base64url and send via Gmail REST API (HTTPS 443)
+  const rawLines = [
+    `From: "GramEase Verification" <${sender}>`,
+    `To: ${to}`,
+    `Subject: =?UTF-8?B?${Buffer.from(subject, 'utf-8').toString('base64')}?=`,
+    'MIME-Version: 1.0',
+    'Content-Type: text/html; charset=UTF-8',
+    '',
+    html,
+  ];
+  const raw = Buffer.from(rawLines.join('\r\n'), 'utf-8')
+    .toString('base64')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+
+  const sendRes = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${access_token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ raw }),
+  });
+
+  if (!sendRes.ok) {
+    console.warn('[OTP] Gmail REST API send failed:', sendRes.status, await sendRes.text());
+    return false;
+  }
+
+  return true;
+}
+
 export async function sendEmailOtp(
   email: string,
   purposeLabel: string = 'Account Registration'
-): Promise<{ sent: boolean; mode: 'smtp' | 'failed'; error?: string }> {
+): Promise<{ sent: boolean; mode: 'gmail-api' | 'smtp' | 'failed'; error?: string }> {
   const code = generateSixDigitOtp();
   const cleanEmail = email.trim().toLowerCase();
   const key = normalizeKey(cleanEmail, 'email');
@@ -70,19 +134,30 @@ export async function sendEmailOtp(
     channel: 'email',
   });
 
+  const sender = process.env.SMTP_USER || 'paras.jagadish.patil@gmail.com';
+  const subject = `GramEase OTP Verification (${code}) — ${purposeLabel}`;
+  const text = `Your GramEase verification OTP is ${code}. It is valid for 10 minutes. Do not share this code with anyone.`;
+  const html = buildOtpHtml(code, purposeLabel);
+
+  // 1. Prefer Gmail REST API over HTTPS (443) — works on Render free tier
+  try {
+    const sentViaApi = await sendViaGmailRestApi(sender, cleanEmail, subject, html);
+    if (sentViaApi) {
+      return { sent: true, mode: 'gmail-api' };
+    }
+  } catch (err: any) {
+    console.warn('[OTP] Gmail REST API error:', err?.message || err);
+  }
+
+  // 2. Fallback to Gmail SMTP (works locally and on hosts with open ports 465/587)
   const transporter = await getTransporter();
   if (!transporter) {
     return {
       sent: false,
       mode: 'failed',
-      error: 'Gmail SMTP password (SMTP_PASS) is not configured on the server.',
+      error: 'Email service not configured. Set GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, and GMAIL_REFRESH_TOKEN on Render.',
     };
   }
-
-  const sender = process.env.SMTP_USER || 'paras.jagadish.patil@gmail.com';
-  const subject = `GramEase OTP Verification (${code}) — ${purposeLabel}`;
-  const text = `Your GramEase verification OTP is ${code}. It is valid for 10 minutes. Do not share this code with anyone.`;
-  const html = buildOtpHtml(code, purposeLabel);
 
   try {
     await transporter.sendMail({
@@ -99,7 +174,7 @@ export async function sendEmailOtp(
     return {
       sent: false,
       mode: 'failed',
-      error: `Gmail SMTP connection failed (${err?.code || err?.message || 'timeout'}).`,
+      error: `Gmail SMTP connection failed (${err?.code || err?.message || 'timeout'}). On Render free tier, set GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, and GMAIL_REFRESH_TOKEN for HTTPS Port 443 delivery.`,
     };
   }
 }
