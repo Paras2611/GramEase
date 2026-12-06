@@ -183,10 +183,12 @@ export default function VerifyDocumentPage() {
           </Link>
           <Link
             to="/"
-            className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5"
+            className="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1 shrink-0"
+            title="Back to Home"
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back to Home</span>
+            <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            <span className="sm:hidden">Home</span>
+            <span className="hidden sm:inline">Back to Home</span>
           </Link>
         </div>
       </header>

@@ -250,8 +250,8 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* Action Buttons: Login Dropdown & Register */}
-          <div className="order-2 md:order-3 flex items-center justify-end ml-auto gap-1.5 sm:gap-2.5 shrink-0">
+          {/* Action Buttons: Register & Login Dropdown */}
+          <div className="order-2 md:order-3 w-full md:w-auto flex items-center justify-evenly md:justify-end md:ml-auto gap-2.5 sm:gap-3 shrink-0">
             <AndroidInstallPrompt variant="header" />
 
             <Link
@@ -261,6 +261,13 @@ export default function LandingPage() {
             >
               <QrCode className="w-4 h-4 text-emerald-700" />
               <span className="hidden lg:inline">{isMarathi ? 'दस्तऐवज तपासा' : 'Verify QR'}</span>
+            </Link>
+
+            <Link
+              to="/login/citizen"
+              className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-[#0f2544] hover:bg-[#1a3a66] text-white font-bold text-xs sm:text-sm shadow-sm transition-colors"
+            >
+              {isMarathi ? 'नोंदणी करा' : 'Register'}
             </Link>
 
             <div className="relative" ref={loginDropdownRef}>
@@ -302,13 +309,6 @@ export default function LandingPage() {
                 </div>
               )}
             </div>
-
-            <Link
-              to="/login/citizen"
-              className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-[#0f2544] hover:bg-[#1a3a66] text-white font-bold text-xs sm:text-sm shadow-sm transition-colors"
-            >
-              {isMarathi ? 'नोंदणी करा' : 'Register'}
-            </Link>
           </div>
         </div>
       </header>
