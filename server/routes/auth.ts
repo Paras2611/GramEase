@@ -144,11 +144,7 @@ router.post('/send-otp', async (req, res) => {
       success: true,
       channel: 'email',
       mode: emailResult.mode,
-      previewUrl: emailResult.previewUrl,
-      devOtp: emailResult.devOtp,
-      message: emailResult.mode === 'smtp'
-        ? `Verification OTP sent to ${email}.`
-        : `Verification OTP generated for ${email}.`
+      message: `Verification OTP sent to ${String(email).trim().toLowerCase()}.`
     });
   } catch (error: any) {
     console.error('Send OTP error:', error);

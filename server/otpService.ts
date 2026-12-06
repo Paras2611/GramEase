@@ -102,11 +102,10 @@ export async function sendEmailOtp(
       sent: true,
       mode,
       previewUrl,
-      ...(mode !== 'smtp' ? { devOtp: code } : {}),
     };
   } catch (err) {
-    console.warn('[OTP] SMTP send failed, falling back to demo OTP:', err);
-    return { sent: true, mode: 'demo', devOtp: code };
+    console.warn('[OTP] SMTP send failed:', err);
+    return { sent: true, mode: 'demo' };
   }
 }
 
