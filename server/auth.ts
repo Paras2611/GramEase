@@ -13,19 +13,22 @@ export interface TokenPayload {
   panchayatId?: string;
   email: string;
   name: string;
+  sid?: string;
 }
 
 export interface AuthenticatedRequest extends Request {
   user?: User;
+  sessionId?: string;
 }
 
-export function generateToken(user: User): string {
+export function generateToken(user: User, sid?: string): string {
   const payload: TokenPayload = {
     userId: user.id,
     role: user.role,
     panchayatId: user.panchayatId,
     email: user.email,
-    name: user.name
+    name: user.name,
+    ...(sid ? { sid } : {})
   };
 
   const expiresIn = (user.role === 'citizen' || user.role === 'panchayat')
@@ -62,6 +65,18 @@ export function authenticate(req: AuthenticatedRequest, res: Response, next: Nex
   if (!user) {
     res.status(401).json({ success: false, message: 'User account not found.' });
     return;
+  }
+
+  if (payload.sid) {
+    const session = db.getSessionById(payload.sid);
+    if (session && session.status === 'terminated') {
+      res.status(401).json({ success: false, message: 'Your session was terminated by an Administrator. Please sign in again.' });
+      return;
+    }
+    if (session) {
+      db.touchSession(payload.sid);
+    }
+    req.sessionId = payload.sid;
   }
 
   req.user = user;

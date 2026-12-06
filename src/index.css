@@ -42,6 +42,11 @@ body.dark .bg-white {
   color: #f1f5f9 !important;
 }
 
+.logo-white-bg,
+body.dark .logo-white-bg {
+  background-color: #ffffff !important;
+}
+
 body.dark .bg-slate-50,
 body.dark .bg-slate-100 {
   background-color: #0f172a !important;

@@ -24,7 +24,8 @@ export default function BrandLogo({
       <img
         src="/icons/gramease-logo.webp"
         alt="GramEase Logo"
-        className={`${imgSize} object-contain shrink-0`}
+        style={{ backgroundColor: '#ffffff' }}
+        className={`${imgSize} logo-white-bg rounded-xl p-0.5 object-contain shrink-0`}
       />
       <div className="min-w-0">
         <div className="flex items-center gap-1.5 flex-wrap">

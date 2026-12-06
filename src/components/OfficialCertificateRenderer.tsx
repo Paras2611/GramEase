@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useMemo } from 'react';
+import QRCode from 'qrcode';
 import { CertificateData } from '../utils/certificatePdf';
 
 function toDevanagariDigits(input: string | number | undefined): string {
@@ -19,35 +20,44 @@ function formatDateDMY(dateStr?: string): string {
   return dateStr;
 }
 
-// Deterministic crisp SVG QR code based on verificationCode
+// Real ISO-compliant scannable SVG QR code encoding public https://gramease.site/verify URL
 function QrCodeSvg({ value, size = 76 }: { value: string; size?: number }) {
-  const cells = 21;
-  const seed = Array.from(value || 'GRAMEASE').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-  const rects: React.ReactNode[] = [];
+  const qrPayload = useMemo(() => {
+    const raw = (value || '').trim();
+    if (raw.includes('|')) {
+      const [certNo, vCode] = raw.split('|');
+      return `https://gramease.site/verify?cert=${encodeURIComponent((certNo || '').trim())}&code=${encodeURIComponent((vCode || '').trim())}`;
+    }
+    if (raw.startsWith('http://') || raw.startsWith('https://')) {
+      return raw;
+    }
+    return `https://gramease.site/verify?q=${encodeURIComponent(raw || 'GRAMEASE')}`;
+  }, [value]);
 
-  const isFinder = (r: number, c: number) =>
-    (r < 7 && c < 7) || (r < 7 && c >= cells - 7) || (r >= cells - 7 && c < 7);
-
-  for (let r = 0; r < cells; r++) {
-    for (let c = 0; c < cells; c++) {
-      let filled = false;
-      if (isFinder(r, c)) {
-        const lr = r >= cells - 7 ? r - (cells - 7) : r;
-        const lc = c >= cells - 7 ? c - (cells - 7) : c;
-        filled =
-          lr === 0 || lr === 6 || lc === 0 || lc === 6 ||
-          (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
-      } else {
-        filled = ((r * 31 + c * 17 + seed) % 7) < 3;
-      }
-      if (filled) {
-        rects.push(<rect key={`${r}-${c}`} x={c} y={r} width={1} height={1} fill="#0f172a" />);
+  const { modulesCount, rects } = useMemo(() => {
+    const qr = QRCode.create(qrPayload, { errorCorrectionLevel: 'M' });
+    const count = qr.modules.size;
+    const data = qr.modules.data;
+    const list: React.ReactNode[] = [];
+    for (let r = 0; r < count; r++) {
+      for (let c = 0; c < count; c++) {
+        if (data[r * count + c]) {
+          list.push(<rect key={`${r}-${c}`} x={c} y={r} width={1} height={1} fill="#0f172a" />);
+        }
       }
     }
-  }
+    return { modulesCount: count, rects: list };
+  }, [qrPayload]);
 
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${cells} ${cells}`} className="bg-white p-1 border border-slate-300">
+    <svg
+      width={size}
+      height={size}
+      viewBox={`-2 -2 ${modulesCount + 4} ${modulesCount + 4}`}
+      className="bg-white border border-slate-300"
+      aria-label={`QR verification code for ${qrPayload}`}
+    >
+      <rect x={-2} y={-2} width={modulesCount + 4} height={modulesCount + 4} fill="#ffffff" />
       {rects}
     </svg>
   );

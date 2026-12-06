@@ -18,6 +18,7 @@ import {
   Globe,
   ArrowRight,
   MapPin,
+  QrCode,
 } from 'lucide-react';
 import LanguageSwitcher from './LanguageSwitcher';
 import ThemeToggle from './ThemeToggle';
@@ -166,7 +167,8 @@ export default function LandingPage() {
             <img
               src="/icons/gramease-logo.webp"
               alt="GramEase"
-              className="w-6 h-6 rounded-full bg-white p-0.5 object-contain shrink-0"
+              style={{ backgroundColor: '#ffffff' }}
+              className="w-6 h-6 rounded-full logo-white-bg p-0.5 object-contain shrink-0"
             />
             <span className="font-bold tracking-wide">
               {isMarathi ? 'महाराष्ट्र ग्रामपंचायत ई-प्रशासन' : 'Maharashtra Gram Panchayat e-Governance'}
@@ -225,7 +227,7 @@ export default function LandingPage() {
       <header className="bg-white border-b border-slate-200 px-3 sm:px-8 py-3 shadow-sm sticky top-0 z-40">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
           {/* Brand Logo */}
-          <Link to="/" className="shrink-0">
+          <Link to="/" className="min-w-0 shrink">
             <BrandLogo
               size="md"
               showDomainBadge
@@ -249,17 +251,26 @@ export default function LandingPage() {
           </div>
 
           {/* Action Buttons: Login Dropdown & Register */}
-          <div className="order-2 md:order-3 flex items-center gap-2 sm:gap-2.5">
+          <div className="order-2 md:order-3 flex items-center justify-end ml-auto gap-1.5 sm:gap-2.5 shrink-0">
             <AndroidInstallPrompt variant="header" />
+
+            <Link
+              to="/verify"
+              className="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs flex items-center gap-1.5 transition-colors"
+              title="Verify Certificate via QR Code without login"
+            >
+              <QrCode className="w-4 h-4 text-emerald-700" />
+              <span className="hidden lg:inline">{isMarathi ? 'दस्तऐवज तपासा' : 'Verify QR'}</span>
+            </Link>
 
             <div className="relative" ref={loginDropdownRef}>
               <button
                 type="button"
                 onClick={() => setLoginOpen((prev) => !prev)}
-                className="px-4 py-2 rounded-lg bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition-colors"
+                className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs sm:text-sm flex items-center gap-1 shadow-sm transition-colors"
               >
                 <span>{isMarathi ? 'लॉगिन' : 'Login'}</span>
-                <ChevronDown className={`w-4 h-4 transition-transform ${loginOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown className={`w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform ${loginOpen ? 'rotate-180' : ''}`} />
               </button>
 
               {loginOpen && (
@@ -294,7 +305,7 @@ export default function LandingPage() {
 
             <Link
               to="/login/citizen"
-              className="px-4 py-2 rounded-lg bg-[#0f2544] hover:bg-[#1a3a66] text-white font-bold text-xs sm:text-sm shadow-sm transition-colors"
+              className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-[#0f2544] hover:bg-[#1a3a66] text-white font-bold text-xs sm:text-sm shadow-sm transition-colors"
             >
               {isMarathi ? 'नोंदणी करा' : 'Register'}
             </Link>

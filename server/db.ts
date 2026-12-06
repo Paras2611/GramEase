@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import bcrypt from 'bcryptjs';
-import { DatabaseSchema, User, Panchayat, CertificateApplication, IssuedCertificate, ActivityLog } from './types.js';
+import { DatabaseSchema, User, Panchayat, CertificateApplication, IssuedCertificate, ActivityLog, UserSession } from './types.js';
 
 const DATA_DIR = process.env.DATA_DIR || path.resolve(process.cwd(), 'data');
 const DB_FILE = path.join(DATA_DIR, 'gramease_db.json');
@@ -42,7 +42,8 @@ function getEmptySchema(): DatabaseSchema {
     panchayats: [],
     applications: [],
     certificates: [],
-    activities: []
+    activities: [],
+    sessions: []
   };
 }
 
@@ -111,6 +112,10 @@ export function loadDatabase(): DatabaseSchema {
         }
       }
       // Ensure 10 approved villages exist
+      if (!Array.isArray(cache.sessions)) {
+        cache.sessions = [];
+        mutated = true;
+      }
       const nowIso = new Date().toISOString();
       for (const v of buildExtraVillages(nowIso)) {
         if (!cache.panchayats.some(p => p.id === v.id || p.name.toLowerCase() === v.name.toLowerCase())) {
@@ -608,6 +613,10 @@ export const db = {
     const approvedApplications = database.applications.filter(a => a.status === 'approved').length;
     const rejectedApplications = database.applications.filter(a => a.status === 'rejected').length;
     const totalIssuedCertificates = database.certificates.length;
+    const nowMs = Date.now();
+    const activeSessions = (database.sessions || []).filter(
+      s => s.status === 'active' && new Date(s.expiresAt).getTime() > nowMs
+    ).length;
 
     // By certificate type
     const typeBreakdown = {
@@ -654,7 +663,9 @@ export const db = {
         pendingApplications,
         approvedApplications,
         rejectedApplications,
-        totalIssuedCertificates
+        totalIssuedCertificates,
+        activeSessions,
+        totalUsers: database.users.length
       },
       typeBreakdown,
       panchayatStats,
@@ -684,5 +695,80 @@ export const db = {
       },
       recentActivities: activities
     };
+  },
+
+  // Public Certificate Verification (no login required)
+  getCertificateByVerification(certNumber?: string, verificationCode?: string): IssuedCertificate | undefined {
+    const database = loadDatabase();
+    const cleanCert = (certNumber || '').trim().toLowerCase();
+    const cleanCode = (verificationCode || '').trim().toLowerCase();
+    if (!cleanCert && !cleanCode) return undefined;
+
+    return database.certificates.find(c => {
+      const matchCert = cleanCert ? c.certificateNumber.toLowerCase() === cleanCert : true;
+      const matchCode = cleanCode ? c.verificationCode.toLowerCase() === cleanCode : true;
+      return matchCert && matchCode;
+    });
+  },
+
+  // Session Surveillance & Termination
+  createSession(session: UserSession): UserSession {
+    const database = loadDatabase();
+    if (!database.sessions) database.sessions = [];
+    database.sessions.unshift(session);
+    if (database.sessions.length > 500) {
+      database.sessions = database.sessions.slice(0, 500);
+    }
+    saveDatabase(database);
+    return session;
+  },
+  getSessionById(id: string): UserSession | undefined {
+    const database = loadDatabase();
+    return (database.sessions || []).find(s => s.id === id);
+  },
+  touchSession(id: string): void {
+    const database = loadDatabase();
+    const s = (database.sessions || []).find(item => item.id === id);
+    if (s && s.status === 'active') {
+      s.lastActiveAt = new Date().toISOString();
+    }
+  },
+  extendSession(id: string, newExpiresAt: string): void {
+    const database = loadDatabase();
+    const s = (database.sessions || []).find(item => item.id === id);
+    if (s && s.status === 'active') {
+      s.expiresAt = newExpiresAt;
+      s.lastActiveAt = new Date().toISOString();
+      saveDatabase(database);
+    }
+  },
+  terminateSession(id: string, actorName: string): UserSession | null {
+    const database = loadDatabase();
+    const s = (database.sessions || []).find(item => item.id === id);
+    if (!s) return null;
+    s.status = 'terminated';
+    s.terminatedBy = actorName;
+    s.terminatedAt = new Date().toISOString();
+    saveDatabase(database);
+    return s;
+  },
+  terminateUserSessions(userId: string, actorName: string): number {
+    const database = loadDatabase();
+    let count = 0;
+    const now = new Date().toISOString();
+    for (const s of database.sessions || []) {
+      if (s.userId === userId && s.status === 'active') {
+        s.status = 'terminated';
+        s.terminatedBy = actorName;
+        s.terminatedAt = now;
+        count++;
+      }
+    }
+    if (count > 0) saveDatabase(database);
+    return count;
+  },
+  getAllSessions(): UserSession[] {
+    const database = loadDatabase();
+    return database.sessions || [];
   }
 };

@@ -113,7 +113,8 @@ export interface ActivityLog {
     | 'citizen_rejected'
     | 'application_submitted'
     | 'certificate_allocated'
-    | 'certificate_rejected';
+    | 'certificate_rejected'
+    | 'session_terminated';
   description: string;
   actorRole: UserRole | 'system';
   actorName: string;
@@ -122,10 +123,29 @@ export interface ActivityLog {
   timestamp: string;
 }
 
+export interface UserSession {
+  id: string;
+  userId: string;
+  userName: string;
+  userEmail: string;
+  role: UserRole;
+  panchayatId?: string;
+  panchayatName?: string;
+  ipAddress: string;
+  userAgent: string;
+  createdAt: string;
+  lastActiveAt: string;
+  expiresAt: string;
+  status: 'active' | 'terminated';
+  terminatedBy?: string;
+  terminatedAt?: string;
+}
+
 export interface DatabaseSchema {
   users: User[];
   panchayats: Panchayat[];
   applications: CertificateApplication[];
   certificates: IssuedCertificate[];
   activities: ActivityLog[];
+  sessions?: UserSession[];
 }

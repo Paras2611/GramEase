@@ -28,6 +28,7 @@ import PanchayatLogin from './components/PanchayatLogin';
 import AdminLogin from './components/AdminLogin';
 import LoginSelector from './components/LoginSelector';
 import LandingPage from './components/LandingPage';
+import VerifyDocumentPage from './components/VerifyDocumentPage';
 import DocxGeneratorPage from './components/docx/DocxGeneratorPage';
 import { formatDate } from './utils/date';
 import { useToast } from './components/ToastContext';
@@ -90,6 +91,7 @@ export default function App() {
             <Route path="/login/citizen" element={<PageTransition><CitizenLogin onLogin={handleLogin} /></PageTransition>} />
             <Route path="/login/panchayat" element={<PageTransition><PanchayatLogin onLogin={handleLogin} /></PageTransition>} />
             <Route path="/login/admin" element={<PageTransition><AdminLogin onLogin={handleLogin} /></PageTransition>} />
+            <Route path="/verify" element={<PageTransition><VerifyDocumentPage /></PageTransition>} />
             <Route path="/portals" element={<PageTransition><LoginSelector /></PageTransition>} />
             <Route path="*" element={<PageTransition><LandingPage /></PageTransition>} />
           </Routes>
@@ -102,7 +104,8 @@ export default function App() {
               <img
                 src="/icons/gramease-logo.webp"
                 alt="GramEase Logo"
-                className="w-10 h-10 object-contain shrink-0"
+                style={{ backgroundColor: '#ffffff' }}
+                className="w-10 h-10 logo-white-bg rounded-xl p-0.5 object-contain shrink-0"
               />
               <div>
                 <h1 className="text-2xl font-black leading-none tracking-tight text-[#0f2544] flex items-center gap-2">
@@ -276,6 +279,7 @@ export default function App() {
                     </PageTransition>
                   } />
                   <Route path="/profile" element={<PageTransition><ProfileSettingsPage /></PageTransition>} />
+                  <Route path="/verify" element={<PageTransition><VerifyDocumentPage /></PageTransition>} />
                 </Routes>
               </AnimatePresence>
             </section>

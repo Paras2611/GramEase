@@ -316,4 +316,100 @@ router.get('/activities', (_req, res: Response) => {
   res.json({ success: true, activities });
 });
 
+// 6. User Data Surveillance & Active Session Management
+router.get('/sessions', (_req, res: Response) => {
+  const sessions = db.getAllSessions();
+  const users = db.getAllUsers().map(u => ({
+    id: u.id,
+    name: u.name,
+    email: u.email,
+    username: u.username,
+    role: u.role,
+    panchayatRole: u.panchayatRole,
+    panchayatId: u.panchayatId,
+    phone: u.phone,
+    aadhaar: u.aadhaar,
+    status: u.status,
+    createdAt: u.createdAt
+  }));
+  const nowMs = Date.now();
+  const activeSessions = sessions.filter(s => s.status === 'active' && new Date(s.expiresAt).getTime() > nowMs);
+  res.json({
+    success: true,
+    sessions,
+    users,
+    summary: {
+      totalTracked: sessions.length,
+      activeCount: activeSessions.length,
+      terminatedCount: sessions.filter(s => s.status === 'terminated').length,
+      citizenActive: activeSessions.filter(s => s.role === 'citizen').length,
+      panchayatActive: activeSessions.filter(s => s.role === 'panchayat').length
+    }
+  });
+});
+
+// Terminate a specific user session immediately
+router.post('/sessions/:sid/terminate', (req: AuthenticatedRequest, res: Response) => {
+  const { sid } = req.params;
+  if (req.sessionId && req.sessionId === sid) {
+    res.status(400).json({ success: false, message: 'Cannot terminate your own active Admin session.' });
+    return;
+  }
+
+  const terminated = db.terminateSession(sid, req.user!.name);
+  if (!terminated) {
+    res.status(404).json({ success: false, message: 'Session not found.' });
+    return;
+  }
+
+  db.addActivity({
+    id: `act-${Date.now()}`,
+    type: 'session_terminated',
+    description: `Administrator ${req.user!.name} terminated session ${sid} for ${terminated.userName} (${terminated.role}).`,
+    actorRole: 'admin',
+    actorName: req.user!.name,
+    targetId: terminated.userId,
+    panchayatId: terminated.panchayatId,
+    timestamp: new Date().toISOString()
+  });
+
+  res.json({
+    success: true,
+    message: `Session for ${terminated.userName} has been terminated immediately.`,
+    session: terminated
+  });
+});
+
+// Terminate all active sessions for a given user
+router.post('/users/:id/terminate-sessions', (req: AuthenticatedRequest, res: Response) => {
+  const { id } = req.params;
+  const target = db.findUserById(id);
+  if (!target) {
+    res.status(404).json({ success: false, message: 'User not found.' });
+    return;
+  }
+  if (req.user!.id === id) {
+    res.status(400).json({ success: false, message: 'Cannot terminate your own active Admin sessions.' });
+    return;
+  }
+
+  const count = db.terminateUserSessions(id, req.user!.name);
+  db.addActivity({
+    id: `act-${Date.now()}`,
+    type: 'session_terminated',
+    description: `Administrator ${req.user!.name} force-terminated ${count} active session(s) for ${target.name}.`,
+    actorRole: 'admin',
+    actorName: req.user!.name,
+    targetId: target.id,
+    panchayatId: target.panchayatId,
+    timestamp: new Date().toISOString()
+  });
+
+  res.json({
+    success: true,
+    message: `Terminated ${count} active session(s) for ${target.name}.`,
+    terminatedCount: count
+  });
+});
+
 export default router;

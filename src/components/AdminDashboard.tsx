@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { 
   Building2, Users, FileText, CheckCircle2, XCircle, Clock, 
   BarChart3, Activity, PlusCircle, Search, Shield, ChevronRight,
-  Filter, AlertTriangle, RefreshCw
+  Filter, AlertTriangle, RefreshCw, Eye, PowerOff, MonitorSmartphone
 } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from 'recharts';
 import { api } from '../utils/api';
@@ -13,7 +13,7 @@ export default function AdminDashboard() {
   const { t } = useTranslation();
   const { showToast } = useToast();
 
-  const [activeTab, setActiveTab] = useState<'analysis' | 'panchayats' | 'citizens' | 'applications'>('analysis');
+  const [activeTab, setActiveTab] = useState<'analysis' | 'panchayats' | 'citizens' | 'applications' | 'surveillance'>('analysis');
   const [loading, setLoading] = useState(true);
 
   // Data states
@@ -22,6 +22,9 @@ export default function AdminDashboard() {
   const [citizens, setCitizens] = useState<any[]>([]);
   const [applications, setApplications] = useState<any[]>([]);
   const [activities, setActivities] = useState<any[]>([]);
+  const [sessions, setSessions] = useState<any[]>([]);
+  const [sessionSummary, setSessionSummary] = useState<any>(null);
+  const [surveillanceUsers, setSurveillanceUsers] = useState<any[]>([]);
 
   // Modals & Forms
   const [isAddPanchayatOpen, setIsAddPanchayatOpen] = useState(false);
@@ -54,12 +57,13 @@ export default function AdminDashboard() {
   const loadAllData = async () => {
     try {
       setLoading(true);
-      const [anlRes, panRes, citRes, appRes, actRes] = await Promise.all([
+      const [anlRes, panRes, citRes, appRes, actRes, sesRes] = await Promise.all([
         api.admin.getAnalysis(),
         api.admin.getPanchayats(),
         api.admin.getCitizens(),
         api.admin.getApplications(),
-        api.admin.getActivities()
+        api.admin.getActivities(),
+        api.admin.getSessions().catch(() => ({ success: false } as any))
       ]);
 
       if (anlRes.success) setAnalysisData(anlRes.data);
@@ -72,6 +76,11 @@ export default function AdminDashboard() {
       if (citRes.success) setCitizens(citRes.citizens || []);
       if (appRes.success) setApplications(appRes.applications || []);
       if (actRes.success) setActivities(actRes.activities || []);
+      if (sesRes?.success) {
+        setSessions(sesRes.sessions || []);
+        setSessionSummary(sesRes.summary || null);
+        setSurveillanceUsers(sesRes.users || []);
+      }
     } catch (err: any) {
       console.error('Failed to load admin data:', err);
       showToast(err.message || 'Error loading dashboard data', 'error');
@@ -205,6 +214,37 @@ export default function AdminDashboard() {
     }
   };
 
+  // Terminate Session
+  const handleTerminateSession = async (sid: string, userName: string) => {
+    try {
+      setActionLoading(true);
+      const res = await api.admin.terminateSession(sid);
+      if (res.success) {
+        showToast(`Terminated session for ${userName}`, 'success');
+        await loadAllData();
+      }
+    } catch (err: any) {
+      showToast(err.message || 'Failed to terminate session', 'error');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleTerminateUserSessions = async (userId: string, userName: string) => {
+    try {
+      setActionLoading(true);
+      const res = await api.admin.terminateUserSessions(userId);
+      if (res.success) {
+        showToast(res.message || `Terminated sessions for ${userName}`, 'success');
+        await loadAllData();
+      }
+    } catch (err: any) {
+      showToast(err.message || 'Failed to terminate user sessions', 'error');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
   const pendingPanchayats = panchayats.filter(p => p.status === 'pending');
   const approvedPanchayats = panchayats.filter(p => p.status === 'approved');
 
@@ -318,6 +358,21 @@ export default function AdminDashboard() {
         >
           <FileText className="w-4 h-4" />
           {t('tabAppsCerts')}
+        </button>
+
+        <button
+          onClick={() => setActiveTab('surveillance')}
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl transition-all ${
+            activeTab === 'surveillance' ? 'bg-rose-700 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+          }`}
+        >
+          <Eye className="w-4 h-4" />
+          <span>Surveillance &amp; Sessions</span>
+          {sessionSummary?.activeCount > 0 && (
+            <span className="bg-emerald-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full">
+              {sessionSummary.activeCount}
+            </span>
+          )}
         </button>
       </div>
 
@@ -779,6 +834,159 @@ export default function AdminDashboard() {
                 )}
               </tbody>
             </table>
+          </div>
+        </div>
+      )}
+
+      {/* ================= TAB 5: SURVEILLANCE & SESSION CONTROL ================= */}
+      {activeTab === 'surveillance' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
+              <p className="text-xs font-bold uppercase text-slate-500">Active Sessions</p>
+              <h4 className="text-2xl font-black text-emerald-700 mt-1">{sessionSummary?.activeCount || 0}</h4>
+            </div>
+            <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
+              <p className="text-xs font-bold uppercase text-slate-500">Active Citizens</p>
+              <h4 className="text-2xl font-black text-blue-700 mt-1">{sessionSummary?.citizenActive || 0}</h4>
+            </div>
+            <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
+              <p className="text-xs font-bold uppercase text-slate-500">Active Panchayats</p>
+              <h4 className="text-2xl font-black text-amber-700 mt-1">{sessionSummary?.panchayatActive || 0}</h4>
+            </div>
+            <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
+              <p className="text-xs font-bold uppercase text-slate-500">Terminated</p>
+              <h4 className="text-2xl font-black text-rose-700 mt-1">{sessionSummary?.terminatedCount || 0}</h4>
+            </div>
+          </div>
+
+          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <MonitorSmartphone className="w-5 h-5 text-rose-600" />
+                Live User Sessions &amp; Termination Control
+              </h3>
+              <span className="text-xs font-mono text-slate-500">Total Logged: {sessions.length}</span>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200 font-bold uppercase text-slate-400">
+                    <th className="py-3 px-3">User &amp; Role</th>
+                    <th className="py-3 px-3">Village / Panchayat</th>
+                    <th className="py-3 px-3">IP &amp; Client</th>
+                    <th className="py-3 px-3">Last Active / Expires</th>
+                    <th className="py-3 px-3">Status</th>
+                    <th className="py-3 px-3 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {sessions.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="text-center py-8 text-slate-400">No tracked sessions yet.</td>
+                    </tr>
+                  ) : (
+                    sessions.map((s) => (
+                      <tr key={s.id} className="hover:bg-slate-50">
+                        <td className="py-3 px-3">
+                          <p className="font-bold text-slate-900">{s.userName}</p>
+                          <p className="text-[11px] text-slate-500">{s.userEmail} &bull; <span className="uppercase font-bold">{s.role}</span></p>
+                        </td>
+                        <td className="py-3 px-3 text-slate-700">{s.panchayatName || 'Central Admin'}</td>
+                        <td className="py-3 px-3">
+                          <p className="font-mono font-bold text-slate-800">{s.ipAddress}</p>
+                          <p className="text-[10px] text-slate-400 max-w-[200px] truncate">{s.userAgent}</p>
+                        </td>
+                        <td className="py-3 px-3 text-slate-600">
+                          <p>Active: {new Date(s.lastActiveAt).toLocaleTimeString()}</p>
+                          <p className="text-[10px] text-slate-400">Exp: {new Date(s.expiresAt).toLocaleTimeString()}</p>
+                        </td>
+                        <td className="py-3 px-3">
+                          <span className={`px-2 py-0.5 rounded-full font-bold text-[10px] uppercase ${
+                            s.status === 'active' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                          }`}>
+                            {s.status}
+                          </span>
+                        </td>
+                        <td className="py-3 px-3 text-right">
+                          {s.status === 'active' ? (
+                            <button
+                              type="button"
+                              disabled={actionLoading}
+                              onClick={() => handleTerminateSession(s.id, s.userName)}
+                              className="px-2.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-lg inline-flex items-center gap-1"
+                            >
+                              <PowerOff className="w-3.5 h-3.5" />
+                              Terminate
+                            </button>
+                          ) : (
+                            <span className="text-[10px] text-slate-400">By {s.terminatedBy || 'Admin'}</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+            <h3 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+              <Shield className="w-5 h-5 text-indigo-600" />
+              All Registered Users Data Surveillance ({surveillanceUsers.length})
+            </h3>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200 font-bold uppercase text-slate-400">
+                    <th className="py-3 px-3">Name &amp; Username</th>
+                    <th className="py-3 px-3">Role</th>
+                    <th className="py-3 px-3">Contact &amp; Aadhaar</th>
+                    <th className="py-3 px-3">Status</th>
+                    <th className="py-3 px-3 text-right">Session Control</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {surveillanceUsers.map((u) => (
+                    <tr key={u.id} className="hover:bg-slate-50">
+                      <td className="py-3 px-3">
+                        <p className="font-bold text-slate-900">{u.name}</p>
+                        <p className="text-[11px] text-slate-500">{u.email} ({u.username})</p>
+                      </td>
+                      <td className="py-3 px-3 uppercase font-bold text-slate-700">
+                        {u.role}{u.panchayatRole ? ` (${u.panchayatRole})` : ''}
+                      </td>
+                      <td className="py-3 px-3 font-mono text-slate-600">
+                        <p>{u.phone || '—'}</p>
+                        <p className="text-[10px] text-slate-400">UIDAI: {u.aadhaar || 'N/A'}</p>
+                      </td>
+                      <td className="py-3 px-3">
+                        <span className={`px-2 py-0.5 rounded-full font-bold text-[10px] uppercase ${
+                          u.status === 'approved' ? 'bg-emerald-100 text-emerald-800' :
+                          u.status === 'pending' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'
+                        }`}>
+                          {u.status}
+                        </span>
+                      </td>
+                      <td className="py-3 px-3 text-right">
+                        {u.role !== 'admin' && (
+                          <button
+                            type="button"
+                            disabled={actionLoading}
+                            onClick={() => handleTerminateUserSessions(u.id, u.name)}
+                            className="px-2.5 py-1.5 bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-700 font-bold rounded-lg"
+                          >
+                            Force Logout All
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}

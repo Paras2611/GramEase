@@ -19,6 +19,68 @@ router.get('/panchayats', (_req, res) => {
   res.json({ success: true, panchayats: list });
 });
 
+// Public: Verify Official Certificate via QR Code / Cert No / Verification Code (no login required)
+router.get('/verify-certificate', (req, res) => {
+  const rawQuery = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+  let certParam = typeof req.query.cert === 'string' ? req.query.cert.trim() : '';
+  let codeParam = typeof req.query.code === 'string' ? req.query.code.trim() : '';
+
+  if (rawQuery && !certParam && !codeParam) {
+    if (rawQuery.includes('cert=') || rawQuery.includes('code=')) {
+      try {
+        const parsed = new URL(rawQuery.startsWith('http') ? rawQuery : `https://gramease.site${rawQuery.startsWith('/') ? '' : '/'}${rawQuery}`);
+        certParam = parsed.searchParams.get('cert') || '';
+        codeParam = parsed.searchParams.get('code') || '';
+      } catch {
+        // fallback below
+      }
+    } else if (rawQuery.includes('|')) {
+      const [c, v] = rawQuery.split('|');
+      certParam = (c || '').trim();
+      codeParam = (v || '').trim();
+    } else {
+      certParam = rawQuery;
+    }
+  }
+
+  if (!certParam && !codeParam) {
+    res.status(400).json({ success: false, verified: false, message: 'Please provide a Certificate Number or Verification Code.' });
+    return;
+  }
+
+  let cert = db.getCertificateByVerification(certParam, codeParam);
+  if (!cert && rawQuery && !rawQuery.includes('|') && !rawQuery.includes('cert=')) {
+    // Allow single-input lookup by either certificateNumber OR verificationCode
+    cert = db.getCertificateByVerification(undefined, rawQuery);
+  }
+
+  if (!cert) {
+    res.status(404).json({ success: false, verified: false, message: 'No matching official certificate found in GramEase records.' });
+    return;
+  }
+
+  res.json({
+    success: true,
+    verified: cert.status === 'active',
+    certificate: {
+      certificateNumber: cert.certificateNumber,
+      verificationCode: cert.verificationCode,
+      title: cert.title,
+      type: cert.type,
+      citizenName: cert.citizenName,
+      panchayatName: cert.panchayatName,
+      taluka: cert.taluka,
+      district: cert.district,
+      state: cert.state,
+      issueDate: cert.issueDate,
+      validUntil: cert.validUntil,
+      signatoryName: cert.signatoryName,
+      signatoryDesignation: cert.signatoryDesignation,
+      status: cert.status
+    }
+  });
+});
+
 // Register Panchayat -> status: 'pending' (sent to Admin for approval)
 router.post('/register-panchayat', (req, res) => {
   try {
@@ -280,8 +342,30 @@ router.post('/login', (req, res) => {
     }
 
     // Active & Approved
-    const token = generateToken(user);
     const panchayat = user.panchayatId ? db.getPanchayatById(user.panchayatId) : null;
+    const sessionId = `SES-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const nowIso = new Date().toISOString();
+    const ttlMs = (user.role === 'citizen' || user.role === 'panchayat') ? 10 * 60 * 1000 : 7 * 24 * 60 * 60 * 1000;
+    const forwarded = req.headers['x-forwarded-for'];
+    const ipAddress = (Array.isArray(forwarded) ? forwarded[0] : forwarded?.split(',')[0]) || req.ip || '127.0.0.1';
+
+    db.createSession({
+      id: sessionId,
+      userId: user.id,
+      userName: user.name,
+      userEmail: user.email,
+      role: user.role,
+      panchayatId: user.panchayatId,
+      panchayatName: panchayat ? panchayat.name : undefined,
+      ipAddress: String(ipAddress).trim(),
+      userAgent: String(req.headers['user-agent'] || 'Unknown Client').slice(0, 140),
+      createdAt: nowIso,
+      lastActiveAt: nowIso,
+      expiresAt: new Date(Date.now() + ttlMs).toISOString(),
+      status: 'active'
+    });
+
+    const token = generateToken(user, sessionId);
 
     res.json({
       success: true,
@@ -338,7 +422,10 @@ router.get('/me', authenticate, (req: AuthenticatedRequest, res: Response) => {
 // Extend current user session by 10 minutes
 router.post('/extend-session', authenticate, (req: AuthenticatedRequest, res: Response) => {
   const user = req.user!;
-  const token = generateToken(user);
+  if (req.sessionId) {
+    db.extendSession(req.sessionId, new Date(Date.now() + 10 * 60 * 1000).toISOString());
+  }
+  const token = generateToken(user, req.sessionId);
   res.json({
     success: true,
     message: 'Session extended by 10 minutes.',

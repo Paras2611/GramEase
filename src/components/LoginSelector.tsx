@@ -15,7 +15,8 @@ export default function LoginSelector() {
             <img
               src="/icons/gramease-logo.webp"
               alt="GramEase Logo"
-              className="w-11 h-11 sm:w-12 sm:h-12 object-contain shrink-0"
+              style={{ backgroundColor: '#ffffff' }}
+              className="w-11 h-11 sm:w-12 sm:h-12 logo-white-bg rounded-xl p-0.5 object-contain shrink-0"
             />
             <div>
               <h2 className="text-xl sm:text-2xl font-black text-[#0f2544] tracking-tight leading-none">

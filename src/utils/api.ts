@@ -131,6 +131,13 @@ export const api = {
       request('/auth/login', { method: 'POST', body: JSON.stringify({ identifier, password, role }) }),
     me: () => request('/auth/me'),
     extendSession: () => request('/auth/extend-session', { method: 'POST' }),
+    verifyCertificate: (params: { cert?: string; code?: string; q?: string }) => {
+      const qs = new URLSearchParams();
+      if (params.cert) qs.set('cert', params.cert);
+      if (params.code) qs.set('code', params.code);
+      if (params.q) qs.set('q', params.q);
+      return request(`/auth/verify-certificate?${qs.toString()}`);
+    },
   },
 
   // Admin
@@ -146,6 +153,9 @@ export const api = {
     getApplications: () => request('/admin/applications'),
     getCertificates: () => request('/admin/certificates'),
     getActivities: () => request('/admin/activities'),
+    getSessions: () => request('/admin/sessions'),
+    terminateSession: (sid: string) => request(`/admin/sessions/${sid}/terminate`, { method: 'POST' }),
+    terminateUserSessions: (id: string) => request(`/admin/users/${id}/terminate-sessions`, { method: 'POST' }),
   },
 
   // Panchayat
