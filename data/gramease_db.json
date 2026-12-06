@@ -467,5 +467,20 @@
       "panchayatId": "panchayat-borgaon",
       "timestamp": "2026-12-03T06:08:51.864Z"
     }
+  ],
+  "sessions": [
+    {
+      "id": "SES-1796528870143-w6w8z",
+      "userId": "usr-admin-01",
+      "userName": "Chief Administrative Officer",
+      "userEmail": "admin@gramease.gov.in",
+      "role": "admin",
+      "ipAddress": "::ffff:127.0.0.1",
+      "userAgent": "node",
+      "createdAt": "2026-12-06T03:47:50.143Z",
+      "lastActiveAt": "2026-12-06T03:47:50.143Z",
+      "expiresAt": "2026-12-13T03:47:50.143Z",
+      "status": "active"
+    }
   ]
 }

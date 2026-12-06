@@ -1,7 +1,7 @@
 import { useState, useEffect, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { 
-  Building2, Users, FileText, CheckCircle2, XCircle, Clock, 
+import {
+  Building2, Users, FileText, CheckCircle2, XCircle, Clock,
   BarChart3, Activity, PlusCircle, Search, Shield, ChevronRight,
   Filter, AlertTriangle, RefreshCw, Eye, PowerOff, MonitorSmartphone
 } from 'lucide-react';
@@ -248,7 +248,7 @@ export default function AdminDashboard() {
   const pendingPanchayats = panchayats.filter(p => p.status === 'pending');
   const approvedPanchayats = panchayats.filter(p => p.status === 'approved');
 
-  const filteredPanchayats = panchayats.filter(p => 
+  const filteredPanchayats = panchayats.filter(p =>
     p.name.toLowerCase().includes(panchayatSearch.toLowerCase()) ||
     p.district.toLowerCase().includes(panchayatSearch.toLowerCase()) ||
     p.code.toLowerCase().includes(panchayatSearch.toLowerCase())
@@ -317,9 +317,8 @@ export default function AdminDashboard() {
       <div className="flex flex-wrap gap-2 p-1.5 bg-white rounded-2xl border border-slate-200 shadow-sm text-sm font-bold">
         <button
           onClick={() => setActiveTab('analysis')}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl transition-all ${
-            activeTab === 'analysis' ? 'bg-purple-700 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-          }`}
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl transition-all ${activeTab === 'analysis' ? 'bg-purple-700 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+            }`}
         >
           <BarChart3 className="w-4 h-4" />
           {t('tabAnalysis')}
@@ -327,9 +326,8 @@ export default function AdminDashboard() {
 
         <button
           onClick={() => setActiveTab('panchayats')}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl transition-all relative ${
-            activeTab === 'panchayats' ? 'bg-purple-700 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-          }`}
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl transition-all relative ${activeTab === 'panchayats' ? 'bg-purple-700 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+            }`}
         >
           <Building2 className="w-4 h-4" />
           {t('tabPanchayatsApprovals')}
@@ -342,9 +340,8 @@ export default function AdminDashboard() {
 
         <button
           onClick={() => setActiveTab('citizens')}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl transition-all ${
-            activeTab === 'citizens' ? 'bg-purple-700 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-          }`}
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl transition-all ${activeTab === 'citizens' ? 'bg-purple-700 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+            }`}
         >
           <Users className="w-4 h-4" />
           {t('tabCitizensDir')}
@@ -352,9 +349,8 @@ export default function AdminDashboard() {
 
         <button
           onClick={() => setActiveTab('applications')}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl transition-all ${
-            activeTab === 'applications' ? 'bg-purple-700 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-          }`}
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl transition-all ${activeTab === 'applications' ? 'bg-purple-700 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+            }`}
         >
           <FileText className="w-4 h-4" />
           {t('tabAppsCerts')}
@@ -362,9 +358,8 @@ export default function AdminDashboard() {
 
         <button
           onClick={() => setActiveTab('surveillance')}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl transition-all ${
-            activeTab === 'surveillance' ? 'bg-rose-700 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-          }`}
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl transition-all ${activeTab === 'surveillance' ? 'bg-rose-700 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+            }`}
         >
           <Eye className="w-4 h-4" />
           <span>Surveillance &amp; Sessions</span>
@@ -528,10 +523,9 @@ export default function AdminDashboard() {
                       <td className="py-3 px-4 text-slate-500 font-mono text-xs">{ps.code}</td>
                       <td className="py-3 px-4 text-slate-600">{ps.district}, {ps.state}</td>
                       <td className="py-3 px-4">
-                        <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                          ps.status === 'approved' ? 'bg-emerald-100 text-emerald-800' :
+                        <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold ${ps.status === 'approved' ? 'bg-emerald-100 text-emerald-800' :
                           ps.status === 'pending' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'
-                        }`}>
+                          }`}>
                           {ps.status.toUpperCase()}
                         </span>
                       </td>
@@ -664,10 +658,9 @@ export default function AdminDashboard() {
                         <p>{p.contactPhone}</p>
                       </td>
                       <td className="py-3 px-4">
-                        <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                          p.status === 'approved' ? 'bg-emerald-100 text-emerald-800' :
+                        <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold ${p.status === 'approved' ? 'bg-emerald-100 text-emerald-800' :
                           p.status === 'pending' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'
-                        }`}>
+                          }`}>
                           {p.status.toUpperCase()}
                         </span>
                       </td>
@@ -750,10 +743,9 @@ export default function AdminDashboard() {
                       </td>
                       <td className="py-3 px-4 font-mono text-xs text-slate-600">{c.aadhaar || 'N/A'}</td>
                       <td className="py-3 px-4">
-                        <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                          c.status === 'approved' ? 'bg-emerald-100 text-emerald-800' :
+                        <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold ${c.status === 'approved' ? 'bg-emerald-100 text-emerald-800' :
                           c.status === 'pending' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'
-                        }`}>
+                          }`}>
                           {c.status.toUpperCase()}
                         </span>
                       </td>
@@ -819,10 +811,9 @@ export default function AdminDashboard() {
                         {new Date(app.appliedAt).toLocaleDateString()}
                       </td>
                       <td className="py-3 px-4">
-                        <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-bold ${
-                          app.status === 'approved' ? 'bg-emerald-100 text-emerald-800' :
+                        <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-bold ${app.status === 'approved' ? 'bg-emerald-100 text-emerald-800' :
                           app.status === 'pending' ? 'bg-orange-100 text-orange-800' : 'bg-rose-100 text-rose-800'
-                        }`}>
+                          }`}>
                           {app.status.toUpperCase()}
                         </span>
                       </td>
@@ -903,9 +894,8 @@ export default function AdminDashboard() {
                           <p className="text-[10px] text-slate-400">Exp: {new Date(s.expiresAt).toLocaleTimeString()}</p>
                         </td>
                         <td className="py-3 px-3">
-                          <span className={`px-2 py-0.5 rounded-full font-bold text-[10px] uppercase ${
-                            s.status === 'active' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
-                          }`}>
+                          <span className={`px-2 py-0.5 rounded-full font-bold text-[10px] uppercase ${s.status === 'active' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                            }`}>
                             {s.status}
                           </span>
                         </td>
@@ -963,10 +953,9 @@ export default function AdminDashboard() {
                         <p className="text-[10px] text-slate-400">UIDAI: {u.aadhaar || 'N/A'}</p>
                       </td>
                       <td className="py-3 px-3">
-                        <span className={`px-2 py-0.5 rounded-full font-bold text-[10px] uppercase ${
-                          u.status === 'approved' ? 'bg-emerald-100 text-emerald-800' :
+                        <span className={`px-2 py-0.5 rounded-full font-bold text-[10px] uppercase ${u.status === 'approved' ? 'bg-emerald-100 text-emerald-800' :
                           u.status === 'pending' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'
-                        }`}>
+                          }`}>
                           {u.status}
                         </span>
                       </td>
