@@ -140,6 +140,13 @@ router.post('/send-otp', async (req, res) => {
     }
 
     const emailResult = await sendEmailOtp(String(email), String(purpose));
+    if (!emailResult.sent) {
+      res.status(502).json({
+        success: false,
+        message: emailResult.error || 'Failed to send verification email.'
+      });
+      return;
+    }
     res.json({
       success: true,
       channel: 'email',

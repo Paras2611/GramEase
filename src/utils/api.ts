@@ -9,8 +9,11 @@ function resolveApiBase(): string {
   if (envUrl && typeof envUrl === 'string') {
     return envUrl.replace(/\/+$/, '');
   }
-  if (typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app')) {
-    return RENDER_API_URL;
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname;
+    if (host.endsWith('.vercel.app') || host === 'gramease.site' || host.endsWith('.gramease.site')) {
+      return RENDER_API_URL;
+    }
   }
   return '/api';
 }
