@@ -476,6 +476,11 @@ export const db = {
     const clean = username.trim().toLowerCase();
     return loadDatabase().users.find(u => u.username.toLowerCase() === clean);
   },
+  findUserByPhone(phone: string): User | undefined {
+    const digits = (phone || '').replace(/\D/g, '').slice(-10);
+    if (digits.length < 10) return undefined;
+    return loadDatabase().users.find(u => (u.phone || '').replace(/\D/g, '').slice(-10) === digits);
+  },
   getCitizensByPanchayat(panchayatId: string): User[] {
     return loadDatabase().users.filter(u => u.role === 'citizen' && u.panchayatId === panchayatId);
   },

@@ -1,15 +1,17 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Landmark, Lock, Mail, Phone, MapPin, ArrowLeft, CheckCircle2, AlertCircle, Building, PlusCircle } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Landmark, Lock, Mail, Phone, MapPin, ArrowLeft, CheckCircle2, AlertCircle, Building, PlusCircle, ShieldCheck } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 import LanguageSwitcher from './LanguageSwitcher';
 import ThemeToggle from './ThemeToggle';
+import ExistingAccountModal, { type ExistingAccountInfo } from './ExistingAccountModal';
 import { api, setToken, setStoredUser } from '../utils/api';
 import { useToast } from './ToastContext';
 
 export default function PanchayatLogin({ onLogin }: { onLogin: (role: string) => void }) {
   const { t } = useTranslation();
   const { showToast } = useToast();
+  const navigate = useNavigate();
   const [isRegister, setIsRegister] = useState(false);
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
@@ -31,6 +33,18 @@ export default function PanchayatLogin({ onLogin }: { onLogin: (role: string) =>
   const [contactEmail, setContactEmail] = useState('');
   const [regPassword, setRegPassword] = useState('');
   const [officeAddress, setOfficeAddress] = useState('');
+
+  // OTP & duplicate account state
+  const [emailOtpSent, setEmailOtpSent] = useState(false);
+  const [emailOtpInput, setEmailOtpInput] = useState('');
+  const [emailOtpVerified, setEmailOtpVerified] = useState(false);
+  const [emailOtpInfo, setEmailOtpInfo] = useState<{ devOtp?: string; previewUrl?: string } | null>(null);
+  const [phoneOtpSent, setPhoneOtpSent] = useState(false);
+  const [phoneOtpInput, setPhoneOtpInput] = useState('');
+  const [phoneOtpVerified, setPhoneOtpVerified] = useState(false);
+  const [phoneOtpInfo, setPhoneOtpInfo] = useState<{ devOtp?: string } | null>(null);
+  const [otpLoading, setOtpLoading] = useState(false);
+  const [existingAccount, setExistingAccount] = useState<ExistingAccountInfo | null>(null);
 
   const handleDemoFill = (subRole: 'sarpanch' | 'member' = 'sarpanch') => {
     if (subRole === 'member') {
@@ -69,12 +83,97 @@ export default function PanchayatLogin({ onLogin }: { onLogin: (role: string) =>
     }
   };
 
+  const handleSendOtp = async (channel: 'email' | 'phone') => {
+    setNotice(null);
+    if (channel === 'email' && (!contactEmail || !contactEmail.includes('@'))) {
+      setNotice({ type: 'error', message: 'Please enter a valid official email address first.' });
+      return;
+    }
+    if (channel === 'phone' && contactPhone.replace(/\D/g, '').length < 10) {
+      setNotice({ type: 'error', message: 'Please enter a valid 10-digit office phone number first.' });
+      return;
+    }
+
+    try {
+      setOtpLoading(true);
+      const res = await api.auth.sendOtp({
+        email: contactEmail || undefined,
+        phone: contactPhone || undefined,
+        channel,
+        purpose: 'Gram Panchayat Registration'
+      });
+      if (res.success) {
+        if (channel === 'email') {
+          setEmailOtpSent(true);
+          setEmailOtpVerified(false);
+          setEmailOtpInfo({ devOtp: res.devOtp, previewUrl: res.previewUrl });
+        } else {
+          setPhoneOtpSent(true);
+          setPhoneOtpVerified(false);
+          setPhoneOtpInfo({ devOtp: res.devOtp });
+        }
+        showToast(res.message || 'OTP sent!', 'success');
+      }
+    } catch (err: any) {
+      if (err?.data?.exists) {
+        setExistingAccount({
+          conflictField: err.data.conflictField,
+          existingRole: err.data.existingRole,
+          identifier: err.data.identifier,
+          message: err.data.message
+        });
+      } else {
+        setNotice({ type: 'error', message: err.message || 'Failed to send OTP.' });
+      }
+    } finally {
+      setOtpLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async (channel: 'email' | 'phone') => {
+    const target = channel === 'email' ? contactEmail : contactPhone;
+    const code = channel === 'email' ? emailOtpInput : phoneOtpInput;
+    if (!code.trim()) {
+      setNotice({ type: 'error', message: 'Please enter the 6-digit OTP.' });
+      return;
+    }
+    try {
+      setOtpLoading(true);
+      const res = await api.auth.verifyOtp({ target, code: code.trim(), channel });
+      if (res.success && res.verified) {
+        if (channel === 'email') setEmailOtpVerified(true);
+        else setPhoneOtpVerified(true);
+        showToast(res.message || 'Verified!', 'success');
+      }
+    } catch (err: any) {
+      setNotice({ type: 'error', message: err.message || 'OTP verification failed.' });
+    } finally {
+      setOtpLoading(false);
+    }
+  };
+
+  const handleGoToExistingLogin = (info: ExistingAccountInfo) => {
+    setExistingAccount(null);
+    if (info.existingRole === 'panchayat') {
+      setIsRegister(false);
+      setIdentifier(info.identifier);
+    } else if (info.existingRole === 'citizen') {
+      navigate('/login/citizen');
+    } else {
+      navigate('/login/admin');
+    }
+  };
+
   const handleRegisterSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setNotice(null);
 
     if (!name || !district || !contactEmail || !sarpanchName || !gramSevakName || !regPassword) {
       setNotice({ type: 'error', message: 'Please complete all required fields for Panchayat registration.' });
+      return;
+    }
+    if (!emailOtpVerified) {
+      setNotice({ type: 'error', message: 'Please verify your Official Email with OTP before registering.' });
       return;
     }
 
@@ -104,8 +203,17 @@ export default function PanchayatLogin({ onLogin }: { onLogin: (role: string) =>
         setIsRegister(false);
       }
     } catch (err: any) {
-      setNotice({ type: 'error', message: err.message || 'Panchayat registration failed.' });
-      showToast(err.message || 'Registration failed', 'error');
+      if (err?.data?.exists) {
+        setExistingAccount({
+          conflictField: err.data.conflictField,
+          existingRole: err.data.existingRole,
+          identifier: err.data.identifier,
+          message: err.data.message
+        });
+      } else {
+        setNotice({ type: 'error', message: err.message || 'Panchayat registration failed.' });
+        showToast(err.message || 'Registration failed', 'error');
+      }
     } finally {
       setLoading(false);
     }
@@ -311,30 +419,120 @@ export default function PanchayatLogin({ onLogin }: { onLogin: (role: string) =>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-3">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
                   Official Email *
                 </label>
-                <input
-                  type="email"
-                  value={contactEmail}
-                  onChange={e => setContactEmail(e.target.value)}
-                  placeholder="panchayat@gramease.gov.in"
-                  className="w-full p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500 text-slate-800 text-sm font-medium"
-                />
+                <div className="flex gap-2">
+                  <input
+                    type="email"
+                    value={contactEmail}
+                    onChange={e => { setContactEmail(e.target.value); setEmailOtpVerified(false); setEmailOtpSent(false); }}
+                    placeholder="panchayat@gramease.site"
+                    className="flex-1 p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500 text-slate-800 text-sm font-medium"
+                  />
+                  {emailOtpVerified ? (
+                    <span className="px-3 py-2 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center gap-1 shrink-0">
+                      <ShieldCheck className="w-4 h-4" /> Verified
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={otpLoading}
+                      onClick={() => handleSendOtp('email')}
+                      className="px-3 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shrink-0 disabled:opacity-50"
+                    >
+                      {emailOtpSent ? 'Resend OTP' : 'Send OTP'}
+                    </button>
+                  )}
+                </div>
+                {emailOtpSent && !emailOtpVerified && (
+                  <div className="mt-2 space-y-1.5 bg-orange-50 p-2.5 rounded-xl border border-orange-200">
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        maxLength={6}
+                        value={emailOtpInput}
+                        onChange={e => setEmailOtpInput(e.target.value)}
+                        placeholder="6-digit Email OTP"
+                        className="flex-1 p-2 rounded-lg border border-orange-200 text-xs font-mono"
+                      />
+                      <button
+                        type="button"
+                        disabled={otpLoading}
+                        onClick={() => handleVerifyOtp('email')}
+                        className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
+                      >
+                        Verify
+                      </button>
+                    </div>
+                    {emailOtpInfo?.devOtp && (
+                      <p className="text-[11px] text-orange-800 font-mono">
+                        OTP Code: <strong>{emailOtpInfo.devOtp}</strong>
+                        {emailOtpInfo.previewUrl && (
+                          <> &bull; <a href={emailOtpInfo.previewUrl} target="_blank" rel="noreferrer" className="underline">View Email</a></>
+                        )}
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
+
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                  Office Phone *
+                  Office Phone * <span className="text-[10px] font-normal text-slate-400">(OTP Optional)</span>
                 </label>
-                <input
-                  type="tel"
-                  value={contactPhone}
-                  onChange={e => setContactPhone(e.target.value)}
-                  placeholder="+91 98230 XXXXX"
-                  className="w-full p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500 text-slate-800 text-sm font-medium"
-                />
+                <div className="flex gap-2">
+                  <input
+                    type="tel"
+                    value={contactPhone}
+                    onChange={e => { setContactPhone(e.target.value); setPhoneOtpVerified(false); setPhoneOtpSent(false); }}
+                    placeholder="+91 98230 XXXXX"
+                    className="flex-1 p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500 text-slate-800 text-sm font-medium"
+                  />
+                  {phoneOtpVerified ? (
+                    <span className="px-3 py-2 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center gap-1 shrink-0">
+                      <ShieldCheck className="w-4 h-4" /> Verified
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={otpLoading}
+                      onClick={() => handleSendOtp('phone')}
+                      className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0 disabled:opacity-50"
+                    >
+                      {phoneOtpSent ? 'Resend' : 'Verify (Opt)'}
+                    </button>
+                  )}
+                </div>
+                {phoneOtpSent && !phoneOtpVerified && (
+                  <div className="mt-2 space-y-1.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        maxLength={6}
+                        value={phoneOtpInput}
+                        onChange={e => setPhoneOtpInput(e.target.value)}
+                        placeholder="6-digit Phone OTP"
+                        className="flex-1 p-2 rounded-lg border border-slate-200 text-xs font-mono"
+                      />
+                      <button
+                        type="button"
+                        disabled={otpLoading}
+                        onClick={() => handleVerifyOtp('phone')}
+                        className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
+                      >
+                        Verify
+                      </button>
+                    </div>
+                    {phoneOtpInfo?.devOtp && (
+                      <p className="text-[11px] text-slate-600 font-mono">
+                        Mobile OTP: <strong>{phoneOtpInfo.devOtp}</strong>
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -380,15 +578,20 @@ export default function PanchayatLogin({ onLogin }: { onLogin: (role: string) =>
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || !emailOtpVerified}
               className="w-full bg-orange-600 hover:bg-orange-700 text-white p-3.5 rounded-xl font-bold transition-all shadow-md shadow-orange-600/30 flex items-center justify-center gap-2 disabled:opacity-50"
             >
               <PlusCircle className="w-4 h-4" />
-              {loading ? 'Submitting to Administrator...' : 'Submit Panchayat for Admin Approval'}
+              {loading ? 'Submitting to Administrator...' : emailOtpVerified ? 'Submit Panchayat for Admin Approval' : 'Verify Email OTP to Submit'}
             </button>
           </form>
         )}
       </div>
+      <ExistingAccountModal
+        info={existingAccount}
+        onClose={() => setExistingAccount(null)}
+        onGoToLogin={handleGoToExistingLogin}
+      />
     </div>
   );
 }

@@ -111,7 +111,10 @@ async function request<T = any>(endpoint: string, options: RequestInit = {}): Pr
         removeToken();
         window.location.href = '/';
       }
-      throw new Error(data?.message || `Request failed with status ${response.status}`);
+      const err: any = new Error(data?.message || `Request failed with status ${response.status}`);
+      err.status = response.status;
+      err.data = data;
+      throw err;
     }
 
     return data;
@@ -127,6 +130,10 @@ export const api = {
     getPublicPanchayats: () => request('/auth/panchayats'),
     registerPanchayat: (body: any) => request('/auth/register-panchayat', { method: 'POST', body: JSON.stringify(body) }),
     registerCitizen: (body: any) => request('/auth/register-citizen', { method: 'POST', body: JSON.stringify(body) }),
+    sendOtp: (body: { email?: string; phone?: string; channel: 'email' | 'phone'; purpose?: string }) =>
+      request('/auth/send-otp', { method: 'POST', body: JSON.stringify(body) }),
+    verifyOtp: (body: { target: string; code: string; channel: 'email' | 'phone' }) =>
+      request('/auth/verify-otp', { method: 'POST', body: JSON.stringify(body) }),
     login: (identifier: string, password: string, role?: string) => 
       request('/auth/login', { method: 'POST', body: JSON.stringify({ identifier, password, role }) }),
     me: () => request('/auth/me'),

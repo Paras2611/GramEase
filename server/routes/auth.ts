@@ -2,6 +2,7 @@ import { Router, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import { db } from '../db.js';
 import { generateToken, authenticate, AuthenticatedRequest } from '../auth.js';
+import { sendEmailOtp, sendPhoneOtp, verifyOtp, isOtpVerified, clearOtp } from '../otpService.js';
 import { User, Panchayat, ActivityLog } from '../types.js';
 
 const router = Router();
@@ -81,6 +82,95 @@ router.get('/verify-certificate', (req, res) => {
   });
 });
 
+// Public: Send Email OTP (required for registration) or Phone OTP (optional) + Duplicate Account Check
+router.post('/send-otp', async (req, res) => {
+  try {
+    const { email, phone, channel = 'email', purpose = 'First-Time Registration' } = req.body;
+
+    // 1. Check if email or phone is already associated with any existing account
+    if (email && String(email).trim()) {
+      const existingByEmail = db.findUserByEmail(String(email));
+      if (existingByEmail) {
+        res.status(409).json({
+          success: false,
+          exists: true,
+          conflictField: 'email',
+          existingRole: existingByEmail.role,
+          identifier: existingByEmail.email,
+          message: `This email (${existingByEmail.email}) is already registered under a ${existingByEmail.role} account. Please sign in instead.`
+        });
+        return;
+      }
+    }
+
+    if (phone && String(phone).trim()) {
+      const existingByPhone = db.findUserByPhone(String(phone));
+      if (existingByPhone) {
+        res.status(409).json({
+          success: false,
+          exists: true,
+          conflictField: 'phone',
+          existingRole: existingByPhone.role,
+          identifier: existingByPhone.email,
+          message: `This mobile number is already associated with an existing ${existingByPhone.role} account (${existingByPhone.email}). Please sign in instead.`
+        });
+        return;
+      }
+    }
+
+    if (channel === 'phone') {
+      if (!phone || String(phone).replace(/\D/g, '').length < 10) {
+        res.status(400).json({ success: false, message: 'Please enter a valid 10-digit mobile number.' });
+        return;
+      }
+      const result = sendPhoneOtp(String(phone));
+      res.json({
+        success: true,
+        channel: 'phone',
+        mode: result.mode,
+        devOtp: result.devOtp,
+        message: 'Mobile OTP generated (optional verification).'
+      });
+      return;
+    }
+
+    if (!email || !String(email).includes('@')) {
+      res.status(400).json({ success: false, message: 'Please enter a valid email address.' });
+      return;
+    }
+
+    const emailResult = await sendEmailOtp(String(email), String(purpose));
+    res.json({
+      success: true,
+      channel: 'email',
+      mode: emailResult.mode,
+      previewUrl: emailResult.previewUrl,
+      devOtp: emailResult.devOtp,
+      message: emailResult.mode === 'smtp'
+        ? `Verification OTP sent to ${email}.`
+        : `Verification OTP generated for ${email}.`
+    });
+  } catch (error: any) {
+    console.error('Send OTP error:', error);
+    res.status(500).json({ success: false, message: 'Failed to send OTP.', error: error.message });
+  }
+});
+
+// Public: Verify Email or Phone OTP
+router.post('/verify-otp', (req, res) => {
+  const { target, code, channel = 'email' } = req.body;
+  if (!target || !code) {
+    res.status(400).json({ success: false, message: 'Email/phone and 6-digit OTP code are required.' });
+    return;
+  }
+  const result = verifyOtp(String(target), String(code), channel === 'phone' ? 'phone' : 'email');
+  if (!result.valid) {
+    res.status(400).json({ success: false, verified: false, message: result.message });
+    return;
+  }
+  res.json({ success: true, verified: true, message: result.message });
+});
+
 // Register Panchayat -> status: 'pending' (sent to Admin for approval)
 router.post('/register-panchayat', (req, res) => {
   try {
@@ -109,9 +199,40 @@ router.post('/register-panchayat', (req, res) => {
     const cleanUsername = (username || contactEmail).trim().toLowerCase();
     const cleanCode = (code || `GP-${district.slice(0, 3).toUpperCase()}-${Date.now().toString().slice(-4)}`).trim().toUpperCase();
 
-    // Check uniqueness
-    if (db.findUserByEmail(cleanEmail) || db.findUserByUsername(cleanUsername)) {
-      res.status(400).json({ success: false, message: 'An account with this email or username already exists.' });
+    // Check uniqueness (Email, Username, or Phone)
+    const existingByEmail = db.findUserByEmail(cleanEmail) || db.findUserByUsername(cleanUsername);
+    if (existingByEmail) {
+      res.status(409).json({
+        success: false,
+        exists: true,
+        conflictField: 'email',
+        existingRole: existingByEmail.role,
+        identifier: existingByEmail.email,
+        message: 'An account with this email or username already exists. Please login instead.'
+      });
+      return;
+    }
+
+    if (contactPhone) {
+      const existingByPhone = db.findUserByPhone(contactPhone);
+      if (existingByPhone) {
+        res.status(409).json({
+          success: false,
+          exists: true,
+          conflictField: 'phone',
+          existingRole: existingByPhone.role,
+          identifier: existingByPhone.email,
+          message: 'This phone number is already associated with an existing account. Please login instead.'
+        });
+        return;
+      }
+    }
+
+    if (!isOtpVerified(cleanEmail, 'email')) {
+      res.status(400).json({
+        success: false,
+        message: 'Please verify your Official Email with OTP before submitting Panchayat registration.'
+      });
       return;
     }
 
@@ -161,6 +282,8 @@ router.post('/register-panchayat', (req, res) => {
 
     db.createPanchayat(newPanchayat);
     db.createUser(newUser);
+    clearOtp(cleanEmail, 'email');
+    if (contactPhone) clearOtp(contactPhone, 'phone');
 
     const activity: ActivityLog = {
       id: `act-${Date.now()}`,
@@ -224,8 +347,37 @@ router.post('/register-citizen', (req, res) => {
     const cleanEmail = email.trim().toLowerCase();
     const cleanUsername = (username || email).trim().toLowerCase();
 
-    if (db.findUserByEmail(cleanEmail) || db.findUserByUsername(cleanUsername)) {
-      res.status(400).json({ success: false, message: 'An account with this email or username already exists.' });
+    const existingByEmail = db.findUserByEmail(cleanEmail) || db.findUserByUsername(cleanUsername);
+    if (existingByEmail) {
+      res.status(409).json({
+        success: false,
+        exists: true,
+        conflictField: 'email',
+        existingRole: existingByEmail.role,
+        identifier: existingByEmail.email,
+        message: 'An account with this email already exists. Please sign in instead.'
+      });
+      return;
+    }
+
+    const existingByPhone = db.findUserByPhone(phone);
+    if (existingByPhone) {
+      res.status(409).json({
+        success: false,
+        exists: true,
+        conflictField: 'phone',
+        existingRole: existingByPhone.role,
+        identifier: existingByPhone.email,
+        message: 'This mobile number is already associated with an existing account. Please sign in instead.'
+      });
+      return;
+    }
+
+    if (!isOtpVerified(cleanEmail, 'email')) {
+      res.status(400).json({
+        success: false,
+        message: 'Please verify your Email with OTP before completing registration.'
+      });
       return;
     }
 
