@@ -52,15 +52,81 @@ body.dark .bg-slate-100 {
   background-color: #0f172a !important;
 }
 
+/* Pastel tinted cards & badges in dark mode */
+body.dark .bg-blue-50,
+body.dark .bg-indigo-50,
+body.dark .bg-emerald-50,
+body.dark .bg-amber-50,
+body.dark .bg-orange-50,
+body.dark .bg-purple-50,
+body.dark .bg-rose-50,
+body.dark .bg-red-50,
+body.dark .bg-blue-100,
+body.dark .bg-indigo-100,
+body.dark .bg-emerald-100,
+body.dark .bg-amber-100,
+body.dark .bg-orange-100,
+body.dark .bg-purple-100,
+body.dark .bg-rose-100,
+body.dark .bg-red-100 {
+  background-color: #1e293b !important;
+}
+
+/* Convert all dark-ink text classes to crisp light-themed fonts in dark mode */
+body.dark .text-\[\#0f2544\],
 body.dark .text-slate-900,
 body.dark .text-slate-800 {
   color: #f8fafc !important;
 }
 
 body.dark .text-slate-700,
-body.dark .text-slate-600,
-body.dark .text-slate-500 {
+body.dark .text-slate-600 {
+  color: #cbd5e1 !important;
+}
+
+body.dark .text-slate-500,
+body.dark .text-slate-400 {
   color: #94a3b8 !important;
+}
+
+body.dark .text-blue-900,
+body.dark .text-blue-800,
+body.dark .text-blue-700 {
+  color: #93c5fd !important;
+}
+
+body.dark .text-indigo-900,
+body.dark .text-indigo-800,
+body.dark .text-indigo-700 {
+  color: #a5b4fc !important;
+}
+
+body.dark .text-emerald-900,
+body.dark .text-emerald-800,
+body.dark .text-emerald-700 {
+  color: #6ee7b7 !important;
+}
+
+body.dark .text-amber-900,
+body.dark .text-amber-800,
+body.dark .text-amber-700,
+body.dark .text-orange-700,
+body.dark .text-orange-600 {
+  color: #fdba74 !important;
+}
+
+body.dark .text-purple-900,
+body.dark .text-purple-800,
+body.dark .text-purple-700 {
+  color: #d8b4fe !important;
+}
+
+body.dark .text-rose-900,
+body.dark .text-rose-800,
+body.dark .text-rose-700,
+body.dark .text-red-900,
+body.dark .text-red-700 {
+  color: #fda4af !important;
 }
 
 body.dark input,
@@ -68,6 +134,30 @@ body.dark select,
 body.dark textarea {
   background-color: #0f172a !important;
   color: #f8fafc !important;
+}
+
+body.dark input::placeholder,
+body.dark textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+/* Keep official A4 certificate paper always crisp white with dark ink */
+body.dark .official-cert-paper,
+body.dark .official-cert-paper .bg-white {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+body.dark .official-cert-paper * {
+  border-color: #cbd5e1 !important;
+}
+
+body.dark .official-cert-paper .text-slate-900,
+body.dark .official-cert-paper .text-slate-800,
+body.dark .official-cert-paper .text-slate-700,
+body.dark .official-cert-paper .text-slate-600,
+body.dark .official-cert-paper .text-slate-500 {
+  color: #0f172a !important;
 }
 
 body.dark .border-slate-200 {
