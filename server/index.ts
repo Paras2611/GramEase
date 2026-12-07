@@ -48,7 +48,8 @@ app.get('/api/health', (_req, res) => {
     uptime: Math.floor(process.uptime()),
     timestamp: new Date().toISOString(),
     service: 'GramEase Full-Stack Backend',
-    url: 'https://gramease.onrender.com',
+    url: 'https://gramease.site',
+    apiUrl: 'https://gramease.onrender.com',
     environment: process.env.NODE_ENV || 'development',
     renderCompatible: true
   });

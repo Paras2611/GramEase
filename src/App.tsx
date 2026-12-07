@@ -2,10 +2,10 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Routes, Route, Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Building2, User, Landmark, Shield, HelpCircle, Phone, Search, LogOut, FileText } from 'lucide-react';
+import { Building2, User, Landmark, Shield, HelpCircle, Phone, Search, LogOut, FileText, Settings, X } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import PageTransition from './components/PageTransition';
 import './i18n';
@@ -43,11 +43,28 @@ export default function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(() => sessionStorage.getItem('isLoggedIn') === 'true');
   const [userRole, setUserRole] = useState(() => sessionStorage.getItem('userRole') || 'citizen');
   const [isLoading, setIsLoading] = useState(true);
+  const [mobileProfileOpen, setMobileProfileOpen] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const mobileProfileRef = useRef<HTMLDivElement>(null);
   const currentUser = getStoredUser();
 
   useEffect(() => {
     const timer = setTimeout(() => setIsLoading(false), 800);
     return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    setMobileProfileOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (mobileProfileRef.current && !mobileProfileRef.current.contains(e.target as Node)) {
+        setMobileProfileOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
   }, []);
 
   const handleLogin = (role: string = 'citizen') => {
@@ -145,14 +162,54 @@ export default function App() {
               <NotificationDropdown />
               <ThemeToggle variant="light" />
               <LanguageSwitcher />
+
+              {/* Desktop Logout Button (opens confirmation modal) */}
               <button
-                onClick={handleLogout}
-                className="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5"
+                type="button"
+                onClick={() => setShowLogoutConfirm(true)}
+                className="hidden md:flex px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold transition-all items-center gap-1.5"
                 title={t('logout')}
               >
                 <LogOut className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{t('logout')}</span>
+                <span>{t('logout')}</span>
               </button>
+
+              {/* Mobile Profile Hamburger Menu (Settings & Logout) */}
+              <div className="relative md:hidden" ref={mobileProfileRef}>
+                <button
+                  type="button"
+                  onClick={() => setMobileProfileOpen((prev) => !prev)}
+                  aria-expanded={mobileProfileOpen}
+                  aria-label="Profile menu"
+                  className="p-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 rounded-xl transition-all flex items-center justify-center"
+                >
+                  <User className="w-4 h-4" />
+                </button>
+
+                {mobileProfileOpen && (
+                  <div className="absolute right-0 mt-2 w-44 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-50">
+                    <Link
+                      to="/profile"
+                      onClick={() => setMobileProfileOpen(false)}
+                      className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-slate-800 hover:bg-slate-50"
+                    >
+                      <Settings className="w-4 h-4 text-indigo-600" />
+                      <span>{t('profileSettings', 'Settings')}</span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileProfileOpen(false);
+                        setShowLogoutConfirm(true);
+                      }}
+                      className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-rose-700 hover:bg-rose-50 text-left"
+                    >
+                      <LogOut className="w-4 h-4 text-rose-600" />
+                      <span>{t('logout')}</span>
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </nav>
 
@@ -305,6 +362,53 @@ export default function App() {
               </a>
             </div>
           </footer>
+
+          {/* Logout Confirmation Popup Modal (all users) */}
+          {showLogoutConfirm && (
+            <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+              <div className="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-slate-200 space-y-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start gap-3">
+                    <div className="p-2.5 bg-rose-100 text-rose-700 rounded-2xl shrink-0">
+                      <LogOut className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-black text-slate-900">Confirm Logout</h3>
+                      <p className="text-xs text-slate-600 mt-1">
+                        Are you sure you want to sign out of your GramEase session?
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowLogoutConfirm(false)}
+                    aria-label="Cancel logout"
+                    className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div className="flex gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowLogoutConfirm(false)}
+                    className="flex-1 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all"
+                  >
+                    {t('cancel', 'Cancel')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="flex-1 py-2.5 px-4 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl shadow-sm transition-all flex items-center justify-center gap-1.5"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span>{t('logout')}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </>
